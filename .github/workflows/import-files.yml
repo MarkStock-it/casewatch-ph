@@ -1,0 +1,35 @@
+name: Import CaseWatch files
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download archive
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -A "CaseWatch-Import/1.0" -o /tmp/repo-import4.tar.gz "https://tmpfiles.org/dl/1798650539.48159a8500f4a1c8/wRelwyYkgAbj/repo-import4.tar.gz"
+          echo "45b9a466b1c1f6637a39252daca33fe8d2ae1b23887093b688f0eddcbe3f154c  /tmp/repo-import4.tar.gz" | sha256sum -c -
+      - name: Extract files
+        run: |
+          set -euo pipefail
+          tar -xzf /tmp/repo-import4.tar.gz -C .
+          rm -f .github/workflows/import-files.yml
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing new to commit"; exit 0; fi
+          git commit -m "CaseWatch PH v0.2.1: wrap long badges on small screens; refresh reference screenshots"
+          git pull --rebase origin main
+          git push
