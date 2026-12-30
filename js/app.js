@@ -178,6 +178,9 @@
     renderBanners();
     const view = document.getElementById('view');
     view.replaceChildren();
+    view.classList.remove('view-enter');
+    void view.offsetWidth;
+    view.classList.add('view-enter');
     switch (r.name) {
       case 'dashboard': renderDashboard(view); break;
       case 'matters': if (r.id) renderMatterDetail(view, r.id); else renderMatters(view); break;
@@ -205,7 +208,7 @@
     const c = navCounts();
     NAV.forEach(function (item) {
       const active = r.name === item.id;
-      const a = el('a', { href: '#/' + item.id, class: active ? 'active' : '' }, CW.icon(item.icon, 17), el('span', { text: item.label }));
+      const a = el('a', { href: '#/' + item.id, class: active ? 'active' : '', 'aria-current': active ? 'page' : null }, CW.icon(item.icon, 17), el('span', { text: item.label }));
       if (item.id === 'deadlines' && c.needs > 0) a.appendChild(el('span', { class: 'nav-count alert', text: String(c.needs), title: 'Deadlines that need action' }));
       if (item.id === 'notices' && c.unread > 0) a.appendChild(el('span', { class: 'nav-count alert', text: String(c.unread), title: 'New court notices' }));
       nav.appendChild(a);

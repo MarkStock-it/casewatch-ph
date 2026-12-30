@@ -56,8 +56,11 @@ python3 build-local.py
 
 | Path | Purpose |
 | --- | --- |
-| `index.html`, `styles.css`, `js/util.js`, `js/store.js`, `js/app.js` | App source files. No dependencies. Open `index.html` to run. |
+| `index.html`, `styles.css`, `fonts.css`, `js/util.js`, `js/store.js`, `js/app.js` | App source files. No dependencies. Open `index.html` to run. |
+| `fonts/`, `build-fonts.py` | Embedded typefaces (Instrument Serif and Instrument Sans, SIL Open Font License 1.1) plus the script that rebuilds `fonts.css` with base64 data URIs, so the app works offline from disk. |
 | `build-local.py` | Builds the single-file `CaseWatch-PH.html` from the source. |
+| `CaseWatch-PH.html` | Optional single-file build (inline CSS, JS, and fonts). |
+| `docs/screenshots/` | Reference screenshots of the dashboard and calendar. |
 | `Start-CaseWatch.bat`, `Start-CaseWatch.command`, `start-casewatch.sh` | Launchers for Windows, macOS, Linux. |
 | `HOW-TO-RUN.txt` | Short local instructions. |
 | `tests/fixtures/` | Small text files used to test document import. |
