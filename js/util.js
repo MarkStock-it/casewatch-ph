@@ -304,7 +304,7 @@
     state.deadlines.forEach(function (d) {
       if (!d.dueDate) { skipped++; return; }
       const conf = CW.deadlineState(d).confirmed;
-      const prefix = (d.sample ? '[SAMPLE] ' : '') + (conf ? '' : '[UNVERIFIED - NEEDS LAWYER CONFIRMATION] ') + 'DUE: ';
+      const prefix = (conf ? '' : '[UNVERIFIED - NEEDS LAWYER CONFIRMATION] ') + 'DUE: ';
       lines.push('BEGIN:VEVENT', 'UID:' + CW.escapeICS(d.id + '@casewatch.local'), 'DTSTAMP:' + stamp);
       lines.push('DTSTART;VALUE=DATE:' + compactDate(d.dueDate));
       lines.push('DTEND;VALUE=DATE:' + compactDate(CW.addDays(d.dueDate, 1)));
@@ -316,7 +316,7 @@
     });
     state.appointments.forEach(function (a) {
       if (!a.date) { skipped++; return; }
-      const prefix = (a.sample ? '[SAMPLE] ' : '') + String(a.type || 'APPOINTMENT').toUpperCase() + ': ';
+      const prefix = String(a.type || 'APPOINTMENT').toUpperCase() + ': ';
       lines.push('BEGIN:VEVENT', 'UID:' + CW.escapeICS(a.id + '@casewatch.local'), 'DTSTAMP:' + stamp);
       if (a.start) {
         lines.push('DTSTART:' + compactDate(a.date) + 'T' + compactTime(a.start));
@@ -345,7 +345,7 @@
     const s = state.settings || {};
     push('Recipient (configured): ' + (s.digestEmail || '(not set)') + ' | Time: ' + (s.digestTime || '08:00') + ' Asia/Manila');
     push('Date: ' + CW.fmtDate(today) + ' (Asia/Manila)');
-    if (state.deadlines.some(function (d) { return d.sample; }) || state.matters.some(function (m) { return m.sample; })) push('SAMPLE DATA ONLY - all seeded records are fake.');
+    if (state.deadlines.some(function (d) { return d.sample; }) || state.matters.some(function (m) { return m.sample; })) push('STARTER DATA ONLY - fake starter records.');
     push('');
     const matterName = function (id) {
       const m = state.matters.find(function (x) { return x.id === id; });
@@ -364,12 +364,12 @@
       arr.forEach(function (x) { push('  - ' + fmt(x)); });
       push('');
     }
-    list('OVERDUE (confirmed deadlines)', overdue, function (d) { return d.dueDate + ': ' + d.title + ' [' + matterName(d.matterId) + ']' + (d.sample ? ' [SAMPLE]' : ''); });
-    list('DUE TODAY (confirmed deadlines)', dueToday, function (d) { return d.title + ' [' + matterName(d.matterId) + ']' + (d.sample ? ' [SAMPLE]' : ''); });
-    list('DUE IN THE NEXT 7 DAYS (confirmed deadlines)', dueSoon, function (d) { return d.dueDate + ' (in ' + CW.diffDays(d.dueDate, today) + ' days): ' + d.title + ' [' + matterName(d.matterId) + ']' + (d.sample ? ' [SAMPLE]' : ''); });
-    list("TODAY'S HEARINGS AND APPOINTMENTS", apptsToday, function (a) { return (a.start ? a.start + (a.end ? '-' + a.end : '') + ' ' : 'All day ') + a.type + ': ' + a.title + (a.location ? ' @ ' + a.location : '') + (a.sample ? ' [SAMPLE]' : ''); });
-    list('NEW COURT NOTICES (mark read after review)', newNotices, function (n) { return n.subject + ' - ' + n.channel + ', received ' + n.receivedAt + (n.sample ? ' [SAMPLE]' : ''); });
-    list('NEEDS ACTION - UNVERIFIED OR INCOMPLETE (no reminders until confirmed)', needs, function (d) { return d.title + ' [' + matterName(d.matterId) + '] - ' + CW.deadlineState(d).reasons.join('; ') + (d.sample ? ' [SAMPLE]' : ''); });
+    list('OVERDUE (confirmed deadlines)', overdue, function (d) { return d.dueDate + ': ' + d.title + ' [' + matterName(d.matterId) + ']'; });
+    list('DUE TODAY (confirmed deadlines)', dueToday, function (d) { return d.title + ' [' + matterName(d.matterId) + ']'; });
+    list('DUE IN THE NEXT 7 DAYS (confirmed deadlines)', dueSoon, function (d) { return d.dueDate + ' (in ' + CW.diffDays(d.dueDate, today) + ' days): ' + d.title + ' [' + matterName(d.matterId) + ']'; });
+    list("TODAY'S HEARINGS AND APPOINTMENTS", apptsToday, function (a) { return (a.start ? a.start + (a.end ? '-' + a.end : '') + ' ' : 'All day ') + a.type + ': ' + a.title + (a.location ? ' @ ' + a.location : ''); });
+    list('NEW COURT NOTICES (mark read after review)', newNotices, function (n) { return n.subject + ' - ' + n.channel + ', received ' + n.receivedAt; });
+    list('NEEDS ACTION - UNVERIFIED OR INCOMPLETE (no reminders until confirmed)', needs, function (d) { return d.title + ' [' + matterName(d.matterId) + '] - ' + CW.deadlineState(d).reasons.join('; '); });
     if (!overdue.length && !dueToday.length && !dueSoon.length && !apptsToday.length && !newNotices.length && !needs.length) {
       push('No confirmed deadlines, appointments, or new notices for today.');
     }

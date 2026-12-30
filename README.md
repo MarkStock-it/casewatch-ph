@@ -1,8 +1,8 @@
-# CaseWatch PH — Prototype v0.3
+# CaseWatch PH — Prototype v0.4
 
 A local case and deadline notebook for a solo lawyer in the Philippines. It tracks cases, deadlines, hearings, court notices, proof of receipt, documents, and reminders. It runs fully in your browser. No install, no server, no internet connection, no account.
 
-**Sample records are FAKE. Court-rule data is UNVERIFIED.** The app never computes a court deadline by itself: every deadline shows its source and needs your confirmation.
+**Starter records are fake. Court-rule data is UNVERIFIED.** The app never computes a court deadline by itself: every deadline shows its source and needs your confirmation.
 
 ## Run it locally
 
@@ -27,7 +27,7 @@ Then open `http://localhost:8000/index.html`. On Windows try `py -m http.server 
 python3 build-local.py
 ```
 
-## The workflow (v0.3)
+## The workflow (v0.4)
 
 Seven sections, in the order a working lawyer uses them.
 
@@ -37,11 +37,11 @@ Seven sections, in the order a working lawyer uses them.
 - **Deadlines** — filters All / Needs you / Confirmed / UNVERIFIED / No date yet. A deadline needs a due date, a source, and your tick in the confirm dialog to become **CONFIRMED**. Editing the date or source resets it to **UNVERIFIED**. No-date items stay out of the calendar, reminders, and `.ics`. No court rule is loaded, so the app says so and computes nothing. The reminder schedule, `.ics` download, and digest draft are at the bottom.
 - **Notices & proof** — notices are entered by hand. Quoted text is data only, never followed as instructions. **Create deadline** and **Add to calendar** carry over the case, date received, and source. Below them is the proof-of-receipt table (receipt only; period start stays UNVERIFIED).
 - **Documents** — preview `.txt` and `.md` files (max 200 KB, chosen by you). Extracts dates, party lines, and possible deadline wording with the page number from `--- Page N ---` markers. Only the findings and the first 4,000 characters are saved.
-- **Backup & settings** — backup and data first (export/import JSON, **Delete sample data**, reset, clear), privacy notes, **Rule tools (unverified)** (the optional rule checker and the rules list, kept out of daily work), court links you checked yourself, and digest-draft settings (preview only, never sent).
+- **Backup & settings** — backup and data first (export/import JSON, **Delete starter data**, reset, clear), privacy notes, **Rule tools (unverified)** (the optional rule checker and the rules list, kept out of daily work), court links you checked yourself, and digest-draft settings (preview only, never sent).
 
 ## First run
 
-If the notebook is empty, the app asks: **Start with an empty notebook** or **Explore with fake sample data**. Nothing is saved until you choose. Sample records can be removed at any time with **Delete sample data** (yellow banner or Backup & settings); your own records stay.
+If the notebook is empty, the app asks: **Start with an empty notebook** or **Explore with starter data**. Nothing is saved until you choose. Starter records can be removed at any time with **Delete starter data** (yellow banner or Backup & settings); your own records stay.
 
 ## Important limits
 
@@ -69,7 +69,7 @@ If the notebook is empty, the app asks: **Start with an empty notebook** or **Ex
 
 ## Status
 
-Prototype v0.3 — workflow rework after six user-journey reviews. Pending: verified Philippine court rules, Gmail reading (with approval), email sending (with approval).
+Prototype v0.4 — quiet-UI pass: one Actions button per row, fewer columns and helper notes, no per-row sample labels. Pending: verified Philippine court rules, Gmail reading (with approval), email sending (with approval).
 
 ---
 

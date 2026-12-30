@@ -21,22 +21,22 @@ html, n = re.subn(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">'
 if n != 1:
     raise SystemExit('CSP meta tag not found')
 
-link = '<link rel="stylesheet" href="fonts.css">\n<link rel="stylesheet" href="styles.css">'
+link = '<link rel="stylesheet" href="fonts.css?v=0.4">\n<link rel="stylesheet" href="styles.css?v=0.4">'
 if link not in html:
     raise SystemExit('Stylesheet link not found')
 html = html.replace(link, '<style>\n' + css + '\n</style>')
 
 scripts = (
-    '<script src="js/util.js" defer></script>\n'
-    '<script src="js/store.js" defer></script>\n'
-    '<script src="js/app.js" defer></script>'
+    '<script src="js/util.js?v=0.4" defer></script>\n'
+    '<script src="js/store.js?v=0.4" defer></script>\n'
+    '<script src="js/app.js?v=0.4" defer></script>'
 )
 if scripts not in html:
     raise SystemExit('Script tags not found')
 html = html.replace(scripts, '<script>\n' + js + '\n</script>')
 
 html = html.replace('<span>Lawyer workflow · prototype</span>', '<span>Lawyer workflow · local file</span>')
-html = html.replace('<p><strong>Prototype v0.3</strong></p>', '<p><strong>Prototype v0.3 · Local file</strong></p>')
+html = html.replace('<p><strong>Prototype v0.4</strong></p>', '<p><strong>Prototype v0.4 · Local file</strong></p>')
 
 out = root / 'CaseWatch-PH.html'
 out.write_text(html, encoding='utf-8')

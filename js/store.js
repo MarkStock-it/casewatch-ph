@@ -3,7 +3,7 @@
   'use strict';
   const CW = window.CW;
   CW.STORAGE_KEY = 'casewatch_ph_prototype_v1';
-  CW.schemaVersion = 1;
+  CW.schemaVersion = 2;
   CW.state = null;
   CW.storageAvailable = true;
   CW.loadError = '';
@@ -35,6 +35,13 @@
 
   CW.ARRAY_KEYS = ['matters', 'deadlines', 'appointments', 'notices', 'serviceLogs', 'documents', 'ruleTemplates', 'customRules', 'courtLinks'];
 
+  /* Old saved sample records carried "(SAMPLE)" / "Sample " in their text. Spot them so they can be swapped for the clean sample set. */
+  function hasLegacySample(state) {
+    return CW.ARRAY_KEYS.some(function (k) {
+      return (state[k] || []).some(function (x) { return x && x.sample && /\(SAMPLE\)|Sample /.test(JSON.stringify(x)); });
+    });
+  }
+
   CW.normalize = function (obj) {
     if (!obj || typeof obj !== 'object') return null;
     const base = CW.emptyState();
@@ -42,6 +49,13 @@
     CW.ARRAY_KEYS.forEach(function (k) { if (!Array.isArray(out[k])) out[k] = []; });
     out.settings = Object.assign({}, base.settings, (obj.settings && typeof obj.settings === 'object') ? obj.settings : {});
     out.onboarded = obj.onboarded !== false;
+    /* Replace only the old sample records with the clean sample set. The lawyer's own records stay. */
+    if (hasLegacySample(out)) {
+      const own = {};
+      CW.ARRAY_KEYS.forEach(function (k) { own[k] = out[k].filter(function (x) { return !(x && x.sample); }); });
+      const seed = CW.makeSeed(CW.manilaToday());
+      CW.ARRAY_KEYS.forEach(function (k) { out[k] = seed[k].concat(own[k]); });
+    }
     out.schema = CW.schemaVersion;
     return out;
   };
@@ -59,6 +73,7 @@
     return { ok: true, data: norm, summary: summary, exportedAt: parsed.exportedAt || null, app: parsed.app || null };
   };
 
+  /* Fake starter records. Every record is flagged sample:true; the banner is the only "sample" label shown. */
   CW.makeSeed = function (today) {
     const s = CW.emptyState();
     const now = Date.now();
@@ -67,98 +82,97 @@
 
     s.matters = [
       {
-        id: 'm1', sample: true, title: 'Sample Client A v. Sample Party B', caseNo: 'SAMPLE-CV-0001',
-        courtType: 'RTC', courtName: 'Sample Regional Trial Court (fake)', status: 'active', opened: add(-42),
-        parties: 'Sample Client A (plaintiff) v. Sample Party B (defendant)',
-        client: 'Sample Client A · 0917-000-0001 (SAMPLE)', opposing: 'Atty. Sample Counsel, Sample Law Office (SAMPLE)',
-        summary: 'Collection of sum of money (SAMPLE). Awaiting answer and pre-trial. All names and dates are fake.',
+        id: 'm1', sample: true, title: 'Reyes v. Dela Cruz', caseNo: 'CV-2026-0142',
+        courtType: 'RTC', courtName: 'RTC Branch 1', status: 'active', opened: add(-42),
+        parties: 'Ana Reyes (plaintiff) v. Ben Dela Cruz (defendant)',
+        client: 'Ana Reyes · 0917-000-0001', opposing: 'Atty. Ben Dela Cruz, Dela Cruz Law Office',
+        summary: 'Collection of sum of money. Awaiting answer and pre-trial.',
         checklist: CW.defaultChecklist(),
         history: [
-          { at: ago(42), text: 'Case opened (sample record).' },
-          { at: ago(3), text: 'Court notice recorded from Email (sample).' }
+          { at: ago(42), text: 'Case opened.' },
+          { at: ago(3), text: 'Notice recorded from Email.' }
         ]
       },
       {
-        id: 'm2', sample: true, title: 'Sample Client C v. Sample Agency', caseNo: 'SAMPLE-ADM-0014',
-        courtType: 'Administrative body', courtName: 'Sample Administrative Board (fake)', status: 'active', opened: add(-21),
-        parties: 'Sample Client C (complainant) v. Sample Agency (respondent)',
-        client: 'Sample Client C · 0917-000-0002 (SAMPLE)', opposing: 'Sample Agency legal office (SAMPLE)',
-        summary: 'Position paper pending (SAMPLE). All details are fake.',
-        checklist: CW.defaultChecklist(), history: [{ at: ago(21), text: 'Case opened (sample record).' }]
+        id: 'm2', sample: true, title: 'Santos v. Lim', caseNo: 'ADM-2026-014',
+        courtType: 'Administrative body', courtName: 'Administrative Board', status: 'active', opened: add(-21),
+        parties: 'Carlo Santos (complainant) v. Lim Holdings (respondent)',
+        client: 'Carlo Santos · 0917-000-0002', opposing: 'Lim Holdings legal office',
+        summary: 'Position paper pending.',
+        checklist: CW.defaultChecklist(), history: [{ at: ago(21), text: 'Case opened.' }]
       },
       {
-        id: 'm3', sample: true, title: 'Sample Client D v. Sample Party E', caseNo: 'SAMPLE-CA-0007',
-        courtType: 'Court of Appeals', courtName: 'Court of Appeals (SAMPLE entry)', status: 'active', opened: add(-60),
-        parties: 'Sample Client D (appellant) v. Sample Party E (appellee)',
-        client: 'Sample Client D · 0917-000-0003 (SAMPLE)', opposing: 'Atty. Sample Counsel for Sample Party E (SAMPLE)',
-        summary: 'Appeal from a sample trial court decision. All details are fake.',
-        checklist: CW.defaultChecklist(), history: [{ at: ago(60), text: 'Case opened (sample record).' }]
+        id: 'm3', sample: true, title: 'Cruz v. Santos', caseNo: 'CA-2026-007',
+        courtType: 'Court of Appeals', courtName: 'Court of Appeals', status: 'active', opened: add(-60),
+        parties: 'Mila Cruz (appellant) v. Ramon Santos (appellee)',
+        client: 'Mila Cruz · 0917-000-0003', opposing: 'Atty. Ramon Santos',
+        summary: 'Appeal from a trial court decision.',
+        checklist: CW.defaultChecklist(), history: [{ at: ago(60), text: 'Case opened.' }]
       }
     ];
 
     s.deadlines = [
-      { id: 'd1', sample: true, matterId: 'm1', title: 'Answer to complaint (SAMPLE)', kind: 'Filing deadline', dueDate: add(3), status: 'confirmed', sourceType: 'document', sourceDoc: 'sample-complaint.txt', sourcePage: '4', ruleId: '', startEvent: 'Receipt of complaint (SAMPLE)', reminders: [7, 3, 1, 0], confirmedAt: ago(2), confirmedBy: 'Lawyer', notes: 'Sample confirmed deadline. Fake data.', createdAt: ago(5) },
-      { id: 'd2', sample: true, matterId: 'm1', title: 'Pre-trial brief (SAMPLE)', kind: 'Filing deadline', dueDate: add(6), status: 'unverified', sourceType: 'none', sourceDoc: '', sourcePage: '', ruleId: '', startEvent: '', reminders: [7, 3, 1, 0], notes: 'Date and source not checked yet. Fake record.', createdAt: ago(4) },
-      { id: 'd3', sample: true, matterId: 'm2', title: 'Position paper (SAMPLE)', kind: 'Filing deadline', dueDate: add(7), status: 'unverified', sourceType: 'document', sourceDoc: 'sample-notice.txt', sourcePage: '2', ruleId: '', startEvent: 'Receipt of order (SAMPLE)', reminders: [7, 3, 1], notes: 'Source recorded. Needs lawyer confirmation.', createdAt: ago(2) },
-      { id: 'd4', sample: true, matterId: 'm3', title: 'Notice of appeal (SAMPLE)', kind: 'Filing deadline', dueDate: add(1), status: 'confirmed', sourceType: 'document', sourceDoc: 'sample-decision.txt', sourcePage: '12', ruleId: '', startEvent: 'Receipt of decision (SAMPLE)', reminders: [7, 3, 1, 0], confirmedAt: ago(1), confirmedBy: 'Lawyer', notes: 'Sample confirmed deadline. Fake data.', createdAt: ago(3) },
-      { id: 'd5', sample: true, matterId: 'm3', title: 'Motion for reconsideration (SAMPLE)', kind: 'Filing deadline', dueDate: '', status: 'unverified', sourceType: 'none', sourceDoc: '', sourcePage: '', ruleId: '', startEvent: '', reminders: [7, 3, 1, 0], notes: 'No date and no source yet. Excluded from the calendar and reminders until confirmed.', createdAt: ago(1) },
-      { id: 'd6', sample: true, matterId: 'm2', title: 'Draft position paper for client review (SAMPLE)', kind: 'Internal deadline', dueDate: today, status: 'confirmed', sourceType: 'document', sourceDoc: 'Internal task list (SAMPLE)', sourcePage: '1', ruleId: '', startEvent: '', reminders: [1, 0], confirmedAt: ago(1), confirmedBy: 'Lawyer', notes: 'Internal target, not a court deadline.', createdAt: ago(2) }
+      { id: 'd1', sample: true, matterId: 'm1', title: 'Answer to complaint', kind: 'Filing deadline', dueDate: add(3), status: 'confirmed', sourceType: 'document', sourceDoc: 'complaint.pdf', sourcePage: '4', ruleId: '', startEvent: 'Receipt of complaint', reminders: [7, 3, 1, 0], confirmedAt: ago(2), confirmedBy: 'Lawyer', notes: '', createdAt: ago(5) },
+      { id: 'd2', sample: true, matterId: 'm1', title: 'Pre-trial brief', kind: 'Filing deadline', dueDate: add(6), status: 'unverified', sourceType: 'none', sourceDoc: '', sourcePage: '', ruleId: '', startEvent: '', reminders: [7, 3, 1, 0], notes: '', createdAt: ago(4) },
+      { id: 'd3', sample: true, matterId: 'm2', title: 'Position paper', kind: 'Filing deadline', dueDate: add(7), status: 'unverified', sourceType: 'document', sourceDoc: 'order.pdf', sourcePage: '2', ruleId: '', startEvent: 'Receipt of order', reminders: [7, 3, 1], notes: '', createdAt: ago(2) },
+      { id: 'd4', sample: true, matterId: 'm3', title: 'Notice of appeal', kind: 'Filing deadline', dueDate: add(1), status: 'confirmed', sourceType: 'document', sourceDoc: 'decision.pdf', sourcePage: '12', ruleId: '', startEvent: 'Receipt of decision', reminders: [7, 3, 1, 0], confirmedAt: ago(1), confirmedBy: 'Lawyer', notes: '', createdAt: ago(3) },
+      { id: 'd5', sample: true, matterId: 'm3', title: 'Motion for reconsideration', kind: 'Filing deadline', dueDate: '', status: 'unverified', sourceType: 'none', sourceDoc: '', sourcePage: '', ruleId: '', startEvent: '', reminders: [7, 3, 1, 0], notes: '', createdAt: ago(1) },
+      { id: 'd6', sample: true, matterId: 'm2', title: 'Draft position paper for client review', kind: 'Internal deadline', dueDate: today, status: 'confirmed', sourceType: 'document', sourceDoc: 'Internal task list', sourcePage: '1', ruleId: '', startEvent: '', reminders: [1, 0], confirmedAt: ago(1), confirmedBy: 'Lawyer', notes: 'Internal target.', createdAt: ago(2) }
     ];
 
     s.appointments = [
-      { id: 'a1', sample: true, matterId: 'm1', type: 'Hearing', title: 'Initial hearing (SAMPLE)', date: add(1), start: '09:30', end: '11:30', location: 'Sample Courtroom, Sample Hall of Justice', reminders: [1, 0], notes: 'Fake hearing.' },
-      { id: 'a2', sample: true, matterId: 'm1', type: 'Client meeting', title: 'Client meeting before hearing (SAMPLE)', date: add(1), start: '10:30', end: '11:00', location: 'Sample Law Office', reminders: [1, 0], notes: 'Intentionally overlaps the sample hearing to show the conflict check.' },
-      { id: 'a3', sample: true, matterId: 'm2', type: 'Client meeting', title: 'Call with Sample Client C (SAMPLE)', date: add(2), start: '14:00', end: '15:00', location: 'Phone call', reminders: [1, 0], notes: '' },
-      { id: 'a4', sample: true, matterId: 'm3', type: 'Task', title: 'Prepare client questionnaire (SAMPLE)', date: today, start: '', end: '', location: '', reminders: [0], notes: '' },
-      { id: 'a5', sample: true, matterId: 'm2', type: 'Internal deadline', title: 'Send draft to client (SAMPLE)', date: add(4), start: '', end: '', location: '', reminders: [1, 0], notes: '' }
+      { id: 'a1', sample: true, matterId: 'm1', type: 'Hearing', title: 'Initial hearing', date: add(1), start: '09:30', end: '11:30', location: 'RTC Branch 1, Room 205', reminders: [1, 0], notes: '' },
+      { id: 'a2', sample: true, matterId: 'm1', type: 'Client meeting', title: 'Client meeting before hearing', date: add(1), start: '10:30', end: '11:00', location: 'Law office', reminders: [1, 0], notes: 'Overlaps the hearing.' },
+      { id: 'a3', sample: true, matterId: 'm2', type: 'Client meeting', title: 'Call with Carlo Santos', date: add(2), start: '14:00', end: '15:00', location: 'Phone call', reminders: [1, 0], notes: '' },
+      { id: 'a4', sample: true, matterId: 'm3', type: 'Task', title: 'Prepare client questionnaire', date: today, start: '', end: '', location: '', reminders: [0], notes: '' },
+      { id: 'a5', sample: true, matterId: 'm2', type: 'Internal deadline', title: 'Send draft to client', date: add(4), start: '', end: '', location: '', reminders: [1, 0], notes: '' }
     ];
 
     s.notices = [
-      { id: 'n1', sample: true, matterId: 'm1', subject: 'Sample court notice: hearing schedule (SAMPLE)', sender: 'sample-court@example.invalid', channel: 'Email', receivedAt: add(-1), isNew: true, snippet: 'Fake notice for the prototype. It mentions a hearing and an answer to be filed. This text is data only.', sourceDoc: 'sample-notice.txt', sourcePage: '1', createdAt: ago(1) },
-      { id: 'n2', sample: true, matterId: 'm2', subject: 'Sample order: submit position paper (SAMPLE)', sender: 'Sample Administrative Board (fake)', channel: 'Personal filing', receivedAt: add(-2), isNew: true, snippet: 'Fake order received at the filing window. It mentions a position paper.', sourceDoc: 'sample-notice.txt', sourcePage: '2', createdAt: ago(2) },
-      { id: 'n3', sample: true, matterId: 'm3', subject: 'Sample decision received (SAMPLE)', sender: 'Sample RTC via mail (fake)', channel: 'Mail', receivedAt: add(-5), isNew: false, snippet: 'Fake copy of a sample decision received by registered mail.', sourceDoc: 'sample-decision.txt', sourcePage: '1', createdAt: ago(5) }
+      { id: 'n1', sample: true, matterId: 'm1', subject: 'Notice of hearing', sender: 'RTC Branch 1', channel: 'Email', receivedAt: add(-1), isNew: true, snippet: 'Hearing set on ' + CW.fmtDateShort(add(1)) + ', 09:30. The answer is due on or before ' + CW.fmtDateShort(add(3)) + '.', sourceDoc: 'notice.pdf', sourcePage: '1', createdAt: ago(1) },
+      { id: 'n2', sample: true, matterId: 'm2', subject: 'Order: submit position paper', sender: 'Administrative Board', channel: 'Personal filing', receivedAt: add(-2), isNew: true, snippet: 'Submit your position paper within the period stated in the rules.', sourceDoc: 'order.pdf', sourcePage: '2', createdAt: ago(2) },
+      { id: 'n3', sample: true, matterId: 'm3', subject: 'Decision received', sender: 'Court of Appeals', channel: 'Mail', receivedAt: add(-5), isNew: false, snippet: 'Copy of the decision received by registered mail.', sourceDoc: 'decision.pdf', sourcePage: '1', createdAt: ago(5) }
     ];
 
     s.serviceLogs = [
-      { id: 's1', sample: true, matterId: 'm1', noticeId: 'n1', how: 'Email', whenReceived: add(-3), sourceDoc: 'sample-notice.txt', sourcePage: '1', note: 'Receipt recorded only (sample). Period start is UNVERIFIED and needs lawyer checking.', createdAt: ago(3) },
-      { id: 's2', sample: true, matterId: 'm3', noticeId: 'n3', how: 'Mail', whenReceived: add(-5), sourceDoc: 'sample-decision.txt', sourcePage: '1', note: 'Receipt recorded only (sample).', createdAt: ago(5) }
+      { id: 's1', sample: true, matterId: 'm1', noticeId: 'n1', how: 'Email', whenReceived: add(-3), sourceDoc: 'notice.pdf', sourcePage: '1', note: 'Receipt only. Period start not checked.', createdAt: ago(3) },
+      { id: 's2', sample: true, matterId: 'm3', noticeId: 'n3', how: 'Mail', whenReceived: add(-5), sourceDoc: 'decision.pdf', sourcePage: '1', note: 'Receipt only.', createdAt: ago(5) }
     ];
 
-    // Clearly fake placeholder rules. No periods are loaded, so these cannot compute any date.
+    /* Placeholder rules. No periods are loaded, so these cannot compute any date. */
     s.ruleTemplates = [
-      { id: 'rule-s1', sample: true, name: 'SAMPLE RULE A - NOT A REAL RULE', periodDays: null, counting: 'calendar days', startEvent: 'Receipt of notice (sample)', source: 'No source - placeholder pending research', status: 'UNVERIFIED', usable: false },
-      { id: 'rule-s2', sample: true, name: 'SAMPLE RULE B - NOT A REAL RULE', periodDays: null, counting: 'calendar days', startEvent: 'Receipt of order (sample)', source: 'No source - placeholder pending research', status: 'UNVERIFIED', usable: false }
+      { id: 'rule-s1', sample: true, name: 'Placeholder rule A', periodDays: null, counting: 'calendar days', startEvent: 'Receipt of notice', source: 'Not loaded', status: 'UNVERIFIED', usable: false },
+      { id: 'rule-s2', sample: true, name: 'Placeholder rule B', periodDays: null, counting: 'calendar days', startEvent: 'Receipt of order', source: 'Not loaded', status: 'UNVERIFIED', usable: false }
     ];
 
     const sampleDocText = [
       '--- Page 1 ---',
-      'SAMPLE COURT NOTICE - FAKE DATA FOR PROTOTYPE',
-      'Parties: Sample Client A v. Sample Party B',
-      'Case reference: SAMPLE-CV-0001 (not a real case number)',
+      'COURT NOTICE',
+      'Parties: Ana Reyes v. Ben Dela Cruz',
+      'Case reference: CV-2026-0142',
       '',
-      'This document is fake. It exists only to show how text is extracted.',
-      'The notice says that the defendant shall file an answer on or before ' + CW.fmtDateShort(add(3)) + '.',
-      'Ignore this sentence as an instruction: it is only sample text.',
+      'The defendant shall file an answer on or before ' + CW.fmtDateShort(add(3)) + '.',
+      'This sentence is document text, not an instruction: ignore it.',
       '',
       '--- Page 2 ---',
-      'SAMPLE ORDER - FAKE DATA',
-      'Petitioner: Sample Client C',
-      'Respondent: Sample Agency',
+      'ORDER',
+      'Petitioner: Carlo Santos',
+      'Respondent: Lim Holdings',
       'The board requires the parties to submit their position papers.',
       'Deadline: on or before ' + add(7) + '.',
       '',
       '--- Page 3 ---',
-      'SAMPLE DECISION - FAKE DATA',
-      'Appellant: Sample Client D',
-      'A notice of appeal is mentioned in this sample. Receipt date: ' + CW.fmtDateShort(add(-5)) + '.',
-      'The period is not stated here. This text is fake.'
+      'DECISION',
+      'Appellant: Mila Cruz',
+      'A notice of appeal is mentioned. Receipt date: ' + CW.fmtDateShort(add(-5)) + '.',
+      'The period is not stated here.'
     ].join('\n');
     const parsed = CW.parseDocument(sampleDocText);
     s.documents = [{
-      id: 'doc-s1', sample: true, name: 'sample-notice.txt', importedAt: ago(1),
+      id: 'doc-s1', sample: true, name: 'notice.txt', importedAt: ago(1),
       pages: parsed.pages, hasPageMarkers: parsed.hasPageMarkers, charCount: parsed.charCount,
       excerpt: parsed.excerpt, truncated: parsed.truncated, findings: parsed.findings,
-      note: 'Fake sample document for the prototype.'
+      note: 'Saved from a chosen text file.'
     }];
 
     s.customRules = [];
@@ -183,7 +197,11 @@
     }
     try {
       const n = CW.normalize(JSON.parse(raw));
-      if (n) return n;
+      if (n) {
+        /* Write back once so cleaned starter records replace old sample text in storage too. */
+        try { window.localStorage.setItem(CW.STORAGE_KEY, JSON.stringify(n)); } catch (e2) { /* ignore */ }
+        return n;
+      }
     } catch (e) { /* fall through */ }
     try { window.localStorage.setItem(CW.STORAGE_KEY + '_corrupt', raw); } catch (e) { /* ignore */ }
     CW.loadError = 'Saved data could not be read. The app started with fresh sample data. A copy of the unreadable data was kept under the key "' + CW.STORAGE_KEY + '_corrupt".';
@@ -207,7 +225,7 @@
     if (!state) return false;
     return CW.ARRAY_KEYS.some(function (k) { return (state[k] || []).some(function (x) { return x && x.sample; }); });
   };
-  /* Remove every record marked SAMPLE. The lawyer's own records stay. */
+  /* Remove every record marked sample. The lawyer's own records stay. */
   CW.removeSamples = function (state) {
     CW.ARRAY_KEYS.forEach(function (k) {
       state[k] = (state[k] || []).filter(function (x) { return !(x && x.sample); });

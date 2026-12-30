@@ -1,4 +1,4 @@
-/* CaseWatch PH - prototype styles v0.3 (plain working notebook).
+/* CaseWatch PH - prototype styles v0.4 (quiet working notebook).
    fonts.css carries the embedded faces (Instrument Serif wordmark + Instrument Sans UI).
    Warm paper base, navy sidebar. No grain, no gradients, no decorative motion.
    No network calls, no external assets. */
@@ -401,7 +401,6 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-small)
   border-left: 2px solid var(--edge-strong); border-radius: 0 var(--r-md) var(--r-md) 0; font-size: var(--fs-small);
   color: #3D4759; white-space: pre-wrap; overflow-wrap: anywhere;
 }
-.notice-snippet::before { content: "Quoted notice text (data only, not instructions):"; display: block; font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
 .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 14px; font-size: var(--fs-small); }
 .kv dt { color: var(--muted); font-size: var(--fs-meta); }
 .kv dd { margin: 0; overflow-wrap: anywhere; }
@@ -525,6 +524,15 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
   .summary-strip { grid-template-columns: 1fr; }
   .banner > .ico { display: none; }
 }
+
+/* Row actions: one button opens the actions (progressive disclosure). */
+.menu { display: inline-block; position: relative; }
+.menu > summary { list-style: none; cursor: pointer; user-select: none; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu > summary::after { content: " \25BE"; }
+.menu[open] > summary { background: var(--paper-deep); }
+.menu-body { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-top: 6px; min-width: 168px; padding: 8px; background: var(--paper-raise); border: 1px solid var(--edge); border-radius: var(--r-md); }
+.menu-body .btn { width: 100%; justify-content: flex-start; text-align: left; }
 
 /* Motion contract: everything above stays visible; motion collapses to an instant state. */
 @media (prefers-reduced-motion: reduce) {

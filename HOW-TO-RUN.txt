@@ -1,4 +1,4 @@
-CASEWATCH PH - LOCAL PROTOTYPE (v0.3)
+CASEWATCH PH - LOCAL PROTOTYPE (v0.4)
 ======================================
 
 WHAT THIS IS
@@ -33,8 +33,8 @@ Keep the terminal window open while you use the app. Press Ctrl+C to stop it.
 FIRST RUN
 Choose one:
 - Start with an empty notebook (for your own records)
-- Explore with fake sample data
-Sample records are fake. Remove them any time with "Delete sample data"
+- Explore with starter data
+Starter records are fake. Remove them any time with "Delete starter data"
 (yellow banner or Backup & settings). Your own records stay.
 
 YOUR DATA
@@ -46,7 +46,7 @@ YOUR DATA
 - Backups are unencrypted. Store them safely.
 - The app makes no network requests.
 
-WHAT TO CHECK (v0.3 WORKFLOW)
+WHAT TO CHECK (v0.4 WORKFLOW)
 1. Today: overdue and due-today items, today's hearings/deadlines, next 7 days,
    "Needs your confirmation", new notices with Create deadline / Add to calendar.
 2. Cases: case header shows next hearing, next deadline, court and docket.
