@@ -1,0 +1,6 @@
+shots/
+tests/fixtures/*.tmp
+__pycache__/
+*.log
+.DS_Store
+Thumbs.db

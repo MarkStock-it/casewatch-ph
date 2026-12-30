@@ -1,0 +1,60 @@
+CASEWATCH PH - LOCAL PROTOTYPE (v0.1)
+======================================
+
+WHAT THIS IS
+CaseWatch PH is a local workflow app for a solo lawyer in the Philippines.
+This local copy uses FAKE SAMPLE DATA. It runs fully in your browser.
+No install. No server. No internet. No account.
+
+HOW TO OPEN IT
+1. Keep the app folder on your computer.
+2. Double-click index.html. It opens in your default browser.
+
+Shortcuts:
+- Windows: double-click Start-CaseWatch.bat
+- Mac: double-click Start-CaseWatch.command
+- Linux: run ./start-casewatch.sh
+The launchers open CaseWatch-PH.html if it exists (single-file build).
+Otherwise they open index.html.
+
+OPTIONAL: SINGLE-FILE BUILD
+Run this in the app folder to create CaseWatch-PH.html (one file, no setup):
+    python3 build-local.py
+Then double-click CaseWatch-PH.html.
+
+IF YOUR BROWSER BLOCKS LOCAL FILES
+Open a terminal in this folder and run:
+    python3 -m http.server 8000
+Then open this address in your browser:
+    http://localhost:8000/index.html
+On Windows, try:  py -m http.server 8000
+Keep the terminal window open while you use the app. Press Ctrl+C to stop it.
+
+YOUR DATA
+- Records are saved in this browser profile only (browser local storage).
+- Clearing browser data removes your records. Use Settings > Export JSON backup first.
+- To move records to another browser or computer: Export JSON backup here, then
+  Import backup there. Type REPLACE to confirm an import.
+- Backups are unencrypted. Store them safely.
+- The app makes no network requests.
+
+WHAT TO CHECK (UI / UX)
+1. Dashboard: four panels (deadlines due soon, today and this week, cases that
+   need action, new court notices).
+2. Deadlines: every item shows its source and status. Confirm needs a due date,
+   a source, and your tick in the dialog.
+3. Deadline checker: sample rules cannot compute dates. Add your own rule to see
+   a draft preview.
+4. Calendar: overlap warning, month view, click a day number for details.
+5. Documents: import a .txt or .md file to see extracted dates with file and page.
+6. Reminders: digest draft (not sent), schedule list, .ics download.
+7. Settings: export and import a backup, reset to sample data.
+
+IMPORTANT LIMITS
+- Court-rule research is still pending. No rule periods or citations are loaded.
+  All rule data is UNVERIFIED. Confirm every deadline yourself.
+- Gmail reading and email sending are not connected. The digest is a preview.
+- Calendar alerts come from the .ics file you import into your calendar app.
+- Prototype only: no login and no encryption.
+
+Send your UI / UX feedback and I will revise the prototype.
