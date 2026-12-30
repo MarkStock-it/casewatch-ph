@@ -36,7 +36,7 @@ if scripts not in html:
 html = html.replace(scripts, '<script>\n' + js + '\n</script>')
 
 html = html.replace('<span>Lawyer workflow · prototype</span>', '<span>Lawyer workflow · local file</span>')
-html = html.replace('<p><strong>Prototype v0.1</strong></p>', '<p><strong>Prototype v0.1 · Local file</strong></p>')
+html = html.replace('<p><strong>Prototype v0.3</strong></p>', '<p><strong>Prototype v0.3 · Local file</strong></p>')
 
 out = root / 'CaseWatch-PH.html'
 out.write_text(html, encoding='utf-8')

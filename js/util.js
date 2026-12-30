@@ -254,16 +254,16 @@
     return !!d && d.sourceType !== 'none' && !!(d.sourceDoc || '').trim();
   };
   CW.sourceText = function (d) {
-    if (!d || !d.sourceType || d.sourceType === 'none' || !(d.sourceDoc || '').trim()) return 'No source recorded';
+    if (!d || !d.sourceType || d.sourceType === 'none' || !(d.sourceDoc || '').trim()) return 'No source yet';
     const kind = d.sourceType === 'rule' ? 'Rule' : 'Document';
     const pg = (d.sourcePage || '').trim() ? 'p. ' + d.sourcePage : 'page unknown';
     return kind + ': ' + d.sourceDoc + ' (' + pg + ')';
   };
   CW.deadlineState = function (d) {
     const reasons = [];
-    if (!d || !d.dueDate) reasons.push('Missing due date');
-    if (!CW.deadlineHasSource(d)) reasons.push('Missing source');
-    if (!d || d.status !== 'confirmed') reasons.push('Not confirmed by lawyer');
+    if (!d || !d.dueDate) reasons.push('No date yet');
+    if (!CW.deadlineHasSource(d)) reasons.push('No source yet');
+    if (!d || d.status !== 'confirmed') reasons.push('Needs your confirmation');
     return { confirmed: reasons.length === 0, reasons: reasons };
   };
 
@@ -291,7 +291,7 @@
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
     const matterName = function (id) {
       const m = state.matters.find(function (x) { return x.id === id; });
-      return m ? m.title : 'Matter not found';
+      return m ? m.title : 'Case not found';
     };
     const compactDate = function (iso) { return iso.replace(/-/g, ''); };
     const compactTime = function (t) { return t.replace(':', '') + '00'; };
@@ -309,7 +309,7 @@
       lines.push('DTSTART;VALUE=DATE:' + compactDate(d.dueDate));
       lines.push('DTEND;VALUE=DATE:' + compactDate(CW.addDays(d.dueDate, 1)));
       lines.push('SUMMARY:' + CW.escapeICS(prefix + (d.title || 'Untitled deadline')));
-      lines.push('DESCRIPTION:' + CW.escapeICS('Matter: ' + matterName(d.matterId) + '\nStatus: ' + (conf ? 'Confirmed by lawyer' : 'UNVERIFIED - not confirmed') + '\nSource: ' + CW.sourceText(d) + '\nPrototype file. Confirm every entry before relying on it.'));
+      lines.push('DESCRIPTION:' + CW.escapeICS('Case: ' + matterName(d.matterId) + '\nStatus: ' + (conf ? 'Confirmed by lawyer' : 'UNVERIFIED - not confirmed') + '\nSource: ' + CW.sourceText(d) + '\nPrototype file. Confirm every entry before relying on it.'));
       if (conf) alarms(d.reminders); else unverifiedIncluded++;
       lines.push('END:VEVENT');
       included++;
@@ -326,7 +326,7 @@
         lines.push('DTEND;VALUE=DATE:' + compactDate(CW.addDays(a.date, 1)));
       }
       lines.push('SUMMARY:' + CW.escapeICS(prefix + (a.title || 'Untitled item')));
-      const desc = ['Matter: ' + matterName(a.matterId), a.location ? 'Location: ' + a.location : '', 'Times are local (Asia/Manila) and stored as floating time. Prototype file - verify every entry.'].filter(Boolean).join('\n');
+      const desc = ['Case: ' + matterName(a.matterId), a.location ? 'Location: ' + a.location : '', 'Times are local (Asia/Manila) and stored as floating time. Prototype file - verify every entry.'].filter(Boolean).join('\n');
       lines.push('DESCRIPTION:' + CW.escapeICS(desc));
       alarms(a.reminders);
       lines.push('END:VEVENT');
@@ -349,7 +349,7 @@
     push('');
     const matterName = function (id) {
       const m = state.matters.find(function (x) { return x.id === id; });
-      return m ? m.title : '(matter missing)';
+      return m ? m.title : '(case missing)';
     };
     const confirmed = state.deadlines.filter(function (d) { return CW.deadlineState(d).confirmed && d.dueDate; });
     const overdue = confirmed.filter(function (d) { return CW.diffDays(d.dueDate, today) < 0; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });

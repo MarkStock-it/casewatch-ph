@@ -7,10 +7,12 @@
   CW.state = null;
   CW.storageAvailable = true;
   CW.loadError = '';
+  CW.firstRun = false;
 
   CW.emptyState = function () {
     return {
       schema: CW.schemaVersion,
+      onboarded: true,
       createdAt: new Date().toISOString(),
       lastBackupAt: null,
       dirtySinceBackup: false,
@@ -39,6 +41,7 @@
     const out = Object.assign({}, base, obj);
     CW.ARRAY_KEYS.forEach(function (k) { if (!Array.isArray(out[k])) out[k] = []; });
     out.settings = Object.assign({}, base.settings, (obj.settings && typeof obj.settings === 'object') ? obj.settings : {});
+    out.onboarded = obj.onboarded !== false;
     out.schema = CW.schemaVersion;
     return out;
   };
@@ -67,10 +70,11 @@
         id: 'm1', sample: true, title: 'Sample Client A v. Sample Party B', caseNo: 'SAMPLE-CV-0001',
         courtType: 'RTC', courtName: 'Sample Regional Trial Court (fake)', status: 'active', opened: add(-42),
         parties: 'Sample Client A (plaintiff) v. Sample Party B (defendant)',
+        client: 'Sample Client A · 0917-000-0001 (SAMPLE)', opposing: 'Atty. Sample Counsel, Sample Law Office (SAMPLE)',
         summary: 'Collection of sum of money (SAMPLE). Awaiting answer and pre-trial. All names and dates are fake.',
         checklist: CW.defaultChecklist(),
         history: [
-          { at: ago(42), text: 'Matter opened (sample record).' },
+          { at: ago(42), text: 'Case opened (sample record).' },
           { at: ago(3), text: 'Court notice recorded from Email (sample).' }
         ]
       },
@@ -78,15 +82,17 @@
         id: 'm2', sample: true, title: 'Sample Client C v. Sample Agency', caseNo: 'SAMPLE-ADM-0014',
         courtType: 'Administrative body', courtName: 'Sample Administrative Board (fake)', status: 'active', opened: add(-21),
         parties: 'Sample Client C (complainant) v. Sample Agency (respondent)',
+        client: 'Sample Client C · 0917-000-0002 (SAMPLE)', opposing: 'Sample Agency legal office (SAMPLE)',
         summary: 'Position paper pending (SAMPLE). All details are fake.',
-        checklist: CW.defaultChecklist(), history: [{ at: ago(21), text: 'Matter opened (sample record).' }]
+        checklist: CW.defaultChecklist(), history: [{ at: ago(21), text: 'Case opened (sample record).' }]
       },
       {
         id: 'm3', sample: true, title: 'Sample Client D v. Sample Party E', caseNo: 'SAMPLE-CA-0007',
         courtType: 'Court of Appeals', courtName: 'Court of Appeals (SAMPLE entry)', status: 'active', opened: add(-60),
         parties: 'Sample Client D (appellant) v. Sample Party E (appellee)',
+        client: 'Sample Client D · 0917-000-0003 (SAMPLE)', opposing: 'Atty. Sample Counsel for Sample Party E (SAMPLE)',
         summary: 'Appeal from a sample trial court decision. All details are fake.',
-        checklist: CW.defaultChecklist(), history: [{ at: ago(60), text: 'Matter opened (sample record).' }]
+        checklist: CW.defaultChecklist(), history: [{ at: ago(60), text: 'Case opened (sample record).' }]
       }
     ];
 
@@ -170,9 +176,9 @@
       return s;
     }
     if (!raw) {
-      const s = CW.makeSeed(CW.manilaToday());
-      try { window.localStorage.setItem(CW.STORAGE_KEY, JSON.stringify(s)); }
-      catch (e) { CW.storageAvailable = false; }
+      const s = CW.emptyState();
+      s.onboarded = false;
+      CW.firstRun = true;
       return s;
     }
     try {
@@ -200,6 +206,13 @@
   CW.hasSample = function (state) {
     if (!state) return false;
     return CW.ARRAY_KEYS.some(function (k) { return (state[k] || []).some(function (x) { return x && x.sample; }); });
+  };
+  /* Remove every record marked SAMPLE. The lawyer's own records stay. */
+  CW.removeSamples = function (state) {
+    CW.ARRAY_KEYS.forEach(function (k) {
+      state[k] = (state[k] || []).filter(function (x) { return !(x && x.sample); });
+    });
+    return state;
   };
   CW.totalRecords = function (state) {
     return CW.ARRAY_KEYS.reduce(function (n, k) { return n + ((state[k] || []).length); }, 0);

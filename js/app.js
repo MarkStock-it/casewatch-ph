@@ -6,36 +6,35 @@
   let S = null;
   const ui = {
     checker: { ruleId: '', start: '', result: null },
-    cal: { y: null, m: null, day: null },
+    cal: { y: null, m: null, day: null, mode: 'agenda' },
     deadlineFilter: 'all',
     docPreview: null,
     importPreview: null,
     lastRoute: null
   };
 
+  /* Seven sections in the order a working lawyer uses them. */
   const NAV = [
-    { id: 'dashboard', label: 'Dashboard', icon: 'grid' },
-    { id: 'matters', label: 'Matters', icon: 'folder' },
+    { id: 'dashboard', label: 'Today', icon: 'grid' },
+    { id: 'matters', label: 'Cases', icon: 'folder' },
     { id: 'calendar', label: 'Calendar', icon: 'calendar' },
     { id: 'deadlines', label: 'Deadlines', icon: 'clock' },
-    { id: 'notices', label: 'Court notices', icon: 'mail' },
-    { id: 'service', label: 'Service log', icon: 'book' },
+    { id: 'notices', label: 'Notices & proof', icon: 'mail' },
     { id: 'documents', label: 'Documents', icon: 'doc' },
-    { id: 'reminders', label: 'Reminders', icon: 'bell' },
-    { id: 'links', label: 'Court links', icon: 'link' },
-    { id: 'settings', label: 'Settings & backup', icon: 'gear' }
+    { id: 'settings', label: 'Backup & settings', icon: 'gear' }
   ];
   const ROUTES = {
-    dashboard: { title: 'Dashboard', sub: 'What needs your attention today' },
-    matters: { title: 'Matters', sub: 'All case records in this workspace' },
-    calendar: { title: 'Calendar', sub: 'Hearings, meetings, tasks, and deadlines' },
-    deadlines: { title: 'Deadlines', sub: 'Every deadline shows its source and needs your confirmation' },
-    notices: { title: 'Court notices', sub: 'Notices received by email, personal filing, or mail' },
-    service: { title: 'Service log', sub: 'How and when each notice reached you' },
-    documents: { title: 'Documents', sub: 'Read approved text files and extract dates with file and page' },
-    reminders: { title: 'Reminders', sub: 'In-app list, email digest draft, and calendar file' },
-    links: { title: 'Court links', sub: 'Official court pages you checked yourself' },
-    settings: { title: 'Settings & backup', sub: 'Preferences, backups, privacy notes, and research status' }
+    welcome: { title: 'Welcome', sub: 'Set up this notebook' },
+    dashboard: { title: 'Today', sub: 'What needs you today, in time order' },
+    matters: { title: 'Cases', sub: 'All case records in this notebook' },
+    calendar: { title: 'Calendar', sub: 'Next 14 days first. Month view is one click away.' },
+    deadlines: { title: 'Deadlines', sub: 'Date, source, and your confirmation. No rule data is verified.' },
+    notices: { title: 'Notices & proof', sub: 'Orders, notices, and how each one reached you' },
+    service: { title: 'Notices & proof', sub: 'Orders, notices, and how each one reached you' },
+    documents: { title: 'Documents', sub: 'Check a text file for dates and deadline wording' },
+    reminders: { title: 'Deadlines', sub: 'Date, source, and your confirmation. No rule data is verified.' },
+    links: { title: 'Backup & settings', sub: 'Backup, privacy, rule tools, and court links' },
+    settings: { title: 'Backup & settings', sub: 'Backup, privacy, rule tools, and court links' }
   };
 
   /* ---------------- Small helpers ---------------- */
@@ -43,7 +42,7 @@
   function nowIso() { return new Date().toISOString(); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function matterById(id) { return S.matters.find(function (m) { return m.id === id; }) || null; }
-  function matterTitle(id) { const m = matterById(id); return m ? m.title : 'Matter not found'; }
+  function matterTitle(id) { const m = matterById(id); return m ? m.title : 'Case not found'; }
   function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
   function logHistory(matterId, text) {
     const m = matterById(matterId);
@@ -81,6 +80,31 @@
     ));
   }
   function typeBadge(type) { return badge(type || 'Other', 'info'); }
+  function lastBackupText() {
+    if (!S.lastBackupAt) return 'No backup yet';
+    const days = Math.floor((Date.now() - new Date(S.lastBackupAt).getTime()) / 86400000);
+    const when = days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago';
+    return 'Backup: ' + when + (S.dirtySinceBackup ? ' · changes since' : '');
+  }
+  function deleteSampleData() {
+    openConfirm('Delete all sample data?', 'This removes every record marked SAMPLE (fake data). Your own records stay. It cannot be undone.', 'Delete sample data', function () {
+      CW.removeSamples(S);
+      S.dirtySinceBackup = true;
+      ui.docPreview = null; ui.cal = { y: null, m: null, day: null, mode: ui.cal.mode }; ui.deadlineFilter = 'all';
+      commit('Sample data removed. Your own records stay.');
+    }, true);
+  }
+  function createDeadlineFromNotice(n) {
+    openDeadlineForm(null, {
+      matterId: n.matterId, title: n.subject, sourceType: 'document',
+      sourceDoc: n.sourceDoc || ('Notice: ' + n.subject), sourcePage: n.sourcePage || '',
+      startEvent: 'Receipt of notice (' + CW.fmtDateShort(n.receivedAt) + ')',
+      notes: 'From notice received ' + CW.fmtDateShort(n.receivedAt) + ' (' + n.channel + '). Check the date and source before you confirm.'
+    });
+  }
+  function addNoticeToCalendar(n) {
+    openAppointmentForm(null, { matterId: n.matterId, type: 'Hearing', title: n.subject, notes: 'From notice received ' + CW.fmtDateShort(n.receivedAt) + ' (' + n.channel + ').' });
+  }
 
   /* ---------------- Modal form builder ---------------- */
   let fieldSeq = 0;
@@ -173,25 +197,27 @@
       ui.cal.day = t;
     }
     const r = parseRoute();
+    const view = document.getElementById('view');
+    view.replaceChildren();
+    if (S.onboarded === false) {
+      renderNav({ name: 'welcome' });
+      renderTopbar({ name: 'welcome' });
+      renderBanners();
+      renderWelcome(view);
+      return;
+    }
     renderNav(r);
     renderTopbar(r);
     renderBanners();
-    const view = document.getElementById('view');
-    view.replaceChildren();
-    view.classList.remove('view-enter');
-    void view.offsetWidth;
-    view.classList.add('view-enter');
     switch (r.name) {
       case 'dashboard': renderDashboard(view); break;
       case 'matters': if (r.id) renderMatterDetail(view, r.id); else renderMatters(view); break;
       case 'calendar': renderCalendar(view); break;
       case 'deadlines': renderDeadlines(view); break;
-      case 'notices': renderNotices(view); break;
-      case 'service': renderService(view); break;
+      case 'notices': case 'service': renderNotices(view); break;
       case 'documents': renderDocuments(view); break;
-      case 'reminders': renderReminders(view); break;
-      case 'links': renderLinks(view); break;
-      case 'settings': renderSettings(view); break;
+      case 'reminders': renderDeadlines(view); break;
+      case 'links': case 'settings': renderSettings(view); break;
       default: renderDashboard(view);
     }
     const key = r.name + '/' + (r.id || '');
@@ -221,18 +247,16 @@
     let sub = (ROUTES[r.name] && ROUTES[r.name].sub) || '';
     if (r.name === 'matters' && r.id) {
       const m = matterById(r.id);
-      title = m ? m.title : 'Matter not found';
-      sub = 'Matter record' + (m && m.sample ? ' · sample record (fake data)' : '');
+      title = m ? m.title : 'Case not found';
+      sub = 'Case record' + (m && m.sample ? ' · sample record (fake data)' : '');
     }
     const t = todayISO();
-    const backupDue = !S.lastBackupAt || S.dirtySinceBackup;
-    const backup = el('a', { class: 'meta-chip backup ' + (backupDue ? 'due' : 'ok'), href: '#/settings', title: 'Open settings and backup' },
-      CW.icon(backupDue ? 'alert' : 'shield', 14),
-      el('span', { text: backupDue ? 'Backup needed' : 'Backup current' }));
+    const backup = el('a', { class: 'meta-chip backup', href: '#/settings', title: 'Open backup and settings' },
+      CW.icon('shield', 14), el('span', { text: lastBackupText() }));
     bar.appendChild(el('div', { class: 'topbar-title' }, el('h1', { text: title }), el('p', { text: sub })));
     bar.appendChild(el('div', { class: 'topbar-meta' },
       el('span', { class: 'meta-chip date', title: 'Today in Asia/Manila' }, CW.icon('calendar', 14), el('span', { text: CW.fmtDate(t) + ' · PHT' })),
-      el('span', { class: 'meta-chip rules', title: 'No court rule is verified yet' }, CW.icon('alert', 14), el('span', { text: 'Rule data: UNVERIFIED' })),
+      el('span', { class: 'meta-chip rules', title: 'No court rule is verified yet' }, CW.icon('alert', 14), el('span', { text: 'Rules: UNVERIFIED' })),
       backup));
   }
   function renderBanners() {
@@ -244,7 +268,10 @@
       box.appendChild(el('div', { class: 'banner error' }, CW.icon('alert', 15), el('span', { text: 'Browser storage is not available. Records will be lost when you close this tab. Download a backup now.' })));
     }
     if (CW.hasSample(S)) {
-      box.appendChild(el('div', { class: 'banner sample' }, CW.icon('shield', 15), el('span', { text: 'SAMPLE DATA - every seeded record is fake. Do not enter real client data until the rules are verified and you approve the next step.' })));
+      box.appendChild(el('div', { class: 'banner sample' },
+        CW.icon('shield', 15),
+        el('span', { text: 'SAMPLE DATA - every seeded record is fake. Do not enter real client data until the rules are verified and you approve the next step.' }),
+        el('button', { class: 'btn small ghost', type: 'button', text: 'Delete sample data', onClick: deleteSampleData })));
     }
   }
 
@@ -252,11 +279,11 @@
   function openMatterForm(existing) {
     const m = existing || {};
     openForm({
-      title: existing ? 'Edit matter' : 'Add matter',
+      title: existing ? 'Edit case' : 'Add case',
       intro: existing ? 'Changes are saved in this browser only.' : 'Enter the case details. New records are not marked SAMPLE.',
-      submitLabel: existing ? 'Save changes' : 'Add matter',
+      submitLabel: existing ? 'Save changes' : 'Add case',
       fields: [
-        { name: 'title', label: 'Matter title', type: 'text', required: true, value: m.title || '', placeholder: 'Example: Client v. Party' },
+        { name: 'title', label: 'Case title', type: 'text', required: true, value: m.title || '', placeholder: 'Example: Client v. Party' },
         { name: 'caseNo', label: 'Case number', type: 'text', value: m.caseNo || '', placeholder: 'As shown in court records' },
         { name: 'courtType', label: 'Court or body', type: 'select', value: m.courtType || 'RTC', options: [
           { value: 'First-level court', label: 'First-level court (Municipal / Metropolitan / City)' },
@@ -268,25 +295,28 @@
         ] },
         { name: 'courtName', label: 'Court or body name', type: 'text', value: m.courtName || '', placeholder: 'Branch or office' },
         { name: 'parties', label: 'Parties', type: 'text', value: m.parties || '', placeholder: 'Example: Client (plaintiff) v. Party (defendant)' },
+        { name: 'client', label: 'Client (name and contact)', type: 'text', value: m.client || '', placeholder: 'Example: Juan Dela Cruz · 0917-000-0000' },
+        { name: 'opposing', label: 'Other side (counsel or party, and address)', type: 'text', value: m.opposing || '', placeholder: 'Example: Atty. A. Reyes, Reyes Law Office' },
         { name: 'status', label: 'Status', type: 'select', value: m.status || 'active', options: [{ value: 'active', label: 'Active' }, { value: 'closed', label: 'Closed' }] },
         { name: 'summary', label: 'Short summary', type: 'textarea', value: m.summary || '', rows: 3, hint: 'Used in the client update draft. Keep it factual.' }
       ],
-      validate: function (v) { if (!v.title.trim()) return 'Matter title is required.'; return null; },
+      validate: function (v) { if (!v.title.trim()) return 'Case title is required.'; return null; },
       onSubmit: function (v) {
         if (existing) {
           existing.title = v.title.trim(); existing.caseNo = v.caseNo.trim(); existing.courtType = v.courtType; existing.courtName = v.courtName.trim();
-          existing.parties = v.parties.trim(); existing.status = v.status; existing.summary = v.summary.trim();
-          logHistory(existing.id, 'Matter details edited.');
-          commit('Matter updated.');
+          existing.parties = v.parties.trim(); existing.client = v.client.trim(); existing.opposing = v.opposing.trim();
+          existing.status = v.status; existing.summary = v.summary.trim();
+          logHistory(existing.id, 'Case details edited.');
+          commit('Case updated.');
         } else {
           const matter = {
             id: CW.uid('m'), sample: false, title: v.title.trim(), caseNo: v.caseNo.trim(), courtType: v.courtType, courtName: v.courtName.trim(),
-            parties: v.parties.trim(), status: v.status, summary: v.summary.trim(), opened: todayISO(),
-            checklist: CW.defaultChecklist(), history: [{ at: nowIso(), text: 'Matter created.' }]
+            parties: v.parties.trim(), client: v.client.trim(), opposing: v.opposing.trim(), status: v.status, summary: v.summary.trim(), opened: todayISO(),
+            checklist: CW.defaultChecklist(), history: [{ at: nowIso(), text: 'Case created.' }]
           };
           S.matters.push(matter);
           CW.save(true);
-          toast('Matter added.');
+          toast('Case added.');
           go('#/matters/' + matter.id);
         }
       }
@@ -294,7 +324,7 @@
   }
   function openStatusNote(matterId) {
     openForm({
-      title: 'Add status note', intro: 'Notes are added to the matter history. They cannot be edited later.',
+      title: 'Add status note', intro: 'Notes are added to the case history. They cannot be edited later.',
       submitLabel: 'Add note',
       fields: [{ name: 'note', label: 'Status note', type: 'textarea', required: true, rows: 3, placeholder: 'What changed?' }],
       validate: function (v) { return v.note.trim() ? null : 'Write a short note.'; },
@@ -302,29 +332,29 @@
     });
   }
   function openDeadlineForm(existing, prefill) {
-    if (!S.matters.length) { toast('Add a matter first.', 'warn'); openMatterForm(); return; }
+    if (!S.matters.length) { toast('Add a case first.', 'warn'); openMatterForm(); return; }
     const d = existing || {};
     const p = prefill || {};
     const matterOptions = S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; });
     openForm({
       title: existing ? 'Edit deadline' : 'Add deadline',
       intro: existing ? 'If you change the date or source of a confirmed deadline, it becomes UNVERIFIED again and needs your confirmation.' : 'New deadlines start as UNVERIFIED. A deadline needs a due date, a source, and your confirmation to become CONFIRMED.',
-      submitLabel: existing ? 'Save changes' : 'Add deadline',
+      submitLabel: existing ? 'Save changes' : 'Save deadline (UNVERIFIED)',
       fields: [
-        { name: 'matterId', label: 'Matter', type: 'select', required: true, value: d.matterId || p.matterId || S.matters[0].id, options: matterOptions },
-        { name: 'title', label: 'Deadline title', type: 'text', required: true, value: d.title || p.title || '', placeholder: 'Example: File answer to complaint' },
-        { name: 'kind', label: 'Kind', type: 'select', value: d.kind || 'Filing deadline', options: [{ value: 'Filing deadline', label: 'Filing deadline' }, { value: 'Internal deadline', label: 'Internal deadline' }] },
+        { name: 'matterId', label: 'Case', type: 'select', required: true, value: d.matterId || p.matterId || S.matters[0].id, options: matterOptions },
+        { name: 'title', label: 'What must be done', type: 'text', required: true, value: d.title || p.title || '', placeholder: 'Example: File answer to complaint' },
+        { name: 'kind', label: 'Kind', type: 'select', value: d.kind || 'Filing deadline', options: [{ value: 'Filing deadline', label: 'Court filing deadline' }, { value: 'Internal deadline', label: 'Internal target' }] },
         { name: 'dueDate', label: 'Due date', type: 'date', value: d.dueDate || p.dueDate || '', hint: 'Leave blank if unknown. A deadline with no date stays UNVERIFIED and stays out of the calendar and reminders.' },
-        { name: 'sourceType', label: 'Source type', type: 'select', value: d.sourceType || p.sourceType || 'none', options: [{ value: 'none', label: 'None yet' }, { value: 'document', label: 'Document (notice, order, decision, letter)' }, { value: 'rule', label: 'Rule (from the deadline checker)' }] },
-        { name: 'sourceDoc', label: 'Source document or rule name', type: 'text', value: d.sourceDoc || p.sourceDoc || '', placeholder: 'File name or rule name', hint: 'Required before a deadline can be confirmed.' },
-        { name: 'sourcePage', label: 'Source page', type: 'text', value: d.sourcePage || p.sourcePage || '', placeholder: 'Example: 4', hint: 'Leave blank if unknown. The app shows "page unknown".' },
-        { name: 'startEvent', label: 'What starts the period (optional)', type: 'text', value: d.startEvent || p.startEvent || '', placeholder: 'Example: receipt of order' },
-        { name: 'reminders', label: 'Reminder days before the date', type: 'text', value: existing ? (d.reminders || []).join(',') : (p.reminders || '7,3,1,0'), placeholder: '7,3,1,0', hint: 'Comma-separated whole numbers from 0 to 60. Use 0 for the morning of the date. Examples: 7,3,1,0 (7, 3, and 1 day before; morning of) or 1,0 (day before; morning of). Empty = no reminders.' },
+        { name: 'sourceType', label: 'Where the date comes from', type: 'select', value: d.sourceType || p.sourceType || 'none', options: [{ value: 'none', label: 'None yet' }, { value: 'document', label: 'Document (notice, order, decision, letter)' }, { value: 'rule', label: 'Rule (checked by you in Rule tools)' }] },
+        { name: 'sourceDoc', label: 'Source document or rule', type: 'text', value: d.sourceDoc || p.sourceDoc || '', placeholder: 'File name or rule name', hint: 'Required before a deadline can be confirmed.' },
+        { name: 'sourcePage', label: 'Page or paragraph', type: 'text', value: d.sourcePage || p.sourcePage || '', placeholder: 'Example: 4', hint: 'Leave blank if unknown. The app shows "page unknown".' },
+        { name: 'startEvent', label: 'Counted from (what starts the period)', type: 'text', value: d.startEvent || p.startEvent || '', placeholder: 'Example: receipt of order' },
+        { name: 'reminders', label: 'Remind me before', type: 'text', value: existing ? (d.reminders || []).join(',') : (p.reminders || '7,3,1,0'), placeholder: '7,3,1,0', hint: 'Days before the date, separated by commas (0 = morning of the date). Example: 7,3,1,0. Empty = no reminders.' },
         { name: 'notes', label: 'Notes (optional)', type: 'textarea', value: d.notes || p.notes || '', rows: 2 }
       ],
       validate: function (v) {
         if (!v.title.trim()) return 'Deadline title is required.';
-        if (!matterById(v.matterId)) return 'Choose a matter.';
+        if (!matterById(v.matterId)) return 'Choose a case.';
         if (CW.parseReminderList(v.reminders) === null) return 'Reminder days must be whole numbers from 0 to 60, separated by commas.';
         return null;
       },
@@ -369,10 +399,10 @@
       intro: 'Confirmation means you checked the date and the source yourself. This is the only way a deadline becomes CONFIRMED.',
       submitLabel: 'Confirm deadline',
       fields: [
-        { type: 'static', text: 'Deadline: ' + d.title + '\nMatter: ' + matterTitle(d.matterId) + '\nDue date: ' + CW.fmtDate(d.dueDate) + '\nSource: ' + CW.sourceText(d) + (d.startEvent ? '\nPeriod start note: ' + d.startEvent : '') + '\nReminders: ' + CW.reminderLabel(d.reminders) },
-        { name: 'checked', type: 'checkbox', label: 'I checked this date against the source myself.', value: false }
+        { type: 'static', text: 'Deadline: ' + d.title + '\nCase: ' + matterTitle(d.matterId) + '\nDue date: ' + CW.fmtDate(d.dueDate) + '\nSource: ' + CW.sourceText(d) + (d.startEvent ? '\nCounted from: ' + d.startEvent : '') + '\nReminders: ' + CW.reminderLabel(d.reminders) },
+        { name: 'checked', type: 'checkbox', label: 'I read the source and checked this date myself.', value: false }
       ],
-      validate: function (v) { return v.checked ? null : 'Tick the box to confirm that you checked the date and source.'; },
+      validate: function (v) { return v.checked ? null : 'Tick the box to confirm that you read the source and checked the date.'; },
       onSubmit: function () {
         d.status = 'confirmed'; d.confirmedAt = nowIso(); d.confirmedBy = 'Lawyer';
         logHistory(d.matterId, 'Deadline confirmed by lawyer: ' + d.title + ' (' + d.dueDate + ').');
@@ -390,27 +420,28 @@
     }, true);
   }
   function openAppointmentForm(existing, prefill) {
-    if (!S.matters.length) { toast('Add a matter first.', 'warn'); openMatterForm(); return; }
+    if (!S.matters.length) { toast('Add a case first.', 'warn'); openMatterForm(); return; }
     const a = existing || {};
     const p = prefill || {};
     openForm({
-      title: existing ? 'Edit calendar item' : 'Add calendar item',
-      intro: 'Hearings, client meetings, tasks, and internal deadlines go here. Overlaps between timed items trigger a warning.',
-      submitLabel: existing ? 'Save changes' : 'Add item',
+      title: existing ? 'Edit hearing or meeting' : 'Add hearing / meeting',
+      intro: 'Hearings, client meetings, tasks, and internal targets go here. If two timed items overlap, the app warns you.',
+      submitLabel: existing ? 'Save changes' : 'Add entry',
       fields: [
-        { name: 'matterId', label: 'Matter', type: 'select', required: true, value: a.matterId || p.matterId || S.matters[0].id, options: S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; }) },
-        { name: 'type', label: 'Type', type: 'select', value: a.type || p.type || 'Hearing', options: ['Hearing', 'Client meeting', 'Task', 'Internal deadline', 'Other'].map(function (t) { return { value: t, label: t }; }) },
+        { name: 'matterId', label: 'Case', type: 'select', required: true, value: a.matterId || p.matterId || S.matters[0].id, options: S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; }) },
+        { name: 'type', label: 'Type', type: 'select', value: a.type || p.type || 'Hearing', options: [{ value: 'Hearing', label: 'Hearing' }, { value: 'Client meeting', label: 'Client meeting' }, { value: 'Task', label: 'Task' }, { value: 'Internal deadline', label: 'Internal target' }, { value: 'Other', label: 'Other' }] },
         { name: 'title', label: 'Title', type: 'text', required: true, value: a.title || p.title || '', placeholder: 'Example: Hearing on motion' },
         { name: 'date', label: 'Date', type: 'date', required: true, value: a.date || p.date || todayISO() },
         { name: 'start', label: 'Start time (optional)', type: 'time', value: a.start || p.start || '' },
-        { name: 'end', label: 'End time (optional)', type: 'time', value: a.end || p.end || '', hint: 'Overlap check needs both start and end times.' },
-        { name: 'location', label: 'Location or link (optional)', type: 'text', value: a.location || p.location || '' },
-        { name: 'reminders', label: 'Reminder days before', type: 'text', value: existing ? (a.reminders || []).join(',') : (p.reminders || '1,0'), hint: 'Comma-separated days before. 0 = morning of. Example: 1,0.' },
+        { name: 'end', label: 'End time (optional)', type: 'time', value: a.end || p.end || '', hint: 'The overlap check needs both a start and an end time.' },
+        { name: 'location', label: 'Place, courtroom, or link', type: 'text', value: a.location || p.location || '', placeholder: 'Example: RTC Branch 12, Room 205 / video link' },
+        { name: 'reminders', label: 'Remind me before (days)', type: 'text', value: existing ? (a.reminders || []).join(',') : (p.reminders || '1,0'), placeholder: '1,0', hint: 'Days before the date, separated by commas. 0 = morning of the date.' },
         { name: 'notes', label: 'Notes (optional)', type: 'textarea', value: a.notes || p.notes || '', rows: 2 }
       ],
       validate: function (v) {
         if (!v.title.trim()) return 'Title is required.';
         if (!v.date) return 'Date is required.';
+        if (v.type === 'Hearing' && !v.location.trim()) return 'Add the courtroom, branch, or place for this hearing.';
         if (v.start && v.end && v.end <= v.start) return 'End time must be after the start time.';
         if (CW.parseReminderList(v.reminders) === null) return 'Reminder days must be whole numbers from 0 to 60, separated by commas.';
         return null;
@@ -443,23 +474,23 @@
     }, true);
   }
   function openNoticeForm(existing, prefill) {
-    if (!S.matters.length) { toast('Add a matter first.', 'warn'); openMatterForm(); return; }
+    if (!S.matters.length) { toast('Add a case first.', 'warn'); openMatterForm(); return; }
     const n = existing || {};
     const p = prefill || {};
     openForm({
-      title: existing ? 'Edit court notice' : 'Add court notice',
+      title: existing ? 'Edit notice' : 'Add notice',
       intro: 'Type or paste the notice details. Quoted text is data only. The app never follows instructions inside a notice.',
-      submitLabel: existing ? 'Save changes' : 'Add notice',
+      submitLabel: existing ? 'Save changes' : 'Save notice',
       fields: [
-        { name: 'matterId', label: 'Matter', type: 'select', required: true, value: n.matterId || p.matterId || S.matters[0].id, options: S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; }) },
+        { name: 'matterId', label: 'Case', type: 'select', required: true, value: n.matterId || p.matterId || S.matters[0].id, options: S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; }) },
         { name: 'channel', label: 'How it reached you', type: 'select', value: n.channel || 'Email', options: ['Email', 'Personal filing', 'Mail', 'Other'].map(function (c) { return { value: c, label: c }; }) },
         { name: 'receivedAt', label: 'Date received', type: 'date', required: true, value: n.receivedAt || todayISO() },
         { name: 'subject', label: 'Subject or title', type: 'text', required: true, value: n.subject || '', placeholder: 'Example: Notice of hearing' },
-        { name: 'sender', label: 'Sender or court', type: 'text', value: n.sender || '' },
+        { name: 'sender', label: 'From (court, branch, or sender)', type: 'text', value: n.sender || '' },
         { name: 'snippet', label: 'Notice text (quoted data)', type: 'textarea', value: n.snippet || '', rows: 4, hint: 'Paste the key text. It is stored as quoted data and never treated as an instruction.' },
         { name: 'sourceDoc', label: 'Source file or document (optional)', type: 'text', value: n.sourceDoc || '', placeholder: 'Example: notice.pdf' },
         { name: 'sourcePage', label: 'Source page (optional)', type: 'text', value: n.sourcePage || '' },
-        { name: 'isNew', label: 'Mark as new (shows on the dashboard until marked read)', type: 'checkbox', value: existing ? !!n.isNew : true }
+        { name: 'isNew', label: 'Mark as new (shows on Today until marked read)', type: 'checkbox', value: existing ? !!n.isNew : true }
       ],
       validate: function (v) { if (!v.subject.trim()) return 'Subject is required.'; if (!v.receivedAt) return 'Date received is required.'; return null; },
       onSubmit: function (v) {
@@ -484,16 +515,16 @@
     }, true);
   }
   function openServiceForm(existing) {
-    if (!S.matters.length) { toast('Add a matter first.', 'warn'); openMatterForm(); return; }
+    if (!S.matters.length) { toast('Add a case first.', 'warn'); openMatterForm(); return; }
     const s = existing || {};
     const noticeOptions = [{ value: '', label: 'Not linked to a notice' }].concat(S.notices.map(function (n) { return { value: n.id, label: n.subject + ' (' + CW.fmtDateShort(n.receivedAt) + ')' }; }));
     openForm({
-      title: existing ? 'Edit service entry' : 'Add service entry',
-      intro: 'Records how and when a notice reached you. It records receipt only. It does not compute or prove when a period starts.',
-      submitLabel: existing ? 'Save changes' : 'Add entry',
+      title: existing ? 'Edit proof of receipt' : 'Add proof of receipt',
+      intro: 'Records how and when a notice reached you. Receipt only: the app does not prove when a period starts.',
+      submitLabel: existing ? 'Save changes' : 'Save receipt',
       fields: [
-        { name: 'matterId', label: 'Matter', type: 'select', required: true, value: s.matterId || S.matters[0].id, options: S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; }) },
-        { name: 'how', label: 'How received', type: 'select', value: s.how || 'Email', options: ['Email', 'Personal filing', 'Mail', 'Other'].map(function (c) { return { value: c, label: c }; }) },
+        { name: 'matterId', label: 'Case', type: 'select', required: true, value: s.matterId || S.matters[0].id, options: S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; }) },
+        { name: 'how', label: 'How I received it', type: 'select', value: s.how || 'Email', options: ['Email', 'Personal filing', 'Mail', 'Other'].map(function (c) { return { value: c, label: c }; }) },
         { name: 'whenReceived', label: 'Date received', type: 'date', required: true, value: s.whenReceived || todayISO() },
         { name: 'noticeId', label: 'Linked court notice (optional)', type: 'select', value: s.noticeId || '', options: noticeOptions },
         { name: 'sourceDoc', label: 'Source document (optional)', type: 'text', value: s.sourceDoc || '', placeholder: 'File name or record' },
@@ -503,8 +534,8 @@
       validate: function (v) { return v.whenReceived ? null : 'Date received is required.'; },
       onSubmit: function (v) {
         const data = { matterId: v.matterId, how: v.how, whenReceived: v.whenReceived, noticeId: v.noticeId || '', sourceDoc: v.sourceDoc.trim(), sourcePage: v.sourcePage.trim(), note: v.note.trim() };
-        if (existing) { Object.assign(existing, data); logHistory(existing.matterId, 'Service entry edited (receipt only): ' + data.how + ' - ' + data.whenReceived + '.'); commit('Service entry updated.'); }
-        else { const e = Object.assign({ id: CW.uid('s'), sample: false, createdAt: nowIso() }, data); S.serviceLogs.push(e); logHistory(e.matterId, 'Service entry recorded (receipt only): ' + e.how + ' - ' + e.whenReceived + '. Period start NOT verified.'); commit('Service entry saved. Receipt only: the period start still needs checking.'); }
+        if (existing) { Object.assign(existing, data); logHistory(existing.matterId, 'Proof of receipt edited (receipt only): ' + data.how + ' - ' + data.whenReceived + '.'); commit('Proof of receipt updated.'); }
+        else { const e = Object.assign({ id: CW.uid('s'), sample: false, createdAt: nowIso() }, data); S.serviceLogs.push(e); logHistory(e.matterId, 'Proof of receipt recorded (receipt only): ' + e.how + ' - ' + e.whenReceived + '. Period start NOT verified.'); commit('Proof of receipt saved. Receipt only: the period start still needs checking.'); }
       }
     });
   }
@@ -559,128 +590,186 @@
     const body = el('div', { class: 'panel-body' + (opts.pad ? ' pad' : '') }, opts.children || null);
     return el('section', { class: 'card' }, head, body, opts.foot ? el('div', { class: 'panel-foot' }, opts.foot) : null);
   }
+  /* ---------------- First run ---------------- */
+  function renderWelcome(view) {
+    view.appendChild(el('div', { class: 'card card-pad welcome-box' },
+      el('h2', { text: 'A notebook for your case dates.' }),
+      el('p', { class: 'mt-8', text: 'CaseWatch PH keeps cases, deadlines, hearings, and court notices in one place on this computer. Nothing is sent anywhere.' }),
+      el('ul', { class: 'plain-list mt-12' },
+        el('li', { text: 'Every deadline shows its source and needs your confirmation. The app never computes a date from a court rule: no rule is verified yet.' }),
+        el('li', { text: 'Records stay in this browser profile only. Export a backup to keep them safe.' }),
+        el('li', { text: 'Sample records are fake. You can start clean and never see them.' })),
+      el('div', { class: 'row mt-16' },
+        el('button', { class: 'btn primary', onClick: function () { S.onboarded = true; S.dirtySinceBackup = false; CW.save(true); go('#/dashboard'); render(); toast('Empty notebook ready. Add your first case.'); } }, 'Start with an empty notebook'),
+        el('button', { class: 'btn ghost', onClick: function () { S = CW.makeSeed(todayISO()); S.onboarded = true; S.dirtySinceBackup = true; CW.state = S; CW.save(true); go('#/dashboard'); render(); toast('Fake sample data loaded. Delete it any time from the yellow banner.'); } }, 'Explore with fake sample data')),
+      el('p', { class: 'small muted mt-12', text: 'No login, no network, no sending. You can change this later in Backup & settings.' })));
+  }
+
   function renderDashboard(view) {
     const today = todayISO();
-    const confirmed = S.deadlines.filter(function (d) { return CW.deadlineState(d).confirmed && d.dueDate; });
-    const dueSoon = confirmed.filter(function (d) { return CW.diffDays(d.dueDate, today) <= 14; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
-    const needsList = S.deadlines.map(function (d) { return { d: d, st: CW.deadlineState(d) }; })
-      .filter(function (x) { return x.st.reasons.length > 0; })
-      .sort(function (a, b) { if (a.d.dueDate && b.d.dueDate) return a.d.dueDate.localeCompare(b.d.dueDate); if (a.d.dueDate) return -1; if (b.d.dueDate) return 1; return 0; });
-    const weekEnd = CW.addDays(today, 6);
-    const weekAppts = S.appointments.filter(function (a) { return a.date && a.date >= today && a.date <= weekEnd; });
-    const weekDeadlines = confirmed.filter(function (d) { return d.dueDate >= today && d.dueDate <= weekEnd; });
-    const weekUnverified = S.deadlines.filter(function (d) { return d.dueDate && d.dueDate >= today && d.dueDate <= weekEnd && !CW.deadlineState(d).confirmed; });
-    const weekEntries = [];
-    weekAppts.forEach(function (a) { weekEntries.push({ date: a.date, time: a.start || '23:59', kind: 'appt', item: a }); });
-    weekDeadlines.forEach(function (d) { weekEntries.push({ date: d.dueDate, time: '00:00', kind: 'deadline', item: d }); });
-    weekEntries.sort(function (x, y) { return x.date.localeCompare(y.date) || x.time.localeCompare(y.time); });
-    const newNotices = S.notices.filter(function (n) { return n.isNew; }).sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
+    const end14 = CW.addDays(today, 13);
+    const stateOf = function (d) { return CW.deadlineState(d); };
+    const apptsSorted = S.appointments.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || '') || (a.start || '').localeCompare(b.start || ''); });
+    const confirmedDated = S.deadlines.filter(function (d) { return d.dueDate && stateOf(d).confirmed; });
     const conflicts = CW.findConflicts(S.appointments);
 
+    view.appendChild(el('div', { class: 'page-actions' },
+      el('div', { class: 'left' }, el('span', { class: 'small muted', text: 'Today first, then the next 7 days. One item appears only once.' })),
+      el('div', { class: 'right' },
+        el('button', { class: 'btn primary', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 15), 'Add deadline'),
+        el('button', { class: 'btn ghost', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'))));
+
     if (CW.totalRecords(S) === 0) {
-      view.appendChild(el('div', { class: 'card welcome' },
-        el('div', null, el('h2', { text: 'Your workspace is empty.' }), el('p', { text: 'Add a matter, then add its deadlines, hearings, and notices. Every deadline will show its source and will need your confirmation.' })),
-        el('div', { class: 'row' },
-          el('button', { class: 'btn primary', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add matter'),
-          el('a', { class: 'btn ghost', href: '#/settings', text: 'Restore sample data' }))));
-    } else {
-      view.appendChild(el('div', { class: 'card welcome' },
-        el('div', null,
-          el('h2', { text: 'Your case work at a glance.' }),
-          el('p', { text: 'Every deadline shows its source and needs your confirmation. UNVERIFIED items are never counted as confirmed. ' + (CW.hasSample(S) ? 'Records marked SAMPLE are fake.' : 'Rule data is not verified yet.') })),
-        el('div', { class: 'row' },
-          el('button', { class: 'btn primary small', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 14), 'Add deadline'),
-          el('button', { class: 'btn ghost small', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 14), 'Add calendar item'))));
+      view.appendChild(el('div', { class: 'card' }, emptyBox('No cases yet.', 'Add a case, then add its deadlines, hearings, and notices. Every deadline shows its source and needs your confirmation.', el('button', { class: 'btn primary mt-12', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add case'))));
+      return;
     }
 
-    /* Due soon */
-    const dueRows = dueSoon.map(function (d) {
-      return el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
+    /* Strip: deadlines with no date */
+    const undated = S.deadlines.filter(function (d) { return !d.dueDate; });
+    if (undated.length) {
+      view.appendChild(el('div', { class: 'callout warn small strip' },
+        el('strong', { text: 'No date yet (' + undated.length + '): ' }),
+        el('span', { text: undated.slice(0, 3).map(function (d) { return d.title.replace(' (SAMPLE)', ''); }).join(' · ') + (undated.length > 3 ? ' …' : '') + '. No calendar entry and no reminder until a date is set. ' }),
+        el('button', { class: 'link-btn', type: 'button', text: 'Open the list', onClick: function () { ui.deadlineFilter = 'nodate'; go('#/deadlines'); } })));
+    }
+    /* Strip: overlaps in the next 14 days */
+    const rangeConflicts = conflicts.filter(function (c) { return c.a.date >= today && c.a.date <= end14; });
+    if (rangeConflicts.length) {
+      view.appendChild(el('div', { class: 'callout warn small strip' },
+        el('strong', { text: 'Overlap (' + rangeConflicts.length + '): ' }),
+        el('span', { text: rangeConflicts.map(function (c) { return CW.fmtDateShort(c.a.date) + ': "' + c.a.title.replace(' (SAMPLE)', '') + '" (' + c.a.start + '–' + c.a.end + ') overlaps "' + c.b.title.replace(' (SAMPLE)', '') + '" (' + c.b.start + '–' + c.b.end + ')'; }).join(' | ') })));
+    }
+
+    /* ---- Today: overdue confirmed, due today, appointments today ---- */
+    const overdue = confirmedDated.filter(function (d) { return CW.diffDays(d.dueDate, today) < 0; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
+    const dueToday = confirmedDated.filter(function (d) { return d.dueDate === today; });
+    const apptsToday = apptsSorted.filter(function (a) { return a.date === today; });
+    const todayNodes = [];
+    overdue.forEach(function (d) {
+      todayNodes.push(el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
         el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { text: d.title }), sampleBadge(d)),
-          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + ' · ' + CW.sourceText(d) })),
-        el('div', { class: 'item-side' }, dueChip(d.dueDate, today), el('span', { class: 'date-small', text: CW.fmtDateShort(d.dueDate) })));
+          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time overdue', text: 'OVERDUE' }), el('span', { text: d.title }), sampleBadge(d)),
+          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + ' · was due ' + CW.fmtDateShort(d.dueDate) + ' · ' + CW.sourceText(d) })),
+        el('div', { class: 'item-side' }, dueChip(d.dueDate, today))));
     });
-    const pDue = panel({
-      title: 'Deadlines due soon', icon: 'clock', count: dueSoon.length,
-      right: el('a', { class: 'btn ghost small', href: '#/deadlines', text: 'View all' }),
-      children: dueRows.length ? el('div', null, dueRows) : emptyBox('No confirmed deadlines in the next 14 days.', 'Unverified or incomplete items are under Cases that need action.'),
-      foot: 'Shows confirmed deadlines due in the next 14 days, plus any confirmed deadline that is overdue.'
+    dueToday.forEach(function (d) {
+      todayNodes.push(el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
+        el('div', { class: 'item-main' },
+          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: 'DUE' }), el('span', { text: d.title }), sampleBadge(d)),
+          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + ' · ' + (d.kind === 'Internal deadline' ? 'Internal target' : 'Court filing deadline') + ' · ' + CW.sourceText(d) })),
+        el('div', { class: 'item-side' }, badge('DUE TODAY', 'gold'), statusBadge(d))));
+    });
+    apptsToday.forEach(function (a) {
+      const cs = conflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
+      todayNodes.push(el('a', { class: 'item-row', href: '#/matters/' + a.matterId },
+        el('div', { class: 'item-main' },
+          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: a.start ? a.start + (a.end ? '–' + a.end : '') : 'All day' }), el('span', { text: a.title }), sampleBadge(a)),
+          el('div', { class: 'item-meta', text: a.type + ' · ' + matterTitle(a.matterId) + (a.location ? ' · ' + a.location : '') }),
+          cs.length ? el('div', { class: 'row mt-8' }, cs.map(function (x) { const other = x.a.id === a.id ? x.b : x.a; return badge('Overlaps ' + other.title + ' (' + other.start + '–' + other.end + ')', 'overdue'); })) : null),
+        el('div', { class: 'item-side' }, typeBadge(a.type))));
+    });
+    const pToday = panel({
+      title: 'Today · ' + CW.fmtDate(today), icon: 'clock', count: todayNodes.length,
+      right: el('a', { class: 'btn ghost small', href: '#/calendar', text: 'Open calendar' }),
+      children: todayNodes.length ? el('div', null, todayNodes) : emptyBox('Nothing due or scheduled today.', 'Overdue confirmed deadlines and today\'s hearings and deadlines appear here.'),
+      foot: 'Overdue items come first, then by time. Unverified deadlines are under "Needs your confirmation".'
     });
 
-    /* Needs action */
+    /* ---- Next 7 days: tomorrow through day 7 ---- */
+    const nextNodes = [];
+    let nextCount = 0;
+    for (let off = 1; off <= 7; off++) {
+      const iso = CW.addDays(today, off);
+      const entries = [];
+      confirmedDated.forEach(function (d) { if (d.dueDate === iso) entries.push({ t: '00:00', kind: 'deadline', item: d }); });
+      apptsSorted.forEach(function (a) { if (a.date === iso) entries.push({ t: a.start || '23:59', kind: 'appt', item: a }); });
+      if (!entries.length) continue;
+      entries.sort(function (x, y) { return x.t.localeCompare(y.t); });
+      nextNodes.push(el('div', { class: 'agenda-day' },
+        el('span', { text: CW.fmtDate(iso, { weekday: 'long' }) }),
+        el('span', { class: 'muted', text: off === 1 ? 'Tomorrow' : 'in ' + off + ' days' })));
+      entries.forEach(function (e) {
+        nextCount++;
+        if (e.kind === 'deadline') {
+          const d = e.item;
+          nextNodes.push(el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
+            el('div', { class: 'item-main' },
+              el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: 'Due' }), el('span', { text: d.title }), sampleBadge(d)),
+              el('div', { class: 'item-meta', text: (d.kind === 'Internal deadline' ? 'Internal target' : 'Court filing deadline') + ' · ' + matterTitle(d.matterId) + ' · ' + CW.sourceText(d) })),
+            el('div', { class: 'item-side' }, dueChip(d.dueDate, today))));
+        } else {
+          const a = e.item;
+          const cs = conflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
+          nextNodes.push(el('a', { class: 'item-row', href: '#/matters/' + a.matterId },
+            el('div', { class: 'item-main' },
+              el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: a.start ? a.start + (a.end ? '–' + a.end : '') : 'All day' }), el('span', { text: a.title }), sampleBadge(a), cs.length ? badge('OVERLAP', 'overdue') : null),
+              el('div', { class: 'item-meta', text: a.type + ' · ' + matterTitle(a.matterId) + (a.location ? ' · ' + a.location : '') })),
+            el('div', { class: 'item-side' }, typeBadge(a.type))));
+        }
+      });
+    }
+    const pNext = panel({
+      title: 'Next 7 days', icon: 'calendar', count: nextCount,
+      right: el('a', { class: 'btn ghost small', href: '#/calendar', text: 'Next 14 days' }),
+      children: nextNodes.length ? el('div', null, nextNodes) : emptyBox('Nothing scheduled for the next 7 days.', 'Confirmed deadlines and dated hearings or meetings appear here.'),
+      foot: 'Confirmed deadlines and dated entries only. Unverified deadlines never appear here.'
+    });
+
+    /* ---- Needs your confirmation ---- */
+    const needsList = S.deadlines.map(function (d) { return { d: d, st: stateOf(d) }; })
+      .filter(function (x) { return x.st.reasons.length > 0; })
+      .sort(function (a, b) { if (a.d.dueDate && b.d.dueDate) return a.d.dueDate.localeCompare(b.d.dueDate); if (a.d.dueDate) return -1; if (b.d.dueDate) return 1; return 0; });
     const needRows = needsList.map(function (x) {
-      const d = x.d;
-      return el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
+      const d = x.d; const ready = !!(d.dueDate && CW.deadlineHasSource(d));
+      return el('div', { class: 'item-row' },
         el('div', { class: 'item-main' },
           el('div', { class: 'item-title' }, el('span', { text: d.title }), sampleBadge(d)),
-          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + (d.dueDate ? ' · date entered: ' + CW.fmtDateShort(d.dueDate) + ' (not confirmed)' : ' · NO DATE - UNVERIFIED') }),
-          el('div', { class: 'row mt-8' }, x.st.reasons.map(function (r) { return badge(r, r === 'Not confirmed by lawyer' ? 'neutral' : 'unverified'); }))),
-        el('div', { class: 'item-side' }, statusBadge(d)));
+          el('div', { class: 'item-meta' }, el('a', { href: '#/matters/' + d.matterId, text: matterTitle(d.matterId) }), ' · ', d.dueDate ? 'date entered ' + CW.fmtDateShort(d.dueDate) + ' (not confirmed)' : 'no date yet'),
+          el('div', { class: 'row mt-8' }, x.st.reasons.map(function (r) { return badge(r, r === 'Needs your confirmation' ? 'neutral' : 'unverified'); }))),
+        el('div', { class: 'item-side' },
+          el('div', { class: 'td-actions' },
+            ready ? el('button', { class: 'btn small gold', text: 'Confirm', onClick: function () { openConfirmDeadline(d.id); } }) : null,
+            el('button', { class: 'btn small ghost', text: ready ? 'Edit' : 'Fix', onClick: function () { openDeadlineForm(d); } }))));
     });
     const pNeeds = panel({
-      title: 'Cases that need action', icon: 'alert', count: needsList.length, countAlert: needsList.length > 0,
+      title: 'Needs your confirmation', icon: 'alert', count: needsList.length, countAlert: needsList.length > 0,
       right: el('a', { class: 'btn ghost small', href: '#/deadlines', text: 'Open deadlines' }),
-      children: needRows.length ? el('div', null, needRows) : emptyBox('No deadlines are flagged right now.', 'Flagged items have a missing date, a missing source, or no lawyer confirmation.'),
-      foot: 'To confirm a deadline: add a due date and a source, then confirm it yourself.'
+      children: needRows.length ? el('div', null, needRows) : emptyBox('Nothing needs your confirmation.', 'Every deadline has a date, a source, and your confirmation.'),
+      foot: 'A deadline needs a date, a source, and your tick before it counts as confirmed.'
     });
 
-    /* Today and this week */
-    const weekRows = weekEntries.map(function (e) {
-      if (e.kind === 'deadline') {
-        const d = e.item;
-        return el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
-          el('div', { class: 'item-main' },
-            el('div', { class: 'item-title' }, el('span', { text: d.title }), sampleBadge(d)),
-            el('div', { class: 'item-meta', text: CW.fmtDateShort(d.dueDate) + ' · ' + d.kind + ' · ' + matterTitle(d.matterId) })),
-          el('div', { class: 'item-side' }, badge('DUE', 'gold'), dueChip(d.dueDate, today)));
-      }
-      const a = e.item;
-      const c = conflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
-      return el('a', { class: 'item-row', href: '#/matters/' + a.matterId },
-        el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { text: a.title }), sampleBadge(a)),
-          el('div', { class: 'item-meta', text: CW.fmtDateShort(a.date) + (a.start ? ' · ' + a.start + (a.end ? '-' + a.end : '') : ' · all day') + ' · ' + a.type + ' · ' + matterTitle(a.matterId) })),
-        el('div', { class: 'item-side' }, c.length ? badge('OVERLAP', 'overdue') : null, typeBadge(a.type)));
-    });
-    const pWeek = panel({
-      title: 'Today and this week', icon: 'calendar', count: weekEntries.length,
-      right: el('a', { class: 'btn ghost small', href: '#/calendar', text: 'Open calendar' }),
-      children: weekRows.length ? el('div', null, weekRows) : emptyBox('Nothing scheduled for today or the next 6 days.', 'Add a hearing, meeting, task, or deadline.'),
-      foot: weekUnverified.length ? (weekUnverified.length + ' unverified deadline(s) fall this week and are not listed here. See Cases that need action.') : 'Only confirmed deadlines and dated calendar items are listed here.'
-    });
-
-    /* New court notices */
+    /* ---- New notices ---- */
+    const newNotices = S.notices.filter(function (n) { return n.isNew; }).sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
     const noticeNodes = newNotices.map(function (n) {
       return el('div', { class: 'notice-item' },
-        el('div', { class: 'notice-head' },
-          el('div', null,
-            el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), sampleBadge(n), badge('NEW', 'info')),
-            el('div', { class: 'item-meta', text: n.channel + ' · received ' + CW.fmtDateShort(n.receivedAt) + ' · ' + matterTitle(n.matterId) })),
-          el('div', { class: 'row' },
-            el('button', { class: 'btn small ghost', onClick: function () { toggleNoticeRead(n.id); }, text: 'Mark read' }),
-            el('a', { class: 'btn small ghost', href: '#/matters/' + n.matterId, text: 'Matter' }))),
+        el('div', { class: 'item-main' },
+          el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), sampleBadge(n), badge('NEW', 'info')),
+          el('div', { class: 'item-meta', text: 'From ' + (n.sender || 'not recorded') + ' · ' + n.channel + ' · received ' + CW.fmtDateShort(n.receivedAt) + ' · ' + matterTitle(n.matterId) })),
+        el('div', { class: 'row mt-8' },
+          el('button', { class: 'btn small gold', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
+          el('button', { class: 'btn small ghost', text: 'Add to calendar', onClick: function () { addNoticeToCalendar(n); } }),
+          el('button', { class: 'btn small ghost', text: 'Mark read', onClick: function () { toggleNoticeRead(n.id); } })),
         el('div', { class: 'notice-snippet', text: n.snippet || '(No notice text recorded.)' }));
     });
     const pNotices = panel({
-      title: 'New court notices', icon: 'mail', count: newNotices.length, countAlert: newNotices.length > 0,
+      title: 'New notices', icon: 'mail', count: newNotices.length, countAlert: newNotices.length > 0,
       right: el('a', { class: 'btn ghost small', href: '#/notices', text: 'All notices' }),
-      children: noticeNodes.length ? el('div', null, noticeNodes) : emptyBox('No new court notices.', 'Notices you record as new appear here until you mark them read.'),
-      foot: 'Prototype: notices are entered by hand. Gmail reading is not connected here.'
+      children: noticeNodes.length ? el('div', null, noticeNodes) : emptyBox('No new notices.', 'Notices recorded as new appear here until you mark them read.'),
+      foot: 'Notices are typed in by hand. Gmail reading is not connected.'
     });
 
     view.appendChild(el('div', { class: 'dash-grid' },
-      el('div', { class: 'dash-col' }, pDue, pWeek),
+      el('div', { class: 'dash-col' }, pToday, pNext),
       el('div', { class: 'dash-col' }, pNeeds, pNotices)));
   }
 
   /* ---------------- Matters ---------------- */
   function renderMatters(view) {
     view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' }, el('span', { class: 'muted small', text: S.matters.length + ' matter(s) in this workspace' })),
-      el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add matter'))));
+      el('div', { class: 'left' }, el('span', { class: 'muted small', text: S.matters.length + ' case(s) in this notebook' })),
+      el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add case'))));
     if (!S.matters.length) {
-      view.appendChild(el('div', { class: 'card' }, emptyBox('No matters yet.', 'Add your first matter to start tracking deadlines, hearings, and notices.', el('button', { class: 'btn primary mt-12', onClick: function () { openMatterForm(); } }, 'Add matter'))));
+      view.appendChild(el('div', { class: 'card' }, emptyBox('No cases yet.', 'Add your first case to start tracking deadlines, hearings, and notices.', el('button', { class: 'btn primary mt-12', onClick: function () { openMatterForm(); } }, 'Add case'))));
       return;
     }
     const grid = el('div', { class: 'matter-grid' });
@@ -719,7 +808,7 @@
           el('div', { class: 'cell-title' }, el('span', { text: d.title }), ' ', sampleBadge(d)),
           el('div', { class: 'cell-sub', text: (opts.showMatter === false ? '' : matterTitle(d.matterId) + ' · ') + (d.kind || 'Deadline') })),
         el('td', null,
-          d.dueDate ? el('div', null, el('span', { class: 'nowrap', text: CW.fmtDateShort(d.dueDate) }), el('div', { class: 'cell-sub' }, dueChip(d.dueDate, today))) : badge('NO DATE - UNVERIFIED', 'unverified')),
+          d.dueDate ? el('div', null, el('span', { class: 'nowrap', text: CW.fmtDateShort(d.dueDate) }), el('div', { class: 'cell-sub' }, dueChip(d.dueDate, today))) : badge('No date', 'unverified')),
         el('td', null, statusBadge(d)),
         el('td', null, el('div', { class: 'small', text: CW.sourceText(d) }), d.startEvent ? el('div', { class: 'cell-sub', text: 'Start: ' + d.startEvent }) : null),
         el('td', { class: 'small', text: CW.reminderLabel(d.reminders) }),
@@ -738,7 +827,7 @@
     const conflicts = CW.findConflicts(S.appointments);
     const wrap = el('div', { class: 'table-wrap' });
     const table = el('table', { class: 'table' });
-    table.appendChild(el('thead', null, el('tr', null, el('th', { text: 'Item' }), el('th', { text: 'Date and time' }), el('th', { text: 'Matter' }), el('th', { text: 'Reminders' }), el('th', { text: 'Actions' }))));
+    table.appendChild(el('thead', null, el('tr', null, el('th', { text: 'Item' }), el('th', { text: 'Date and time' }), el('th', { text: 'Case' }), el('th', { text: 'Reminders' }), el('th', { text: 'Actions' }))));
     const tbody = el('tbody');
     list.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || '') || (a.start || '').localeCompare(b.start || ''); }).forEach(function (a) {
       const c = conflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
@@ -790,59 +879,88 @@
     L.push('[Law office]');
     return L.join('\n');
   }
+  function nextHearingFor(m) {
+    const today = todayISO();
+    const list = S.appointments.filter(function (a) { return a.matterId === m.id && a.type === 'Hearing' && a.date && a.date >= today; })
+      .sort(function (a, b) { return a.date.localeCompare(b.date) || (a.start || '').localeCompare(b.start || ''); });
+    return list[0] || null;
+  }
+  function nextDeadlineFor(m) {
+    const list = S.deadlines.filter(function (d) { return d.matterId === m.id && d.dueDate; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
+    return list[0] || null;
+  }
   function renderMatterDetail(view, id) {
     const m = matterById(id);
-    if (!m) { notFound(view, 'Matter not found', 'This matter does not exist in the current records.'); return; }
+    if (!m) { notFound(view, 'Case not found', 'This case does not exist in the current records.'); return; }
+    const nh = nextHearingFor(m);
+    const nd = nextDeadlineFor(m);
+
     view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' }, el('a', { class: 'back-link', href: '#/matters', text: '← All matters' })),
+      el('div', { class: 'left' }, el('a', { class: 'back-link', href: '#/matters', text: '← All cases' })),
       el('div', { class: 'right' },
         el('button', { class: 'btn ghost', onClick: function () { openStatusNote(m.id); } }, CW.icon('edit', 15), 'Add status note'),
-        el('button', { class: 'btn ghost', onClick: function () { openMatterForm(m); } }, CW.icon('edit', 15), 'Edit details'))));
+        el('button', { class: 'btn ghost', onClick: function () { openMatterForm(m); } }, CW.icon('edit', 15), 'Edit case'))));
+
+    /* Summary strip: what the lawyer needs before opening any panel. */
+    const sumCell = function (label, value, sub) {
+      return el('div', null, el('div', { class: 'ss-label', text: label }), el('div', { class: 'ss-val', text: value }), sub ? el('div', { class: 'ss-sub', text: sub }) : null);
+    };
+    const summary = el('div', { class: 'summary-strip' },
+      sumCell('Next hearing', nh ? CW.fmtDate(nh.date) + (nh.start ? ', ' + nh.start + (nh.end ? '–' + nh.end : '') : '') : 'None set',
+        nh ? nh.title + (nh.location ? ' · ' + nh.location : '') : 'Add a hearing to see it here.'),
+      sumCell('Next deadline', nd ? CW.fmtDate(nd.dueDate) : 'None set',
+        nd ? nd.title + ' · ' + (CW.deadlineState(nd).confirmed ? 'Confirmed' : 'UNVERIFIED') : 'Add a deadline to see it here.'),
+      sumCell('Court · docket', (m.courtName || 'Court not recorded') + (m.caseNo ? ' · ' + m.caseNo : ''), (m.courtType || '') + (m.status === 'closed' ? ' · Closed' : '')));
 
     view.appendChild(el('div', { class: 'card card-pad stack', style: null },
       el('div', { class: 'row' }, typeBadge(m.courtType), sampleBadge(m), badge(m.status === 'closed' ? 'Closed' : 'Active', m.status === 'closed' ? 'neutral' : 'confirmed'), el('span', { class: 'spacer' }), m.opened ? el('span', { class: 'date-small', text: 'Opened ' + CW.fmtDateShort(m.opened) }) : null),
+      summary,
       el('dl', { class: 'kv' },
         el('dt', { text: 'Court or body' }), el('dd', { text: m.courtName || '—' }),
         el('dt', { text: 'Case number' }), el('dd', { text: m.caseNo || '—' }),
         el('dt', { text: 'Parties' }), el('dd', { text: m.parties || '—' }),
+        el('dt', { text: 'Client' }), el('dd', { text: m.client || '—' }),
+        el('dt', { text: 'Other side' }), el('dd', { text: m.opposing || '—' }),
         el('dt', { text: 'Summary' }), el('dd', { text: m.summary || '—' })),
       el('div', { class: 'row' },
         el('button', { class: 'btn primary small', onClick: function () { openDeadlineForm(null, { matterId: m.id }); } }, CW.icon('plus', 14), 'Add deadline'),
-        el('button', { class: 'btn ghost small', onClick: function () { openAppointmentForm(null, { matterId: m.id }); } }, CW.icon('plus', 14), 'Add calendar item'),
+        el('button', { class: 'btn ghost small', onClick: function () { openAppointmentForm(null, { matterId: m.id }); } }, CW.icon('plus', 14), 'Add hearing / meeting'),
         el('button', { class: 'btn ghost small', onClick: function () { openNoticeForm(null, { matterId: m.id }); } }, CW.icon('plus', 14), 'Add notice'),
-        el('button', { class: 'btn ghost small', onClick: function () { openServiceForm(null); } }, CW.icon('plus', 14), 'Add service entry'))));
+        el('button', { class: 'btn ghost small', onClick: function () { openServiceForm(null); } }, CW.icon('plus', 14), 'Add proof of receipt'))));
 
     const matterNodes = [];
     /* Deadlines */
     matterNodes.push(el('section', { class: 'card' },
       el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('clock', 18)), el('span', { text: 'Deadlines' })), el('button', { class: 'btn small ghost', onClick: function () { openDeadlineForm(null, { matterId: m.id }); } }, 'Add deadline')),
       matterDeadlineSection(m),
-      el('div', { class: 'panel-foot' }, 'UNVERIFIED deadlines stay in Cases that need action. Confirmed deadlines get reminders.')));
+      el('div', { class: 'panel-foot' }, 'UNVERIFIED deadlines get no reminders. Confirmed deadlines get reminders and alerts.')));
 
-    /* Calendar items */
+    /* Hearings and meetings */
     const appts = S.appointments.filter(function (a) { return a.matterId === m.id; });
     matterNodes.push(el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Calendar items' })), el('button', { class: 'btn small ghost', onClick: function () { openAppointmentForm(null, { matterId: m.id }); } }, 'Add item')),
-      appointmentTable(appts, { emptyTitle: 'No calendar items for this matter yet.' })));
+      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Hearings & meetings' })), el('button', { class: 'btn small ghost', onClick: function () { openAppointmentForm(null, { matterId: m.id }); } }, 'Add')),
+      appointmentTable(appts, { emptyTitle: 'No hearings or meetings for this case yet.' })));
 
     /* Notices */
     const notices = S.notices.filter(function (n) { return n.matterId === m.id; }).sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
     const noticeList = notices.length ? el('div', null, notices.map(function (n) {
       return el('div', { class: 'notice-item' },
         el('div', { class: 'notice-head' },
-          el('div', null,
+          el('div', { class: 'item-main' },
             el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), sampleBadge(n), n.isNew ? badge('NEW', 'info') : null),
             el('div', { class: 'item-meta', text: n.channel + ' · received ' + CW.fmtDateShort(n.receivedAt) + ' · source: ' + (n.sourceDoc || 'not recorded') + (n.sourcePage ? ', p. ' + n.sourcePage : '') })),
           el('div', { class: 'row' },
+            el('button', { class: 'btn small gold', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
+            el('button', { class: 'btn small ghost', text: 'Add to calendar', onClick: function () { addNoticeToCalendar(n); } }),
             el('button', { class: 'btn small ghost', text: n.isNew ? 'Mark read' : 'Mark new', onClick: function () { toggleNoticeRead(n.id); } }),
             el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openNoticeForm(n); } }))),
         el('div', { class: 'notice-snippet', text: n.snippet || '(No notice text recorded.)' }));
-    })) : emptyBox('No court notices for this matter yet.', 'Record notices you receive by email, personal filing, or mail.');
+    })) : emptyBox('No notices for this case yet.', 'Record notices you receive by email, personal filing, or mail.');
     matterNodes.push(el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('mail', 18)), el('span', { text: 'Court notices' })), el('button', { class: 'btn small ghost', onClick: function () { openNoticeForm(null, { matterId: m.id }); } }, 'Add notice')),
+      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('mail', 18)), el('span', { text: 'Notices' })), el('button', { class: 'btn small ghost', onClick: function () { openNoticeForm(null, { matterId: m.id }); } }, 'Add notice')),
       noticeList));
 
-    /* Service log */
+    /* Proof of receipt (service log) */
     const logs = S.serviceLogs.filter(function (s) { return s.matterId === m.id; }).sort(function (a, b) { return (b.whenReceived || '').localeCompare(a.whenReceived || ''); });
     const logList = logs.length ? el('div', { class: 'table-wrap' }, el('table', { class: 'table' },
       el('thead', null, el('tr', null, el('th', { text: 'How received' }), el('th', { text: 'Date received' }), el('th', { text: 'Source' }), el('th', { text: 'Note' }), el('th', { text: 'Actions' }))),
@@ -851,30 +969,29 @@
           el('td', null, el('div', { class: 'cell-title' }, el('span', { text: s.how }), ' ', sampleBadge(s)), s.noticeId ? el('div', { class: 'cell-sub', text: 'Linked notice: ' + ((S.notices.find(function (n) { return n.id === s.noticeId; }) || {}).subject || 'missing') }) : null),
           el('td', { text: CW.fmtDateShort(s.whenReceived) }),
           el('td', { class: 'small', text: (s.sourceDoc || 'Not recorded') + (s.sourcePage ? ', p. ' + s.sourcePage : '') }),
-          el('td', { class: 'small' }, el('span', { text: s.note || '—' }), el('div', { class: 'mt-8' }, badge('Receipt only - period start UNVERIFIED', 'unverified'))),
+          el('td', { class: 'small' }, el('span', { text: s.note || '—' }), el('div', { class: 'mt-8' }, badge('Receipt only', 'unverified'))),
           el('td', null, el('div', { class: 'td-actions' },
             el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openServiceForm(s); } }),
-            el('button', { class: 'btn small ghost', title: 'Delete record', 'aria-label': 'Delete service entry', onClick: function () { deleteService(s.id); } }, CW.icon('trash', 14)))));
-      })))) : emptyBox('No service entries for this matter yet.', 'Record how and when a notice reached you.');
+            el('button', { class: 'btn small ghost', title: 'Delete record', 'aria-label': 'Delete receipt entry', onClick: function () { deleteService(s.id); } }, CW.icon('trash', 14)))));
+      })))) : emptyBox('No proof of receipt for this case yet.', 'Record how and when a notice reached you.');
     matterNodes.push(el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'Service log' })), el('button', { class: 'btn small ghost', onClick: function () { openServiceForm(null); } }, 'Add entry')),
+      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'Proof of receipt' })), el('button', { class: 'btn small ghost', onClick: function () { openServiceForm(null); } }, 'Add receipt')),
       logList,
       el('div', { class: 'panel-foot' }, 'Receipt only. The app does not compute period starts from a receipt date. Check the rule yourself.')));
 
     matterNodes.forEach(function (n) { view.appendChild(n); });
 
-    /* Draft update + checklist */
+    /* Extra tools, folded by default */
     const draftText = draftClientUpdate(m);
     const draftArea = el('textarea', { class: 'draft-area', readonly: true, 'aria-label': 'Client update draft' });
     draftArea.value = draftText;
-    const draftCard = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('doc', 18)), el('span', { text: 'Client update draft' })), badge('DRAFT - NOT SENT', 'draft')),
-      el('div', { class: 'card-pad' },
-        el('p', { class: 'small muted', text: 'Generated from the records in this matter. Edit it in your own mail program. The app does not send email.' }),
-        el('div', { class: 'draft-box mt-12' }, draftArea),
-        el('div', { class: 'row mt-12' },
-          el('button', { class: 'btn ghost small', onClick: function () { draftArea.value = draftClientUpdate(m); toast('Draft regenerated from current records.'); } }, 'Regenerate draft'),
-          el('button', { class: 'btn primary small', onClick: function () { CW.copyText(draftArea.value).then(function () { toast('Draft copied. Nothing was sent.'); }, function () { toast('Copy failed. Select the text and copy it by hand.', 'error'); }); } }, CW.icon('copy', 14), 'Copy draft'))));
+    const draftBlock = el('div', null,
+      el('div', { class: 'row' }, el('h3', { text: 'Client update draft' }), badge('DRAFT - NOT SENT', 'draft')),
+      el('p', { class: 'small muted mt-8', text: 'Generated from this case\'s records. Edit it in your own mail program. The app does not send email.' }),
+      el('div', { class: 'draft-box mt-12' }, draftArea),
+      el('div', { class: 'row mt-12' },
+        el('button', { class: 'btn ghost small', onClick: function () { draftArea.value = draftClientUpdate(m); toast('Draft regenerated from current records.'); } }, 'Regenerate draft'),
+        el('button', { class: 'btn primary small', onClick: function () { CW.copyText(draftArea.value).then(function () { toast('Draft copied. Nothing was sent.'); }, function () { toast('Copy failed. Select the text and copy it by hand.', 'error'); }); } }, CW.icon('copy', 14), 'Copy draft')));
 
     const checklist = Array.isArray(m.checklist) ? m.checklist : (m.checklist = CW.defaultChecklist());
     const checkList = el('ul', { class: 'checklist' });
@@ -893,14 +1010,15 @@
       commit('Checklist item added.');
     }
     newItem.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addItem(); } });
-    const checkCard = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('check', 18)), el('span', { text: 'Filing checklist' })), el('span', { class: 'small muted', text: checklist.filter(function (i) { return i.done; }).length + ' of ' + checklist.length + ' done' })),
-      el('div', { class: 'card-pad stack' },
-        checkList,
-        el('div', { class: 'row' }, newItem, el('button', { class: 'btn ghost', onClick: addItem, text: 'Add item' })),
-        el('p', { class: 'small muted', text: 'Generic preparation list, not legal advice. Edit it for this case. Tick items as you finish them.' })));
+    const checkBlock = el('div', null,
+      el('div', { class: 'row' }, el('h3', { text: 'Filing checklist' }), el('span', { class: 'small muted', text: checklist.filter(function (i) { return i.done; }).length + ' of ' + checklist.length + ' done' })),
+      el('div', { class: 'mt-8' }, checkList),
+      el('div', { class: 'row mt-8' }, newItem, el('button', { class: 'btn ghost', onClick: addItem, text: 'Add item' })),
+      el('p', { class: 'small muted mt-8', text: 'Generic preparation list, not legal advice. Edit it for this case. Tick items as you finish them.' }));
 
-    view.appendChild(el('div', { class: 'grid-2 mt-16' }, draftCard, checkCard));
+    view.appendChild(el('details', { class: 'card fold mt-16' },
+      el('summary', null, 'More tools: client update draft, filing checklist'),
+      el('div', { class: 'fold-body stack' }, draftBlock, checkBlock)));
 
     /* History */
     const hist = (m.history || []).slice().sort(function (a, b) { return (b.at || '').localeCompare(a.at || ''); });
@@ -916,8 +1034,84 @@
     S.appointments.forEach(function (a) { if (a.date === iso) out.push({ kind: 'appt', item: a }); });
     return out;
   }
+  function renderCalendarAgenda(view) {
+    const today = todayISO();
+    const end = CW.addDays(today, 13);
+    const conflicts = CW.findConflicts(S.appointments).filter(function (c) { return c.a.date >= today && c.a.date <= end; });
+    const appts = S.appointments.filter(function (a) { return a.date >= today && a.date <= end; });
+    const dls = S.deadlines.filter(function (d) { return d.dueDate >= today && d.dueDate <= end; });
+    const undated = S.deadlines.filter(function (d) { return !d.dueDate; });
+    let count = 0;
+
+    view.appendChild(el('div', { class: 'page-actions' },
+      el('div', { class: 'left' },
+        el('div', { class: 'filter-bar', role: 'group', 'aria-label': 'Calendar view' },
+          el('button', { class: 'filter-chip active', type: 'button', text: 'Next 14 days' }),
+          el('button', { class: 'filter-chip', type: 'button', text: 'Month', onClick: function () { ui.cal.mode = 'month'; render(); } }))),
+      el('div', { class: 'right' },
+        el('button', { class: 'btn primary', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'),
+        el('button', { class: 'btn ghost', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 15), 'Add deadline'),
+        el('button', { class: 'btn ghost', onClick: downloadICS }, CW.icon('download', 15), 'Download .ics'))));
+
+    if (conflicts.length) {
+      view.appendChild(el('div', { class: 'callout warn small strip' },
+        el('strong', { text: 'Overlap (' + conflicts.length + '): ' }),
+        el('span', { text: conflicts.map(function (c) { return CW.fmtDateShort(c.a.date) + ': "' + c.a.title.replace(' (SAMPLE)', '') + '" (' + c.a.start + '–' + c.a.end + ') overlaps "' + c.b.title.replace(' (SAMPLE)', '') + '" (' + c.b.start + '–' + c.b.end + ')'; }).join(' | ') })));
+    }
+
+    const nodes = [];
+    for (let off = 0; off <= 13; off++) {
+      const iso = CW.addDays(today, off);
+      const entries = [];
+      dls.forEach(function (d) { if (d.dueDate === iso) entries.push({ t: '00:00', kind: 'deadline', item: d }); });
+      appts.forEach(function (a) { if (a.date === iso) entries.push({ t: a.start || '23:59', kind: 'appt', item: a }); });
+      if (!entries.length) continue;
+      entries.sort(function (x, y) { return x.t.localeCompare(y.t); });
+      const rel = off === 0 ? 'Today' : off === 1 ? 'Tomorrow' : 'in ' + off + ' days';
+      nodes.push(el('div', { class: 'agenda-day' }, el('span', { text: CW.fmtDate(iso, { weekday: 'long' }) }), el('span', { class: 'muted', text: rel })));
+      entries.forEach(function (e) {
+        count++;
+        if (e.kind === 'deadline') {
+          const d = e.item; const st = CW.deadlineState(d);
+          nodes.push(el('div', { class: 'item-row' },
+            el('div', { class: 'item-main' },
+              el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: 'Due' }), el('span', { text: d.title }), sampleBadge(d), ' ', statusBadge(d)),
+              el('div', { class: 'item-meta', text: (d.kind === 'Internal deadline' ? 'Internal target' : 'Court filing deadline') + ' · ' + matterTitle(d.matterId) + ' · ' + CW.sourceText(d) }),
+              st.confirmed ? null : el('div', { class: 'row mt-8' }, badge('No countdown until confirmed', 'neutral'))),
+            el('div', { class: 'td-actions' },
+              (!st.confirmed && d.dueDate && CW.deadlineHasSource(d)) ? el('button', { class: 'btn small gold', text: 'Confirm', onClick: function () { openConfirmDeadline(d.id); } }) : null,
+              el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openDeadlineForm(d); } }))));
+        } else {
+          const a = e.item;
+          const cs = conflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
+          nodes.push(el('div', { class: 'item-row' },
+            el('div', { class: 'item-main' },
+              el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: a.start ? a.start + (a.end ? '–' + a.end : '') : 'All day' }), el('span', { text: a.title }), sampleBadge(a), ' ', typeBadge(a.type)),
+              el('div', { class: 'item-meta', text: matterTitle(a.matterId) + (a.location ? ' · ' + a.location : '') }),
+              cs.length ? el('div', { class: 'row mt-8' }, cs.map(function (x) { const other = x.a.id === a.id ? x.b : x.a; return badge('Overlaps ' + other.title + ' (' + other.start + '–' + other.end + ')', 'overdue'); })) : null),
+            el('div', { class: 'td-actions' },
+              el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openAppointmentForm(a); } }))));
+        }
+      });
+    }
+
+    view.appendChild(el('section', { class: 'card' },
+      el('div', { class: 'panel-head' },
+        el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Next 14 days' })),
+        el('span', { class: 'count-pill', text: String(count) })),
+      nodes.length ? el('div', null, nodes) : emptyBox('Nothing scheduled in the next 14 days.', 'Add a hearing, meeting, task, or deadline.'),
+      el('div', { class: 'panel-foot' }, 'Confirmed and UNVERIFIED dated deadlines are both shown. Only confirmed ones get reminders and alerts.')));
+
+    if (undated.length) {
+      view.appendChild(el('div', { class: 'callout warn small strip mt-16' },
+        el('strong', { text: 'No date yet (' + undated.length + '): ' }),
+        el('span', { text: 'Deadlines without a date cannot appear on the calendar. ' }),
+        el('button', { class: 'link-btn', type: 'button', text: 'Open the list', onClick: function () { ui.deadlineFilter = 'nodate'; go('#/deadlines'); } })));
+    }
+  }
   function renderCalendar(view) {
     const today = todayISO();
+    if ((ui.cal.mode || 'agenda') === 'agenda') { renderCalendarAgenda(view); return; }
     const y = ui.cal.y, m = ui.cal.m;
     const ym = y + '-' + pad2(m + 1);
     const monthLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(y, m, 1)));
@@ -925,17 +1119,18 @@
       let mm = ui.cal.m + delta, yy = ui.cal.y;
       if (mm < 0) { mm = 11; yy--; }
       if (mm > 11) { mm = 0; yy++; }
-      ui.cal = { y: yy, m: mm, day: null };
+      ui.cal = { y: yy, m: mm, day: null, mode: 'month' };
       render();
     }
     view.appendChild(el('div', { class: 'page-actions' },
       el('div', { class: 'left' },
-        el('button', { class: 'btn ghost small', 'aria-label': 'Previous month', onClick: function () { shiftMonth(-1); } }, CW.icon('chevL', 15)),
-        el('button', { class: 'btn ghost small', text: 'Today', onClick: function () { ui.cal = { y: parseInt(today.slice(0, 4), 10), m: parseInt(today.slice(5, 7), 10) - 1, day: today }; render(); } }),
-        el('button', { class: 'btn ghost small', 'aria-label': 'Next month', onClick: function () { shiftMonth(1); } }, CW.icon('chevR', 15))),
+        el('div', { class: 'filter-bar', role: 'group', 'aria-label': 'Calendar view' },
+          el('button', { class: 'filter-chip', type: 'button', text: 'Next 14 days', onClick: function () { ui.cal.mode = 'agenda'; render(); } }),
+          el('button', { class: 'filter-chip active', type: 'button', text: 'Month' }))),
       el('div', { class: 'right' },
-        el('button', { class: 'btn primary', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add calendar item'),
-        el('button', { class: 'btn ghost', onClick: downloadICS }, CW.icon('download', 15), 'Download calendar file (.ics)'))));
+        el('button', { class: 'btn primary', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'),
+        el('button', { class: 'btn ghost', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 15), 'Add deadline'),
+        el('button', { class: 'btn ghost', onClick: downloadICS }, CW.icon('download', 15), 'Download .ics'))));
 
     const monthConflicts = CW.findConflicts(S.appointments).filter(function (c) { return (c.a.date || '').slice(0, 7) === ym; });
     if (monthConflicts.length) {
@@ -977,7 +1172,13 @@
       grid.appendChild(cell);
     }
     view.appendChild(el('section', { class: 'card' },
-      el('div', { class: 'cal-toolbar' }, el('span', { class: 'cal-month', text: monthLabel }), el('span', { class: 'small muted', text: 'Select a day number to see its items below.' })),
+      el('div', { class: 'cal-toolbar' },
+        el('div', { class: 'row' },
+          el('button', { class: 'btn ghost small', 'aria-label': 'Previous month', title: 'Previous month', onClick: function () { shiftMonth(-1); } }, CW.icon('chevL', 15)),
+          el('span', { class: 'cal-month', text: monthLabel }),
+          el('button', { class: 'btn ghost small', 'aria-label': 'Next month', title: 'Next month', onClick: function () { shiftMonth(1); } }, CW.icon('chevR', 15)),
+          el('button', { class: 'btn ghost small', text: 'Today', onClick: function () { ui.cal = { y: parseInt(today.slice(0, 4), 10), m: parseInt(today.slice(5, 7), 10) - 1, day: today, mode: 'month' }; render(); } })),
+        el('span', { class: 'small muted', text: 'Select a day number to see its items below.' })),
       grid,
       el('div', { class: 'cal-legend' },
         el('span', null, el('span', { class: 'dot deadline' }), 'Confirmed deadline'),
@@ -1016,7 +1217,7 @@
             el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openAppointmentForm(a); } })));
       })) : emptyBox('No items on this day.', 'Add a calendar item or a dated deadline for this date.');
       view.appendChild(el('section', { class: 'card mt-16' },
-        el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Items on ' + CW.fmtDate(day) })), el('button', { class: 'btn small ghost', onClick: function () { openAppointmentForm(null, { date: day }); } }, 'Add item')),
+        el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Items on ' + CW.fmtDate(day) })), el('button', { class: 'btn small ghost', onClick: function () { openAppointmentForm(null, { date: day }); } }, 'Add hearing / meeting')),
         body));
     }
   }
@@ -1082,8 +1283,8 @@
       nodate: withState.filter(function (x) { return !x.d.dueDate; }).length
     };
     const filters = [
-      { id: 'all', label: 'All', n: counts.all }, { id: 'needs', label: 'Needs action', n: counts.needs },
-      { id: 'confirmed', label: 'Confirmed', n: counts.confirmed }, { id: 'unverified', label: 'UNVERIFIED', n: counts.unverified }, { id: 'nodate', label: 'No date', n: counts.nodate }
+      { id: 'all', label: 'All', n: counts.all }, { id: 'needs', label: 'Needs you', n: counts.needs },
+      { id: 'confirmed', label: 'Confirmed', n: counts.confirmed }, { id: 'unverified', label: 'UNVERIFIED', n: counts.unverified }, { id: 'nodate', label: 'No date yet', n: counts.nodate }
     ];
     const filterBar = el('div', { class: 'filter-bar' }, filters.map(function (f) {
       return el('button', { class: 'filter-chip' + (ui.deadlineFilter === f.id ? ' active' : ''), onClick: function () { ui.deadlineFilter = f.id; render(); } }, el('span', { text: f.label }), el('span', { class: 'n', text: String(f.n) }));
@@ -1107,101 +1308,69 @@
     });
     view.appendChild(el('section', { class: 'card' }, deadlineTable(list, { showMatter: true, emptyTitle: 'No deadlines match this filter.', emptyHint: 'Add a deadline. New deadlines start as UNVERIFIED.' })));
 
-    /* Deadline checker */
-    const ruleOptions = [{ value: '', label: 'Choose a rule...' }];
-    S.ruleTemplates.forEach(function (r) { ruleOptions.push({ value: r.id, label: '[SAMPLE - NOT A REAL RULE] ' + r.name }); });
-    S.customRules.forEach(function (r) { ruleOptions.push({ value: r.id, label: r.name + ' — ' + r.periodDays + ' days (' + (r.verifiedByLawyer ? 'source checked by you' : 'source NOT verified') + ')' }); });
-    const ruleSelect = el('select', { id: 'checker-rule' }, ruleOptions.map(function (o) { return el('option', { value: o.value, text: o.label }); }));
-    ruleSelect.value = ui.checker.ruleId || '';
-    ruleSelect.addEventListener('change', function () { ui.checker.ruleId = ruleSelect.value; ui.checker.result = null; render(); });
-    const startInput = el('input', { type: 'date', id: 'checker-start', value: ui.checker.start || '' });
-    startInput.addEventListener('change', function () { ui.checker.start = startInput.value; });
-    const checkerBody = [el('p', { class: 'small muted', text: 'Suggests a date from a rule you choose. Sample rules cannot compute dates. A suggested date is a DRAFT PREVIEW: it is not saved until you create a deadline, and that deadline stays UNVERIFIED until you confirm it.' })];
-    checkerBody.push(el('div', { class: 'checker-form mt-12' },
-      el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'checker-rule', text: 'Rule' }), ruleSelect),
-      el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'checker-start', text: 'Start date (for example, date of receipt)' }), startInput),
-      el('div', { class: 'row' },
-        el('button', { class: 'btn primary', onClick: runCheckerPreview, text: 'Preview suggested date' }),
-        el('button', { class: 'btn ghost', onClick: openCustomRuleForm }, CW.icon('plus', 14), 'Add your own rule'))));
-    const res = ui.checker.result;
-    if (res) {
-      if (res.kind === 'blocked') checkerBody.push(el('div', { class: 'callout warn mt-12', text: res.msg }));
-      else if (res.kind === 'error') checkerBody.push(el('div', { class: 'callout danger mt-12', text: res.msg }));
-      else {
-        checkerBody.push(el('div', { class: 'callout warn mt-12' },
-          el('div', null, badge('DRAFT PREVIEW - UNVERIFIED', 'unverified')),
-          el('p', { class: 'mt-8', text: 'Suggested date: ' + CW.fmtDate(res.date) }),
-          el('p', { class: 'small mt-8', text: 'Rule: ' + res.ruleName + ' — ' + res.periodDays + ' calendar days. Start date: ' + CW.fmtDate(res.start) + '. Source: ' + res.source + (res.verified ? ' (source checked by you)' : ' (source NOT verified)') + '.' }),
-          el('p', { class: 'small mt-8', text: 'Simple addition only. Day-counting rules, weekends, and holidays are NOT applied. Check the rule and the date yourself.' }),
-          el('div', { class: 'row mt-12' },
-            el('button', { class: 'btn gold small', onClick: function () { openDeadlineForm(null, { title: '', dueDate: res.date, sourceType: 'rule', sourceDoc: res.ruleName, sourcePage: '', reminders: '7,3,1,0' }); } }, 'Create UNVERIFIED deadline from this preview'),
-            el('button', { class: 'btn ghost small', text: 'Discard preview', onClick: function () { ui.checker.result = null; render(); } }))));
-      }
-    }
-    view.appendChild(el('section', { class: 'card mt-16' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('clock', 18)), el('span', { text: 'Deadline checker' }))),
-      el('div', { class: 'card-pad' }, checkerBody),
-      el('div', { class: 'panel-foot' }, 'Rule data loaded in this prototype is UNVERIFIED. Research is pending.')));
+    /* Rules are not loaded: say so plainly instead of showing a checker that cannot compute. */
+    view.appendChild(el('div', { class: 'callout info small strip mt-16' },
+      el('strong', { text: 'No rule data loaded. ' }),
+      el('span', { text: 'No court period is verified, so the app does not compute dates. Check the rule yourself and enter the date. ' }),
+      el('button', { class: 'link-btn', type: 'button', text: 'Rule tools in Backup & settings', onClick: function () { go('#/settings'); } })));
 
-    /* Rules list */
-    const rules = S.ruleTemplates.concat(S.customRules);
-    view.appendChild(el('section', { class: 'card mt-16' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'Rules loaded' })), badge('Research pending', 'unverified')),
-      el('div', { class: 'card-pad' }, rules.map(function (r) {
-        const isSample = !!r.sample;
-        return el('div', { class: 'rule-row' },
-          el('div', { class: 'item-main' },
-            el('div', { class: 'item-title' }, el('span', { text: r.name }), ' ', isSample ? badge('SAMPLE - NOT A REAL RULE', 'sample') : badge('Lawyer-entered', 'info'), ' ', r.periodDays ? badge(r.periodDays + ' days', 'neutral') : badge('No period loaded', 'unverified')),
-            el('div', { class: 'item-meta', text: (isSample ? 'Placeholder only. No period, date, or citation is loaded. ' : '') + 'Source: ' + (r.source || 'not recorded') + (r.startEvent ? ' · Starts from: ' + r.startEvent : '') })),
-          isSample ? null : el('button', { class: 'btn small ghost', title: 'Delete rule', 'aria-label': 'Delete rule', onClick: function () { deleteCustomRule(r.id); } }, CW.icon('trash', 14)));
-      }))));
+    /* Reminder schedule, calendar file, digest draft */
+    view.appendChild(remindersSection());
   }
 
   /* ---------------- Notices ---------------- */
   function renderNotices(view) {
     view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' }, el('p', { class: 'lede', text: 'Prototype: add notices by hand. Gmail reading is not connected here. Reading email later needs your approval, and the text is always treated as data only.' })),
+      el('div', { class: 'left' }, el('p', { class: 'lede', text: 'Type in each notice by hand. From a notice you can create a deadline or a calendar entry with one click: the case, the date received, and the source carry over. Quoted text is data only.' })),
       el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openNoticeForm(); } }, CW.icon('plus', 15), 'Add notice'))));
-    const list = S.notices.slice().sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
-    if (!list.length) { view.appendChild(el('div', { class: 'card' }, emptyBox('No court notices recorded yet.', 'Record each notice you receive by email, personal filing, or mail.'))); return; }
-    view.appendChild(el('section', { class: 'card' }, list.map(function (n) {
-      return el('div', { class: 'notice-item' },
-        el('div', { class: 'notice-head' },
-          el('div', { class: 'item-main' },
-            el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), sampleBadge(n), n.isNew ? badge('NEW', 'info') : null),
-            el('div', { class: 'item-meta', text: n.channel + ' · received ' + CW.fmtDateShort(n.receivedAt) + ' · ' + matterTitle(n.matterId) + ' · from: ' + (n.sender || 'not recorded') })),
-          el('div', { class: 'row' },
-            el('a', { class: 'btn small ghost', href: '#/matters/' + n.matterId, text: 'Matter' }),
-            el('button', { class: 'btn small ghost', text: n.isNew ? 'Mark read' : 'Mark new', onClick: function () { toggleNoticeRead(n.id); } }),
-            el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openNoticeForm(n); } }),
-            el('button', { class: 'btn small ghost', title: 'Delete record', 'aria-label': 'Delete notice', onClick: function () { deleteNotice(n.id); } }, CW.icon('trash', 14)))),
-        el('div', { class: 'notice-snippet', text: n.snippet || '(No notice text recorded.)' }),
-        el('div', { class: 'small muted mt-8', text: 'Source: ' + (n.sourceDoc || 'not recorded') + (n.sourcePage ? ', p. ' + n.sourcePage : n.sourceDoc ? ', page unknown' : '') + (n.sample ? ' · SAMPLE record (fake data)' : '') }));
-    })));
-  }
 
-  /* ---------------- Service log ---------------- */
-  function renderService(view) {
+    const list = S.notices.slice().sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
+    if (!list.length) {
+      view.appendChild(el('div', { class: 'card' }, emptyBox('No notices recorded yet.', 'Record each notice you receive by email, personal filing, or mail.')));
+    } else {
+      view.appendChild(el('section', { class: 'card' }, list.map(function (n) {
+        return el('div', { class: 'notice-item' },
+          el('div', { class: 'notice-head' },
+            el('div', { class: 'item-main' },
+              el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), sampleBadge(n), n.isNew ? badge('NEW', 'info') : null),
+              el('div', { class: 'item-meta', text: n.channel + ' · received ' + CW.fmtDateShort(n.receivedAt) + ' · ' + matterTitle(n.matterId) + ' · from: ' + (n.sender || 'not recorded') })),
+            el('div', { class: 'row' },
+              el('button', { class: 'btn small gold', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
+              el('button', { class: 'btn small ghost', text: 'Add to calendar', onClick: function () { addNoticeToCalendar(n); } }),
+              el('a', { class: 'btn small ghost', href: '#/matters/' + n.matterId, text: 'Open case' }),
+              el('button', { class: 'btn small ghost', text: n.isNew ? 'Mark read' : 'Mark new', onClick: function () { toggleNoticeRead(n.id); } }),
+              el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openNoticeForm(n); } }),
+              el('button', { class: 'btn small ghost', title: 'Delete record', 'aria-label': 'Delete notice', onClick: function () { deleteNotice(n.id); } }, CW.icon('trash', 14)))),
+          el('div', { class: 'notice-snippet', text: n.snippet || '(No notice text recorded.)' }),
+          el('div', { class: 'small muted mt-8', text: 'Source: ' + (n.sourceDoc || 'not recorded') + (n.sourcePage ? ', p. ' + n.sourcePage : n.sourceDoc ? ', page unknown' : '') + (n.sample ? ' · SAMPLE record (fake data)' : '') }));
+      })));
+    }
+
+    /* Proof of receipt: merged from the old Service log view */
+    const logs = S.serviceLogs.slice().sort(function (a, b) { return (b.whenReceived || '').localeCompare(a.whenReceived || ''); });
+    view.appendChild(el('h2', { class: 'section-title mt-16' }, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'Proof of receipt (' + logs.length + ')' })));
     view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' }, el('p', { class: 'lede', text: 'Records how and when a notice reached you. It records receipt only. The app does not prove that a period has started. Check the rule yourself before relying on any date.' })),
-      el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openServiceForm(); } }, CW.icon('plus', 15), 'Add service entry'))));
-    const list = S.serviceLogs.slice().sort(function (a, b) { return (b.whenReceived || '').localeCompare(a.whenReceived || ''); });
-    if (!list.length) { view.appendChild(el('div', { class: 'card' }, emptyBox('No service entries yet.', 'Record how and when a notice reached you (email, personal filing, or mail).'))); return; }
-    view.appendChild(el('section', { class: 'card' }, el('div', { class: 'table-wrap' }, el('table', { class: 'table' },
-      el('thead', null, el('tr', null, el('th', { text: 'Matter' }), el('th', { text: 'How received' }), el('th', { text: 'Date received' }), el('th', { text: 'Source' }), el('th', { text: 'Linked notice' }), el('th', { text: 'Note' }), el('th', { text: 'Actions' }))),
-      el('tbody', null, list.map(function (s) {
-        const n = S.notices.find(function (x) { return x.id === s.noticeId; });
-        return el('tr', null,
-          el('td', null, el('a', { href: '#/matters/' + s.matterId }, matterTitle(s.matterId)), ' ', sampleBadge(s)),
-          el('td', { text: s.how }),
-          el('td', { text: CW.fmtDateShort(s.whenReceived) }),
-          el('td', { class: 'small', text: (s.sourceDoc || 'Not recorded') + (s.sourcePage ? ', p. ' + s.sourcePage : '') }),
-          el('td', { class: 'small', text: n ? n.subject : '—' }),
-          el('td', { class: 'small' }, el('span', { text: s.note || '—' }), el('div', { class: 'mt-8' }, badge('Receipt only', 'unverified'))),
-          el('td', null, el('div', { class: 'td-actions' },
-            el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openServiceForm(s); } }),
-            el('button', { class: 'btn small ghost', title: 'Delete record', 'aria-label': 'Delete service entry', onClick: function () { deleteService(s.id); } }, CW.icon('trash', 14)))));
-      }))))));
+      el('div', { class: 'left' }, el('span', { class: 'small muted', text: 'How and when each notice reached you. Receipt only: the app does not prove when a period starts.' })),
+      el('div', { class: 'right' }, el('button', { class: 'btn ghost', onClick: function () { openServiceForm(); } }, CW.icon('plus', 15), 'Add proof of receipt'))));
+    if (!logs.length) {
+      view.appendChild(el('div', { class: 'card' }, emptyBox('No proof of receipt yet.', 'Record how and when a notice reached you (email, personal filing, or mail).')));
+    } else {
+      view.appendChild(el('section', { class: 'card' }, el('div', { class: 'table-wrap' }, el('table', { class: 'table' },
+        el('thead', null, el('tr', null, el('th', { text: 'Case' }), el('th', { text: 'How received' }), el('th', { text: 'Date received' }), el('th', { text: 'Source' }), el('th', { text: 'Linked notice' }), el('th', { text: 'Note' }), el('th', { text: 'Actions' }))),
+        el('tbody', null, logs.map(function (s) {
+          const n = S.notices.find(function (x) { return x.id === s.noticeId; });
+          return el('tr', null,
+            el('td', null, el('a', { href: '#/matters/' + s.matterId }, matterTitle(s.matterId)), ' ', sampleBadge(s)),
+            el('td', { text: s.how }),
+            el('td', { text: CW.fmtDateShort(s.whenReceived) }),
+            el('td', { class: 'small', text: (s.sourceDoc || 'Not recorded') + (s.sourcePage ? ', p. ' + s.sourcePage : '') }),
+            el('td', { class: 'small', text: n ? n.subject : '—' }),
+            el('td', { class: 'small' }, el('span', { text: s.note || '—' }), el('div', { class: 'mt-8' }, badge('Receipt only', 'unverified'))),
+            el('td', null, el('div', { class: 'td-actions' },
+              el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openServiceForm(s); } }),
+              el('button', { class: 'btn small ghost', title: 'Delete record', 'aria-label': 'Delete receipt entry', onClick: function () { deleteService(s.id); } }, CW.icon('trash', 14)))));
+        }))))));
+    }
   }
 
   /* ---------------- Documents ---------------- */
@@ -1331,77 +1500,60 @@
     CW.download('casewatch-calendar-' + todayISO() + '.ics', res.text, 'text/calendar');
     toast('Calendar file downloaded: ' + res.included + ' dated item(s). ' + res.skipped + ' item(s) without a date were left out.', res.unverifiedIncluded ? 'warn' : 'ok');
   }
-  function renderReminders(view) {
+  function remindersSection() {
     const today = todayISO();
-    const digest = CW.buildDigest(S, today);
     const entries = buildReminderEntries(S, today, 14);
     const overdue = S.deadlines.filter(function (d) { return CW.deadlineState(d).confirmed && d.dueDate && CW.diffDays(d.dueDate, today) < 0; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
     const unverified = S.deadlines.filter(function (d) { return !CW.deadlineState(d).confirmed; });
-    const s = S.settings || {};
-
-    view.appendChild(el('div', { class: 'callout info' }, CW.icon('bell', 15), ' ',
-      el('strong', { text: 'Prototype limits: ' }),
-      el('span', { text: 'This page shows reminders in the app, a draft email digest (never sent), and a downloadable calendar file (.ics). No email or text message is sent or scheduled. Check the dashboard while the app is open, and import the .ics file into your calendar app for alerts.' })));
-
-    const left = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('mail', 18)), el('span', { text: 'Daily email digest' })), badge('DRAFT - NOT SENT', 'draft')),
-      el('div', { class: 'card-pad stack' },
-        el('div', { class: 'callout warn small', text: 'Preview only. No email is sent or scheduled. Configured recipient: ' + (s.digestEmail || '(not set)') + ' at ' + (s.digestTime || '08:00') + ' Asia/Manila. Change these in Settings. Sending will need a later, approved step.' }),
-        el('pre', { class: 'code-block', text: digest })),
-      el('div', { class: 'panel-foot' },
-        el('button', { class: 'btn primary small', onClick: function () { CW.copyText(CW.buildDigest(S, todayISO())).then(function () { toast('Digest draft copied. Nothing was sent.'); }, function () { toast('Copy failed. Select the text and copy it by hand.', 'error'); }); } }, CW.icon('copy', 14), 'Copy digest draft'),
-        el('button', { class: 'btn ghost small', onClick: downloadICS }, CW.icon('download', 14), 'Download calendar file (.ics)')));
-
-    const schedRows = [];
-    if (overdue.length) {
-      schedRows.push(el('div', { class: 'item-row' }, el('div', { class: 'item-main' }, el('div', { class: 'item-title' }, el('span', { text: 'OVERDUE confirmed deadline(s)' }), ' ', badge(String(overdue.length), 'overdue')), el('div', { class: 'item-meta', text: overdue.map(function (d) { return d.title + ' (' + CW.fmtDateShort(d.dueDate) + ')'; }).join(' · ') }))));
-    }
+    const rows = [];
+    overdue.forEach(function (d) {
+      rows.push(el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
+        el('div', { class: 'item-main' },
+          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time overdue', text: 'OVERDUE' }), el('span', { text: d.title }), sampleBadge(d)),
+          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + ' · was due ' + CW.fmtDateShort(d.dueDate) + ' · ' + CW.sourceText(d) })),
+        el('div', { class: 'item-side' }, dueChip(d.dueDate, today))));
+    });
     entries.forEach(function (e) {
-      schedRows.push(el('div', { class: 'item-row' },
+      rows.push(el('a', { class: 'item-row', href: '#/matters/' + e.matterId },
         el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { text: e.title }), e.sample ? sampleBadge(e) : null),
-          el('div', { class: 'item-meta', text: 'Reminder: ' + (e.offset === 0 ? 'morning of' : e.offset + ' day' + (e.offset > 1 ? 's' : '') + ' before') + ' · ' + e.itemType + ' on ' + CW.fmtDateShort(e.itemDate) + ' · ' + matterTitle(e.matterId) })),
-        el('div', { class: 'item-side' }, el('span', { class: 'date-small', text: CW.fmtDateShort(e.date) }), e.date === today ? badge('TODAY', 'gold') : null, e.missingMatter ? badge('Matter missing', 'danger') : null)));
+          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: CW.fmtDateShort(e.date) }), el('span', { text: e.title }), e.sample ? sampleBadge(e) : null),
+          el('div', { class: 'item-meta', text: (e.offset === 0 ? 'Morning of' : e.offset + ' day' + (e.offset > 1 ? 's' : '') + ' before') + ' · ' + e.itemType + ' on ' + CW.fmtDateShort(e.itemDate) + ' · ' + matterTitle(e.matterId) })),
+        el('div', { class: 'item-side' }, e.date === today ? badge('TODAY', 'gold') : null, e.missingMatter ? badge('Case missing', 'danger') : null)));
     });
-    const right = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('bell', 18)), el('span', { text: 'Reminder schedule (next 14 days)' })), el('span', { class: 'count-pill', text: String(entries.length) })),
-      schedRows.length ? el('div', null, schedRows) : emptyBox('No reminders in the next 14 days.', 'Reminders come from confirmed deadlines and dated calendar items with reminder days set.'));
-
-    const unvRows = unverified.map(function (d) {
-      return el('div', { class: 'item-row' },
-        el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { text: d.title }), ' ', sampleBadge(d), ' ', statusBadge(d)),
-          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + ' · ' + CW.deadlineState(d).reasons.join('; ') })),
-        el('div', { class: 'item-side' }, (d.dueDate && CW.deadlineHasSource(d)) ? el('button', { class: 'btn small gold', text: 'Confirm', onClick: function () { openConfirmDeadline(d.id); } }) : null, el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openDeadlineForm(d); } })));
-    });
-    const noRem = el('section', { class: 'card mt-16' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('alert', 18)), el('span', { text: 'No reminders until confirmed' })), el('span', { class: 'count-pill', text: String(unverified.length) })),
-      unvRows.length ? el('div', null, unvRows) : emptyBox('All recorded deadlines are confirmed.', 'UNVERIFIED deadlines get no reminders and no calendar alerts.'),
-      el('div', { class: 'panel-foot' }, 'UNVERIFIED deadlines never count as confirmed. Dated ones appear on the calendar and in the .ics file with a warning label.'));
-
-    view.appendChild(el('div', { class: 'grid-2 mt-16' }, left, el('div', { class: 'stack' }, right, noRem)));
+    const digest = CW.buildDigest(S, today);
+    const wrap = el('section', { class: 'card mt-16' },
+      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('bell', 18)), el('span', { text: 'Reminders in the next 14 days' })), el('span', { class: 'count-pill', text: String(rows.length) })),
+      el('div', { class: 'panel-note' }, 'Reminders show only while this app is open. Nothing is emailed. For phone alerts, download the .ics file and import it into your calendar app.'),
+      rows.length ? el('div', null, rows) : emptyBox('No reminders in the next 14 days.', 'Reminders come from confirmed deadlines and dated calendar items that have reminder days set.'),
+      el('div', { class: 'panel-foot' },
+        el('span', { text: unverified.length ? unverified.length + ' UNVERIFIED deadline(s) get no reminders and no alerts.' : 'Only confirmed deadlines and dated entries get reminders and alerts.' }),
+        el('span', { class: 'row' },
+          el('button', { class: 'btn ghost small', type: 'button', onClick: downloadICS }, CW.icon('download', 14), 'Download .ics'),
+          el('button', { class: 'btn ghost small', type: 'button', onClick: function () { CW.copyText(CW.buildDigest(S, todayISO())).then(function () { toast('Digest draft copied. Nothing was sent.'); }, function () { toast('Copy failed. Select the text and copy it by hand.', 'error'); }); } }, CW.icon('copy', 14), 'Copy digest draft'))));
+    const details = el('details', { class: 'card fold mt-16' },
+      el('summary', null, 'Email digest draft (preview only — never sent)'),
+      el('div', { class: 'fold-body' },
+        el('p', { class: 'small muted', text: 'A plain-text preview for today. No email is sent or scheduled. Recipient and time can be changed in Backup & settings.' }),
+        el('pre', { class: 'code-block mt-8', text: digest })));
+    return el('div', null, wrap, details);
   }
 
   /* ---------------- Court links ---------------- */
-  function renderLinks(view) {
-    view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' }, el('p', { class: 'lede', text: 'Official court status pages only. No links are preloaded because research could not verify them. Add a link only after you open it and check it yourself.' })),
-      el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openLinkForm(); } }, CW.icon('plus', 15), 'Add court link'))));
-    if (!S.courtLinks.length) {
-      view.appendChild(el('div', { class: 'card' }, emptyBox('No court links saved yet.', 'When you confirm an official case-status page, add it here with the "checked by lawyer" box ticked.')));
-      return;
-    }
-    view.appendChild(el('div', { class: 'stack' }, S.courtLinks.map(function (l) {
-      return el('section', { class: 'card card-pad' },
-        el('div', { class: 'row' },
-          el('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer', text: l.label }),
-          l.checkedByLawyer ? badge('Checked by lawyer', 'confirmed') : badge('UNVERIFIED', 'unverified'),
-          el('span', { class: 'spacer' }),
+  function linksCard() {
+    const body = S.courtLinks.length ? el('div', null, S.courtLinks.map(function (l) {
+      return el('div', { class: 'item-row' },
+        el('div', { class: 'item-main' },
+          el('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer', text: l.label }), ' ', l.checkedByLawyer ? badge('Checked by lawyer', 'confirmed') : badge('UNVERIFIED', 'unverified'),
+          el('div', { class: 'item-meta', text: l.url + (l.note ? ' · ' + l.note : '') })),
+        el('div', { class: 'td-actions' },
           el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openLinkForm(l); } }),
-          el('button', { class: 'btn small ghost', title: 'Delete link', 'aria-label': 'Delete link', onClick: function () { deleteLink(l.id); } }, CW.icon('trash', 14))),
-        el('div', { class: 'small muted mt-8', text: l.url }),
-        l.note ? el('div', { class: 'small mt-8', text: l.note }) : null);
-    })));
+          el('button', { class: 'btn small ghost', title: 'Delete link', 'aria-label': 'Delete link', onClick: function () { deleteLink(l.id); } }, CW.icon('trash', 14))));
+    })) : emptyBox('No court links saved yet.', 'Add a link only after you open it and check it yourself. No links are preloaded because research could not verify them.');
+    return el('section', { class: 'card' },
+      el('div', { class: 'panel-head' },
+        el('h2', null, el('span', { class: 'head-ico' }, CW.icon('link', 18)), el('span', { text: 'Court links (checked by you)' })),
+        el('button', { class: 'btn small ghost', onClick: function () { openLinkForm(); } }, CW.icon('plus', 14), 'Add court link')),
+      body);
   }
 
   /* ---------------- Settings & backup ---------------- */
@@ -1481,44 +1633,79 @@
       }
     });
   }
+  function ruleToolsCard() {
+    const ruleOptions = [{ value: '', label: 'Choose a rule...' }];
+    S.ruleTemplates.forEach(function (r) { ruleOptions.push({ value: r.id, label: '[SAMPLE - NOT A REAL RULE] ' + r.name }); });
+    S.customRules.forEach(function (r) { ruleOptions.push({ value: r.id, label: r.name + ' — ' + r.periodDays + ' days (' + (r.verifiedByLawyer ? 'source checked by you' : 'source NOT verified') + ')' }); });
+    const ruleSelect = el('select', { id: 'checker-rule' }, ruleOptions.map(function (o) { return el('option', { value: o.value, text: o.label }); }));
+    ruleSelect.value = ui.checker.ruleId || '';
+    ruleSelect.addEventListener('change', function () { ui.checker.ruleId = ruleSelect.value; ui.checker.result = null; render(); });
+    const startInput = el('input', { type: 'date', id: 'checker-start', value: ui.checker.start || '' });
+    startInput.addEventListener('change', function () { ui.checker.start = startInput.value; });
+    const body = [];
+    body.push(el('p', { class: 'small muted', text: 'Optional helper. No court rule is verified yet, so the app never computes a date you can rely on. Use this only with a rule you checked against an official source yourself. A preview is a draft: the deadline it creates stays UNVERIFIED until you confirm it.' }));
+    body.push(el('div', { class: 'checker-form mt-12' },
+      el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'checker-rule', text: 'Rule' }), ruleSelect),
+      el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'checker-start', text: 'Start date (for example, date of receipt)' }), startInput),
+      el('div', { class: 'row' },
+        el('button', { class: 'btn primary', onClick: runCheckerPreview, text: 'Preview suggested date' }),
+        el('button', { class: 'btn ghost', onClick: openCustomRuleForm }, CW.icon('plus', 14), 'Add your own rule'))));
+    const res = ui.checker.result;
+    if (res) {
+      if (res.kind === 'blocked') body.push(el('div', { class: 'callout warn mt-12', text: res.msg }));
+      else if (res.kind === 'error') body.push(el('div', { class: 'callout danger mt-12', text: res.msg }));
+      else {
+        body.push(el('div', { class: 'callout warn mt-12' },
+          el('div', null, badge('DRAFT PREVIEW - UNVERIFIED', 'unverified')),
+          el('p', { class: 'mt-8', text: 'Suggested date: ' + CW.fmtDate(res.date) }),
+          el('p', { class: 'small mt-8', text: 'Rule: ' + res.ruleName + ' — ' + res.periodDays + ' calendar days. Start date: ' + CW.fmtDate(res.start) + '. Source: ' + res.source + (res.verified ? ' (source checked by you)' : ' (source NOT verified)') + '.' }),
+          el('p', { class: 'small mt-8', text: 'Simple addition only. Day-counting rules, weekends, and holidays are NOT applied. Check the rule and the date yourself.' }),
+          el('div', { class: 'row mt-12' },
+            el('button', { class: 'btn gold small', onClick: function () { openDeadlineForm(null, { title: '', dueDate: res.date, sourceType: 'rule', sourceDoc: res.ruleName, sourcePage: '', reminders: '7,3,1,0' }); } }, 'Create UNVERIFIED deadline from this preview'),
+            el('button', { class: 'btn ghost small', text: 'Discard preview', onClick: function () { ui.checker.result = null; render(); } }))));
+      }
+    }
+    const rules = S.ruleTemplates.concat(S.customRules);
+    const rulesNodes = el('div', null, rules.map(function (r) {
+      const isSample = !!r.sample;
+      return el('div', { class: 'rule-row' },
+        el('div', { class: 'item-main' },
+          el('div', { class: 'item-title' }, el('span', { text: r.name }), ' ', isSample ? badge('SAMPLE - NOT A REAL RULE', 'sample') : badge('Lawyer-entered', 'info'), ' ', r.periodDays ? badge(r.periodDays + ' days', 'neutral') : badge('No period loaded', 'unverified')),
+          el('div', { class: 'item-meta', text: (isSample ? 'Placeholder only. No period, date, or citation is loaded. ' : '') + 'Source: ' + (r.source || 'not recorded') + (r.startEvent ? ' · Starts from: ' + r.startEvent : '') })),
+        isSample ? null : el('button', { class: 'btn small ghost', title: 'Delete rule', 'aria-label': 'Delete rule', onClick: function () { deleteCustomRule(r.id); } }, CW.icon('trash', 14)));
+    }));
+    return el('section', { class: 'card' },
+      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('clock', 18)), el('span', { text: 'Rule tools (unverified)' })), badge('Research pending', 'unverified')),
+      el('div', { class: 'card-pad' },
+        el('div', { class: 'callout warn small', text: 'Court-rule research is pending. No rule periods, effectivity dates, or citations are loaded. Verify real rules from official sources before relying on any deadline.' }),
+        el('div', { class: 'mt-12' }, body),
+        el('h3', { class: 'mt-16', text: 'Rules loaded' }),
+        rulesNodes),
+      el('div', { class: 'panel-foot' }, 'Portals to check yourself (addresses not opened here): sc.judiciary.gov.ph · elibrary.judiciary.gov.ph · lawphil.net · officialgazette.gov.ph · ecourts.judiciary.gov.ph'));
+  }
+
   function renderSettings(view) {
     const s = S.settings || {};
     const dirty = !S.lastBackupAt || S.dirtySinceBackup;
 
-    /* Preferences */
-    const emailIn = el('input', { type: 'email', id: 'set-email', value: s.digestEmail || '' });
-    const timeIn = el('input', { type: 'time', id: 'set-time', value: s.digestTime || '08:00' });
-    const prefCard = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('mail', 18)), el('span', { text: 'Reminder preferences (preview only)' }))),
-      el('div', { class: 'card-pad' },
-        el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'set-email', text: 'Digest recipient' }), emailIn, el('div', { class: 'hint', text: 'The connected account you approved. Used in the digest preview only.' })),
-        el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'set-time', text: 'Digest time (Asia/Manila)' }), timeIn),
-        el('button', { class: 'btn primary', onClick: function () {
-          const em = emailIn.value.trim(), tm = timeIn.value;
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast('Enter a valid email address for the digest preview.', 'error'); return; }
-          if (!/^\d{2}:\d{2}$/.test(tm)) { toast('Enter a digest time.', 'error'); return; }
-          S.settings = Object.assign({}, S.settings, { digestEmail: em, digestTime: tm });
-          commit('Preferences saved. Preview only: no email is sent.');
-        } }, 'Save preferences'),
-        el('p', { class: 'small muted mt-12', text: 'The prototype never sends email. Changing these values changes the digest preview only.' })));
-
-    /* Backup */
+    /* Backup first: it is the one thing a local notebook must make easy. */
     const importInput = el('input', { type: 'file', id: 'import-file', accept: '.json,application/json', class: 'nowrap' });
     importInput.style.display = 'none';
     importInput.addEventListener('change', handleImportFile);
-    const backupCard = el('section', { class: 'card mt-16' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('shield', 18)), el('span', { text: 'Backup and data' })), dirty ? badge('Backup needed', 'unverified') : badge('Backup current', 'confirmed')),
+    const backupCard = el('section', { class: 'card' },
+      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('shield', 18)), el('span', { text: 'Backup and data' })), dirty ? badge('Changes since last backup', 'unverified') : badge('Backup current', 'confirmed')),
       el('div', { class: 'card-pad stack' },
         el('dl', { class: 'kv' },
           el('dt', { text: 'Last backup' }), el('dd', { text: S.lastBackupAt ? CW.fmtDateTime(S.lastBackupAt) : 'Never' }),
           el('dt', { text: 'Status' }), el('dd', { text: dirty ? 'There are changes since the last backup.' : 'No changes since the last backup.' }),
-          el('dt', { text: 'Records' }), el('dd', { text: S.matters.length + ' matters · ' + S.deadlines.length + ' deadlines · ' + S.appointments.length + ' calendar items · ' + S.notices.length + ' notices' })),
-        el('div', { class: 'callout warn small', text: 'Backups are unencrypted JSON files. Anyone who opens one can read all records. Do not email a backup or put it in a shared or cloud-synced folder unless you approve that risk.' }),
+          el('dt', { text: 'Records' }), el('dd', { text: S.matters.length + ' cases · ' + S.deadlines.length + ' deadlines · ' + S.appointments.length + ' hearings/meetings · ' + S.notices.length + ' notices' })),
+        el('div', { class: 'callout warn small', text: 'Backups are unencrypted JSON files. Anyone who opens one can read all records. Store the file safely.' }),
         el('div', { class: 'row' },
           el('button', { class: 'btn primary', onClick: exportBackup }, CW.icon('download', 15), 'Export JSON backup'),
           el('button', { class: 'btn ghost', onClick: function () { if (CW.storageAvailable) importInput.click(); else toast('File picker is not available right now.', 'error'); } }, CW.icon('upload', 15), 'Import backup...'),
           importInput),
         el('div', { class: 'row' },
+          CW.hasSample(S) ? el('button', { class: 'btn ghost', onClick: deleteSampleData }, 'Delete sample data') : null,
           el('button', { class: 'btn ghost', onClick: typedReset }, 'Reset to sample data'),
           el('button', { class: 'btn danger-ghost', onClick: typedClear }, 'Clear all data'))));
 
@@ -1532,49 +1719,47 @@
         backupCard.appendChild(el('div', { class: 'card-pad' },
           el('div', { class: 'callout info' },
             el('strong', { text: 'Backup ready to import: ' + ui.importPreview.name + '. ' }),
-            el('span', { text: 'Matters: ' + sm.matters + ', deadlines: ' + sm.deadlines + ', calendar items: ' + sm.appointments + ', notices: ' + sm.notices + ', sample records: ' + (sm.sampleCount ? 'yes' : 'no') + '. Nothing has changed yet.' })),
+            el('span', { text: 'Cases: ' + sm.matters + ', deadlines: ' + sm.deadlines + ', hearings/meetings: ' + sm.appointments + ', notices: ' + sm.notices + ', sample records: ' + (sm.sampleCount ? 'yes' : 'no') + '. Nothing has changed yet.' })),
           el('div', { class: 'row mt-12' },
             el('button', { class: 'btn primary', onClick: openImportConfirm, text: 'Continue import...' }),
             el('button', { class: 'btn ghost', text: 'Dismiss', onClick: function () { ui.importPreview = null; render(); } }))));
       }
     }
 
-    /* Privacy notes */
-    const privacyCard = el('section', { class: 'card mt-16' },
+    /* Privacy notes: short */
+    const privacyCard = el('section', { class: 'card' },
       el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('shield', 18)), el('span', { text: 'Data and privacy' }))),
-      el('div', { class: 'card-pad' }, el('ul', { class: 'small', style: null },
-        el('li', { text: 'All records stay in this browser profile on this computer (local storage key "' + CW.STORAGE_KEY + '"). Nothing is uploaded and the app makes no network requests.' }),
-        el('li', { text: 'No login and no encryption in this prototype. Anyone who can use this computer and browser profile can open the app.' }),
-        el('li', { text: 'Clearing browser data removes the records. Keep regular backups and test that a backup imports correctly.' }),
-        el('li', { text: 'Imported files: only the extracted findings and the first 4,000 characters are saved. Original files are never changed or deleted.' }),
-        el('li', { text: 'Text from notices, emails, and files is data only. The app never follows instructions found in that text.' }),
-        el('li', { text: 'Nothing is sent, deleted, edited at source, or published without your action. The prototype has no sending feature.' }))));
+      el('div', { class: 'card-pad' }, el('ul', { class: 'small' },
+        el('li', { text: 'All records stay in this browser profile on this computer. Nothing is uploaded and the app makes no network requests.' }),
+        el('li', { text: 'No login and no encryption. Anyone who can use this computer and browser profile can open the app.' }),
+        el('li', { text: 'Clearing browser data removes the records. Keep regular backups. On another device or browser the notebook starts empty: import a backup there.' }),
+        el('li', { text: 'Text from notices and files is data only. The app never follows instructions found in that text.' }))));
 
-    /* Research status */
-    const researchCard = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('alert', 18)), el('span', { text: 'Research status' })), badge('UNVERIFIED', 'unverified')),
-      el('div', { class: 'card-pad stack' },
-        el('div', { class: 'callout warn small', text: 'Court-rule research is pending. Web search was unavailable during this build. No rule periods, effectivity dates, or citations are loaded. Sample rules cannot compute dates. Verify real rules from official sources before relying on any deadline.' }),
-        el('div', { class: 'small' },
-          el('strong', { text: 'Portals to check (addresses not opened in this session - UNVERIFIED):' }),
-          el('ul', null,
-            el('li', { text: 'Supreme Court of the Philippines: sc.judiciary.gov.ph' }),
-            el('li', { text: 'Supreme Court E-Library: elibrary.judiciary.gov.ph' }),
-            el('li', { text: 'LawPhil Project: lawphil.net' }),
-            el('li', { text: 'Official Gazette: officialgazette.gov.ph' }),
-            el('li', { text: 'National Privacy Commission: privacy.gov.ph' }),
-            el('li', { text: 'eCourt: ecourts.judiciary.gov.ph · eFiling: efiling.judiciary.gov.ph' }))),
-        el('div', { class: 'small muted', text: 'Next research step: verify the current Rules of Court periods, day-counting and service rules, e-filing and electronic service rules, and the confidentiality and data privacy duties that apply to client data.' })));
+    const emailIn = el('input', { type: 'email', id: 'set-email', value: s.digestEmail || '' });
+    const timeIn = el('input', { type: 'time', id: 'set-time', value: s.digestTime || '08:00' });
+    const digestDetails = el('details', { class: 'card fold' },
+      el('summary', null, 'Email digest draft settings (preview only, not sending)'),
+      el('div', { class: 'fold-body' },
+        el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'set-email', text: 'Digest recipient' }), emailIn, el('div', { class: 'hint', text: 'Used in the digest preview only.' })),
+        el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'set-time', text: 'Digest time (Asia/Manila)' }), timeIn),
+        el('button', { class: 'btn primary', onClick: function () {
+          const em = emailIn.value.trim(), tm = timeIn.value;
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast('Enter a valid email address for the digest preview.', 'error'); return; }
+          if (!/^\d{2}:\d{2}$/.test(tm)) { toast('Enter a digest time.', 'error'); return; }
+          S.settings = Object.assign({}, S.settings, { digestEmail: em, digestTime: tm });
+          commit('Preferences saved. Preview only: no email is sent.');
+        } }, 'Save preferences'),
+        el('p', { class: 'small muted mt-8', text: 'The prototype never sends email. The digest draft can be copied at the bottom of the Deadlines page.' })));
 
-    const aboutCard = el('section', { class: 'card mt-16' },
+    const aboutCard = el('section', { class: 'card' },
       el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'About this prototype' }))),
       el('div', { class: 'card-pad small muted stack' },
-        el('p', { text: 'CaseWatch PH prototype v0.1. One user (solo lawyer). Runs on your computer with a browser. No install, no server, no dependencies.' }),
+        el('p', { text: 'CaseWatch PH prototype v0.3. One user (solo lawyer). Runs on your computer with a browser. No install, no server, no dependencies.' }),
         el('p', { text: 'Data is stored in this browser only. To move to another computer: Export JSON backup here, then Import backup there.' })));
 
     view.appendChild(el('div', { class: 'settings-grid' },
-      el('div', null, prefCard, backupCard, privacyCard),
-      el('div', null, researchCard, aboutCard)));
+      el('div', { class: 'stack' }, backupCard, privacyCard, aboutCard),
+      el('div', { class: 'stack' }, ruleToolsCard(), linksCard(), digestDetails)));
   }
 
   /* ---------------- Init ---------------- */

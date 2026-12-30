@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="CaseWatch PH prototype - a local-only workflow notebook for a solo Philippine lawyer. Fake sample data only; rule data is UNVERIFIED.">
+<meta name="description" content="CaseWatch PH - a local-only case and deadline notebook for a solo Philippine lawyer. Sample records are fake; court-rule data is UNVERIFIED.">
 <meta name="theme-color" content="#13233f">
-<title>CaseWatch PH - Lawyer Workflow Prototype</title>
+<title>CaseWatch PH - Case and deadline notebook</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2313233f'/%3E%3Cpath d='M16 6v20M10 26h12M8 10h16M8 10l-4 8a4 4 0 0 0 8 0zM24 10l-4 8a4 4 0 0 0 8 0z' fill='none' stroke='%23d4a94f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 /* CaseWatch PH - embedded fonts (SIL Open Font License 1.1). Built by build-fonts.py; do not edit by hand. */
@@ -32,9 +32,9 @@
   src: url(data:font/woff2;base64,d09GMgABAAAAAFZwABEAAAAAxtwAAFYNAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoFyG8BMHIQiBmAAhHIINAmcDBEICoKLMIHkdguDOgABNgIkA4ZwBCAFhSAHhR0MgScbvbAl4m1/hNvBeC3u/x4qYdOBzpe7FRMsFQWjENg4MDhD61f8/ynHhRzVTTXGwHuSSE4CST1KVvUumdcg2RBECsbujm4ckOVCmSNrPOHipGuBUQlXpYajPsd+b6LZi37KpVQ9j0uryAsXoWl07vhhsBtMIhUSDQRZ9uOXxarWllRe+n+T+H9BxUsyx4FSH7TDS81gFIZLvw6r/qA0bPVsWwTGLXzUnHqXaM7c/bcOPgdWRK2Iag3RFhGZChMFJjAxmFmRmUoHaG3C83H90cF/889/88Tz8EQrFSpKW4gVUxRrCdaihOkqWOjm1upm1DJ00fr/r7O89+H/km3ZWYe5IqpZ4wmQK0ehOUo1i6XyF7s65fL8xxjfzn3r1lySOclMSmCIoqWJTWdIJBLJQtu26f8LVYyhu/cBAJ2Ji5HRqWQWslMpCayv7Zm6So/t8ZdLVwUF5GhUVPFHPD58f/r/a+19oKROCgVsGp6APXGh1LlKfT84s2YTaPosfm3fIZMj3qikdtTZN4uoJvX/T6CAMTdprlgotDARCRH9el83r8TIvXvdUgZbLbAIg0bIKnyRa3bNdKUr714IJd1H3ue60utng7S25eeTLHySCwqWFo1ty+ag9hm0dHEpgP9BNwvOa4EQJIpFMGlp75y36ccf1h+GxefLzX5yTa6TTEqoYmsmEyYl/M+K9+3tm17hGkF2PXhNwGsOLSGYZkv7A0SWVr4HT1NlAgSH6pOmTFeh32tLg0UFpMBXJtXd2w2QYUNzlLDNmqDkW19Ru6jVVV8yBxGB7XZBYqltMIj8BQtSzK9ftux2NWT1HIViHesYhAKXHBiDkLt/45uGC/kTovqEqIa9lOzV+aRP2JDUFBJ5OQsL9I/LZvMzhJLQlqNZXFUiMh6lrrR91KYOSRcKu1aiEAYhz+/bTMsPQ1qVphWpCLMwBwt36V3nRSiWdqXGiqj4eBOhMryv09b3voT5ghQIVzBpcBWnk2ujS99yGXNbLePXe+9L/7//JVlfEkhfgIXkKrmIj+2ThYskRCIJzgGMU1rBaUUWpABukdMqud6n1ut2w3Lrelkz3TCOd1Mj/mvvN0uTLYVQV678RiD9YzYeZrN7LFEOMciQJRpnUixPJIAyOA1HciAPMAEJ0pmYk6H7dI8igjHC5vb1RXT27p67CRIkSHALCW4Qecz1vcvSZRa0W2UECDnf91y+b077FeACKa7qyFA+bXzdmwd/w2ZfNPRStzuztdqEALk4rseRBP3/swKCcQHIA7iLjaRHRYQFB6lUAwAhIT8v/DznMlGh3M2+h80QumdReTEFE9PwoU4EDg1M2WHHCQchePOFv2CECkW4WCRIRLJsiOQgTzFKlc5IVNjLYiNGefQDIg2EcRPCJZeJMMikBO67++4Kb8ZkIA3fcR0cDfJvPxYXgDwSAMhk9B/jmbeelxBr/VXnYeY7ud8xUD2LIsM/DBR3kku+s0sgGCqWMANacnXO+rPXwkahQ4SD1gQU8xwGgXkXivkc9vlxxTbzUHRJX8uSFbQkE9VmVt2xn47owp5EeVJ/1FsqvN6WV4dJLYTnTqplW9Nmc5pSY8my9KcnbWl6pAblKY7GE4w39pjSNJFFEFYogTCJ/h//08/3s976pde96FnfJe208z7vPocccKN9J7rMBfbYZkO2zyoHo4vtssUGq9LTFho1oFubBlVKjufJ4FkYoiMMf/3uZ+yb3reeuu+my8adyRofcgxKWd4HBaH/ZMcx86B4IBSLV89LpeBUlIREr3vlZOKC/3IVpyGIW4UD7mJmiuRBVf+cUTjVBF36zV/5VeshGRP5UgHKuOOLkhikeP0H3gAoXU4sKRjIs99q+exTNqPRXJ2al6tDs0jHJfQQKVtCWPXPWg1XsYUdVGog1VWUPBUvi0NM9erJS3WR2iTU+OaUUPJVTmrQf+id26ijKtTZNrXWWrhwTDzRQWwAQIUGGy4ydBhji0Plqgw3vPEljAjiFB8YJCt13sZmZgamZWqvU2WHPoZ65pnckYw3BbSMKPnDGB1eawYEr6ICCZgh/Pvxmu3xLbq6to+Liz5OFaBRfWKNTcI+hXsbroHzWNk43jO91lO2U/zVgxhgjqvUpe67DxSPw36NcjamcGFoL+FA+9buL7yXO9ekpoAd94QfG2PoIijWPVZFRuITnirVEJCSxpi/29MAiF6Wg6PGYTFDMR2GAa+NJF+Qq1N993ZexlXV4+RD6aV6AY54dAOn91/F3dnSLcaBTrpo6gKi8CpaBkCsxADu7CY4O301aCzca3Zturkt6J5fti9ELS6VwqMkbEhdhFc/TCMNU1PQDTuvwQzPMbBFm/UQM9+qOT2VD+XJcXPgBN+JPH3VrE30ip8O2TRUeKRtud4den5LYTyddEY5yEk8WGXSipH2tGQ6ph07Hg1/1NrmMm4vPI0FV4LJh/YXjX/MlvMCMrtafVcSGEB8oTK97LNmQc2TqJSMmK/F0ejOVZs8eMCfH4axMvYFvOz2/JRgB6wgQ9fbWFF02aRI9ZBsN+lhBNuxRAPt0+3EdJm16MnSGpuBjbUDXCQaMP0sXKvF2EVQMHDMJSAV5pRr7Zmw9g+H0tZFIf2i4hZytD1gFStwKnoVE8SoG4nnuelBG4Xa5aJRbXaO6hgAfxKhkdASMLBTbXOZKOZneVj4RFiJH3GuF+ASKZa8tQlvqhz/1ufjiHTrkWuuufKt0qfAZoOKDdml3KjDqvJKDczujFIxMWGsFZIcVYNkNpiK7/ZMwW2VItOiHWFET5MPeKbAMQPGfDuXhR3UQzuGRzlRz+ITRvC+hWUIYAsFS5gxbmd30sWJp76jpjEkSUGRigfhCxQCMAiBiECRA2W9YMvbPs0ixWhw2il5RaPYFETK3qlihzk0QKmKTOeWhg8UZnkQMz2EWR6OznTcMDVzQEaAjJo8TJFTB0/BwEgSxe7yCApUikiV70FqgoIQcqLDLLxBI4chhifN6ctToQKNTHIB4gXMFzMkbsZvFJQgK1NpMj0vaKkzVdTCXM2G8YAvEcBZplXwqoZSVTkPV3ygqZlQTVWwA6kpR2crR2er5gRGysM1oZgOCoULCWDwueFZyk6TIezXzPNCU6Yx0e3oarS/ZwdajAaQPqTFyUtUqjwCT/l58EZ4FK6CgykCdoBRUpwkGIlGQmIcnSD++aOU5gnzhBP9ZaiFsMMJSulWEk4xciwR7ibsyzez9ZIrCcP4P/Hv8V9XfDXtD38W/y7+BP4x/AH8bvxCfB3ejZfhH3flHMox4AI4SerIvpr9tiu5NxeKL2pz5drtEx7FfiWpaSBwlGUzkgUmRhlNwYvL1WtQqUmn6rFps281v9BmIdots45B+k5rQY/16LXR5kSKzsViI7pMViZtiUSoyr5NwqpkEs88Dgq6K4zn8dLdFAJxXiuplCKdMlMuo0KlqqqmoUatOp3/T2LbLvsK4pKmjrXUaGtbRy1n0DowECgMGQUVDR0DEwsbBxcPn5CIjJyCkoqahpaOnoExpjfmZFhALMWKNZsGK064eWYvBq8AYtQDSJYUfKIapeGlpUJwPQjmECigdUUOBSUVNQ0tAwsrm1x2Dk4ubp6qpqemhigbNpKXxvdxWp+h5fltIMTBMd100yd1WmB+2lGhpJrYVOuuX7XWaSuh6G5Dj5lrsy0zXWMwt3QRRj0AADBV0DwQWwNzc4eLIq1lkpzIqiyr0TetySOy+9Ycx3HdCc4HqOZeTtTefrzYWH+97lXmwFu9fdnSTerc8imxyIiW+BhffvwFCBQkWKo06TJkypKNd05o6CQ4CT4AOjsJzqqGCoZrV8lIs3Saidquo79Dg5pi+ZGHhNYgibv672iozMiCXXJG4acNzFBVwrljLsaVG3cePHHLu44PX378BQgUJFjIYmhRWEm4CJGiRIsRK068BImVVE+DxsWmWml10mXIlCUbL/ywd2KbiKhJj6WX5JF8shhL9FuawTGSVcqkPNVtaqjuWj3mfnoejt3s3F1p9dE31nFxLMgWqp+Bhx03W3N1RnYwxI5r1lD37MJ1HPtOnXI3RK3WbFu0LbKvVLIobpx5lO2uw1QdXToO9Ql+yjgKqRanWnZNyz6HJgAOF+RB/AShUAQjKFZc9qmIxIxEdk1SZMmXkaJoRqFUpUaTttLx6Z5OBeY1LNpnWaxYs/m1bSW7ttn3Aoc2OJ7h1CnnMS5w5cadB09c3nz48uMvQKAgwZ8OaV9ohbCicESITBSixYituGrxlVCUWEktSpaS1ChpSJchU5ZsvPDDEhQJI2p+nVMtt315bchvXoEUKlKsRClxSZpWpnxUVKhep4asqqxGX+2qNHJ9tOBoIJZaPeIVt1AAYLfIHahFuBBIFFQ09EVmPXBXIEGbYCCjoKKhY4QZYmHj4OLhExBuiWwNSYmmorWMHApKKmoa2uigj6Fh/BhTeX1BuFNbLsO5aS7GlRt3Hjxx4/2PD3z58RcgUJDghMYjqUYyUpKKNOkyZMpKNnjhE+FF9HRePYtqFUihIsVtFFul44hEypSnInhmba2NatzdrtWlb22V9f5tujiO0zikcbXCiA5Gywt0prC9H3Z1TNxFOFyfDjB7AQ+tpGY+ZnZ0YiM5a9Tb8dM4QS8fd+fKLsCGQKKgoqEfmGO6bTgXucCVG3cePHF58+HLj78AgYIE99BFByeky5ApSzYe4Sst79FP2cPUcUzD2RVkhI43khaht21ADXeaoE0wQ0ZBRUPHCFNhCTsc4eLhExK90j4UXRi9YiDGq5u3MknFGGOMkDfjqRK6eOFqyjIZyEthG54yff1DZWdOUus3hxvVfiqvg+i6DhuueGHzS2V5Cx2mYEMgUVDR0Cd8TWCSkVNQUlHT0DKUA5VKazochjy88Sh/OnRXUpKMlFeM5S2KZDSj/CsFpVCRYiVKiddX//K2R1Fvq3lFCFEUyR2j+uDoEDZ3RITycluo2h1U1/Xoq3jzlXy57rt1z704SC0sdoCaudE/MGiGDDefofLDQy/4v4xL4r2WurtjRdEoiCfzYniVMgOQbE/kCwWPXOJnQV1WMer1Oz4caLvpGe2lNTcjy4vv8kxUgg/z5faHI4NSNV86SKUx41LHpYxLjktQXMY/iiH/ob/0NL8Ikt8WCTIg9u3CrDwIf0kg3rjhcGzVuktQIHskGoFh/gRgmXTMtqfvRTJFm742eueU2UXk20Ks8VJAb9INn6gaFq4KIUSiylQVDkGlCED6EXWQuMdPRUQlL6B8CFkEC0oRDXKWAjAemQgdEYCu56WilG3hBSw1t2iNBfPnQNazTREGeSKHhyBFQh8GS+iHB8GC4aVIHA8MF/KJQ2a386AA/GniOxd0uWwi0oRejDwKDUCBNTCj/3MqKzTi7KXlXP0vAN6BdZIFCwEAWsyb5i1zAGCQRVVJiErxk/rO7EICT42Zx2obbDJoyB4HjJChIEszeSMXc3myCZKgcw4kPIlIIpOoJF7JI5pvGe32PwCHhde0TbbYYY99DjmqUVBemkUseey+hCMRjOtRwjwWzVSsJZsM9YCs/5sW/v87Ncb/Nf5lH2LQhx89FD2UPFR6sOSfIcSF0ngPS596G3rvs18BdH+f9EzQy3ZxVzvNM2SpUeftNmytdZY4pscq3Za9afp/vGecctoCuyBMLHIUqGJiYRMQEhGTkNExMDIxs3BwcnHzOmK5Tc5Z4xpnEd58+QsRKky4OAkSJUmWik9IJEeefCVKiUlUWO+QDc7qMt+II/a6ap9a2+x320F7LHJHne0WosJIdBQ0DGwqKKho+Di4eDCaVOQUNJTm6bOzssnlodfLXR6/EDdBXD6CBQgUJFakKNH8pMiUJl22DCdlKVagUJEyAuUMtRswaLOt+m1BovdQwPSIeb/bvAg+nVvrXGTefw13LBMZI27DxICvZ/BffqV2/SvQXWPyMS6Qbx8oPJ0bMizVXPac98SU6Mu4gsKoDQnu5ouGAuLFN5RAfyjnb1zQEZeIGLWI+ZGWWB8puHUAOmnJZ5R6KhcHVbRajMpQc8+bmlf/wsXtezibidYlnTP0J8Rl2Lca0JZboDSTwRUG5pwgwB92Rx168JsLKtmvmtQJTuYTarvBU7pt/A4zzV1+MF5eNERvV1jbXVB7NBQ0pZ5J4jnOxORpXg6+CcMC+W9FBVhi1OmugFq7TAVU3NFsYggKp8M5cRWIk0r0quCI2dZuH6ezeZnLNnGmSmnWJyPD7PYygG0FAxS1hiowARVPferTuRbYl5QGe5z3k4G8oSZ0jkEEi14q2qBZy24W6F+jmbubqPb8yB0n8u7XPzRKfsCpZOshrrm0YUHMG+hdB6ZOOvyIBmqogyaHFULZwAg3kwqIo0aiKBdk5abeW1UTmHK4n/MzRcpVBKtebi0dcXy8IQvVnBROdODNB9jx5iQ7rDwM6fqoeNQW5kiBXuQKNtSymLtr9MTmpnSbPObUGR8VO6NeiDYb4Efz2vpD37j07a4F78TbwDecQxGtXb6amxrOYxUA6hy/0DHm7qTWQ7fglTSvNbDAlVg0W4czRaocKbjAiPxoXEgqePMX8XUrFKUe22P6GjlouISv6+Hr5j2786tuqfoyCha5LSymWrJQLoTjaShcy9wnnI8kFwWUvjaMhKil4pr/Ztyb5ntepk03ZNcJCGOCz/OMc5wtHBp7CVSWjCKHLcBcGpMkOr9UPY3YCi4UiN2twMWkmNCflL5E5op4urp8UWbkmqiqHMBydrIoy8PBv8faI6PIAApWomGwYAhWGQHWGAnWGQVsMCrYZDSwxehgmzHADmM27kG0kJNa/nUrCFry1We4JTXTpjCg/xh3vzCu/7zIdnGBQyx2FlkcfyAUt8iHhXbDFrGoxSxuCUtaytIGeyALdGYLcprI1RyjkdCRYpEr0qzlRuTBXDDXC1UFALO2deqXtCThPflu1MkAFMm7v/gHd+2uPxZ6RdWFSXhqS5VKQmpHx4ALvJp+QxkXUAe7A6tkTKjtX+sR+E9o2neyVFxdWPBFUgE6zBbhJvqRW66mKtpbXcMaQRPJ+VRkHUXIoqMNKhHxmXmf89/20yuYEPYc9EYmrTXVhesDat4AEfgOXnbF33Brd3GkmtXmcD9nE9DlGkyg6UTLdA61pH1U8BFYIr3LcKjYVXNpMLu6agq3IYvIkX5umcaYkU5LI+SR1LQBhbEXqkz9JiiZ6BQa4S5hT08SeAbJZJqWnNDilMIzPNRaIxoqSJQ+jSrxqJ6ShG1VKtlYGBdlysNpzICCXdaWRET0XGqG3NItDRS2HbQ6CVNAvJEurZ0OeE5E3pxe4ya06MQ70wfF5CxKO7vmWtrnAoaosk2b53VGk+FbD76wDvgzjXlOwpmbFB30IGhlySU3HmRYcxsW0Flb8jo/tIzfffoNt9Zxj0HS/c5xH2wE3/AB2Iy8uyNL62WuETSjxpZ5Hxg6ELBSOZO/O9HZiADQZWlBh1aWBtGOUKx+V8KD27D/Lma2jBaGwOyMnSw5bzUub5MF40Y0QjbiocbtLi+YX5JZEPBIXnF+pcLPhWs6XbbSm5Tj5U9QwPlrrCrCqVGsZ01yZ38hsCtoMc2R4ppdnuOxvuBZ5dsFKrAX7NLTTSLFrrzW10Lb9zcduNtIsTuv3+9xCAjFHqCbJop9QN3HNUDtE3SfE8W+oPXMs+36xw65p0ixZ6/1i9AO/GsH7i1S7N2rvkZniccxXMMzfCMwQiOyzxhFwW1Uwl1QFtsohYmyS88EW8vb0JC4yGB0KXS0VV0o1EZNiIYwbgnW6qAh1MPQAGuNF4pUMRFhJsJChJUIGxF2IhwTjJMYFzFuYjzEeInxEb/87Pi1X9/+ntpaVVp9u0G882Y6pNGwGKlzU/GU/Q9NIRvqvwEAwF0AgH4D4AZQewNAe0dWFvEZgD8GjC5n4eAu+XMYjXaAfTrBIptVcjFFyskq3453Tc+TVMrVGEQLBsssVMS7o0D5lWJEmGXjESvdAwClzontCWVchXyvKvPPWeiGQGoqphXF0EpgFcU454xlvP/H2gWL1YXr8k3E9ByTHxV6uUbr6FQahQ+Hn0ZRwHCcqsJsmJcSRjxum2lJbdhspAaoqIKqdVAlVBlqCmNUP6JQxG/rh2U1+RRMAkEmDPWiEdRMNTlTFrc2v9KdrMaqsGhYT6FgNKbUHsqzSWh8BZUqJCMsFoIwtZKH6VY7kkUFAo2GxWIy6S9LK6c2qQtoDIaBwfDD9hIKgtiBMASWNiJNAkRgtcxkCqkYMsg8GaMyiw8qQYSVW9kr9sPoNsboFNSCrkCg2+yClBBqZoU+6oxVsG/ExQpAj2/1eJoxqi1licejo/3uQdRUP9I9qiLq/tTq7r6s5nYbSkw8xGMNZ5687bSWU7aBiYb2H548CjGgQr0VM3nYlkszbpFxZxXH4tjmaSYFmZKT0tbd0aP6JTXUOqnBgGZ1IeDvedFQEzCx8h+7sr2nSQ/calHaprFjTUv7MtamLmyLQSuw9ZxkfDeYQEM13AGaeAZo9vaLvQ2y/5ONZzagMc9vvCQehBNYJbTn4mGu3P6qln0gRCYqk112028IQUck8kwB0Z0l6qyOrmJ0Px41rjUO4yTZJVJCDCoO/h+UNOK6KuhYCbkWXB3rK+7sieAlaw6SjbqPLe8jC0BYC/MYKaexLDE34OzLyvA9I3I+o19Vl8vCzIpPfOhkgIG7SQFAVog8T47xUGf3nm2TGZkDdF6YBBXJh2P3Vs+dwWB7RWUn8tGNPMsOn9HgGYQhHmMZVODSuTzj1mGioBtYoFFjBaFfPYq4Wvyk+thUJGeXaSbCw10fNfgGylO4Hw1VA1SmRboB6aPbfpCQFL1JplcCa6lUVTWxT9a8hbHJFRZfBJFOW8dZQsWF230GojmHQXd+2/omHxbxcCTbm7EZxUDA9FWL3G3r06HCw4z5XeoRHXLR+GLlnR71LRSOkFakoyd6Zcd7WmfsBrTeR2oG3wUmls47AY6wpxQGBzMspJ6IYt+qxwk1blWA2W4Y484bUNl4OU9K1bFArpXJK9SIp2w7SPVbQU0xeLYNLxgPdkVR2PgICAOMdaTP1OZ8IFZix6UhF1c5TUMkyxgsp8m4hXJue3pIZ4rKA1uRzdaqNAx8nTk7w5wypqQ/Pp/GxPZhKrByq3GGrUnteJDg+esV6J8uDg1HZTlk7wEGtUfgJXL1y6JjzaxLsk3R6E94j7o5Z5TDRl43PXYPGyU26Q9So/rSoASFJpd1bBzFaB4Ztjq8AwzHNzsjDCr9/980qT24Z7Yj5AMJkPxmoC3Ig5bF3YQxmy+T4NwEjbakTZQLINmY291wHl9uB0b/CL3pOCw083iaWZtXuEsfNkv5zIRRzjdijoTUJxBztvsp/miRwor+qEZDfdRoHcEDnNZAqF9UFb5JgiS0EH9pbDFrk5oJVmWMSEqgZMtzHZHHzrccDmplQ0+oYZq69U6kWdjtXZWWjSYKG7zyHzDDOYbl2VISFAUveH5U0dptZAbSpuFgAQfQ1JpnfEYbGlKeCSbeU6EaGyEqujoGENw4T6rxOcB5C5kuCmBweCrCF4mdvuj6xhJxy+iXwiR1WrcH1e5VdUqW1/Qc7Ior4klaGq4nl0IRf0hWSmk+SYQYkFw0mIWMk8L33r4UTfQZoCl1BUUM4A1QQvrVEl3nMp8835yJUa+ex6poqAZSmkK0ptHwisoOHPo5YhjOE4i4xJtcqQ80xMbGDAr+E1Q3XTnlbozD5Wlg62lw1iEXRS51RY6OA2oSa3LCA5JGZOnLzciQVJxKRM7PqEPORlc6rShBmANr04x0CTyv67LYMY7xEX6jEslhNjEFDl5Z3LHpadDbxrPkw6Ydz3QUslzWI8e+NjGdDtLYtMgn36BFJJRRuv/cwXuhJvwx8TglzMd83ba8M42JkyfJbI0lxlJh02zKvCstPBhEZN/JufNyakcWhM7Fpy445EIPWex9RJuUZ9v77jmAOKrtjv5B44HBgjMfXMjMVwyoaGow60kKjoNPhbyOmAvmetxasUXryd3y38Dt5KglBIPOYaYpnVdVskUEPVDm7Gtfp4Oj1c8gYzuYdMjoW2c3+64YFaNHws5O3dCOIjhb3gJV/6fBXRXOOPMmwa+kozIqlKhpZu/MCAvr3lGrjl8ajgWLA3O12pyE67FfM0G8GLkYaZzOhh7QHGB6fX0aGDlbbrJ0zDqybZJoZSHLw0HJAGTibY1zyZZLF5kHMGOx66cGy4PQmCHlOCbwOkinwb0tRfk4NGT+3LhlQKPK6OBEsY44mtgsjJAhMCnTKPr2SfqKUYA3sjpsHg0nIOtVIyrhScQ4b0YtB13ubpcWJdOuhFkY0M1ht7rgSo/XBOEeyMGFZc89PsooN0mfWw76S0HGSD0WZZzQFgo0w4C8UU93Pp3fVBSrNmoqtwOQRL1nZMsYG7rcU8jILBjOvQ+kOEoQULHxRlx8kT/HMYqSt3UrydCMadCuU6Yy9GrfMUaO4vdEoXZh8PIEiqM1G45K7R7Umd+JjZmEnCTZgRInw/ZPNp0WQmdnKJ5HchOjslZJ+Ispl2hu0yjp3YQ6lg12du7eEarOnTQQkYE1tdYq8ZaKACGfQcA6wni1vx067oFHIG7P0hol2AZ7BTIkBxXZ9IiUMeaOM7gIbFir5nYpMKSYIqNp+wNmeWC0k0+VZjSBTFf+Lvx6EzttjzDmM1eoE1DwotcMyfKLdTunzjpNFQpe4jFZA5PVQdfFyhRgDRVSxlnTlkI+8McFNrMyl13BFkkCpSTFY7JOYcutstA6G2LBDMqLjSwZr/RwtQr1l95IANMM3dZ1rnJt2kTBI1IZ1cpFqq2GoXlWDUl5Usi6p8HlQdQV1pg7bYWtHgxa28YvYULQwppMvZq3SFjQ9uwcG1swiwj9REPfZ2lHMb1kgFdQdE7FvaXAvxJ9DPoZFHSioENnVfge5MMpwvauccizW4ctscJpAqGwcL6n3rmDuksc6/H7qJVSFt2/zxjaLvj7nTueCQtVuAQd0adDGfcLqRbXl19/nYgiPZsVSMjNDK4kbNEs0uMTHp1LTCY4bSRXklUjH9tUHcU+nXO74hGopFK8oqJkFs9ri6SgQm6nwk6LcfRAxdi1n2yaAsMfkYbpPOgIFXVMV7v7m1dmdzDwog8RkuNfuIWEdyt10fktqA8pLJjCoKtDVojGjeuSqU3kb525jP3gCCac6hbop8JFJfRf4MSmLQn5IMooeG8WLikr/C9iEeKNBpyd5ghBAT6ihJt2/chEM1NKI2d7wBVoozZwWjYJYdXXOD5pZVKV1iIR4c9s5HVBfwqedTD/Wz0PeaEzwB9wxqy0bu8IaGCuH0hHM0k2xOmLQ0u9FtMQYwXp4bxm7QDfaSDtzPYS+ahdlJEO5K6tZYTPnz9RGuIQ6p/uUp56HnEUgildgaMx6xGnFTRV3EVKl0+Ez8zeR2Y7pTNR5UK5fTH9pnVvqGqgQolBHN/k3M7rg47dbWVnVQPZsnOnLmF5V1WSBGRfDog/cXQxzq841zrqciglEuIBA2r9WGTSFjG6YU5Y7rhmJ/0WT6Q/t98Sb2X2xV0natxscwbonCXQWdIla8d1nRsczdr0OxWNq5PSaUuSZvIsFIYMAyOKHFKS29qn7YZcv7JXlaMZ89ji3X1C8+Sl5GwSYZDcUAVFDGylAuu0WTx6HEKWzqMEjXnGjkrHuloFYYfTjFdG1Knw/xrH1aKagPqRRR1o6w7v+DNgeN0om3cGQcY9OVVJ8flOkOqIcYpCGkJTVjkuw48ZqCmIFiGis1RWlEhDzL8pB9Az6ezYbO3aUCvOZxSQx9XJthGRtCF156mQjeG1enywqEdkIR/L8Vw3QYXhSG5Jqgsi3Z3f/z0p1/4HEQapu6ptc47Khnu3MFS7nE7aqPGQ2f02heaPMCHlrFxshg/3ytonpVhpPTU/C3pM4Prc+b3DsScSpucErg/2gxoGDDLuEYVbDG6KUl1zlaViY5Q+2ehaPxmQa4Wds0CdoiU4Glq66SK3cO9Jl89lipSiiai/oG2QprIrZXr/i+0XsDtaoCnVt/hhGnRbz/Wa8Fa7TItq2NPiDzG7r7Ug5mZdkW4JYN3dKZzHDSHDsmIJy4ohKCznTXudoGN7xqXKOIZpU+b0yFhFzxPfOKRPD174Kw/Sk1sOhevgR6+t1cy+NsdvVuhKDq8UhZyy3pSVXTsUOkKiGJy3eDQ3ouSTfu3SAH/CMyowiDy0+0Bv9/RTHeoCQHzXFHMjbhelrK+9ue44KwqgBP44zUM6+50BcOMjbodk5k9alsOyZ7yNk7ZsKlyFw2ZfcDvAOc0WML28y+dBBdSFcl/IPM1zV8YamxkpfcL9u9UDAqXv4OECkoPpycwmKR3TEAnIBxzARnM2s4HFVxEpcQBprQnowpscAm/dPPzuGV1/ci+e0A5BY/AJxfwcCFOPohBstWa/wsq+k8fv5b0Z3PDA6x/cgGBqCbOfSs2mENZSnLV24O8/aj8KEfcuvJk7rb3L/vnduRW7AYQ6zo0Lj0pQBGXkRFJ5Gmef82cjZjMEyvpAwig793pg5gNyFu6CbSUbPX8PXLPaym3C2NZimBy0zVZxmjAIvDWQQe35TCO6E+l+IWfzuRvXYZj+8VTcQxrDjD4CZ6L69h8cBsE2W/n/0U1FkXtzc+cBhPZSJJP0uUtbw6wgKWRzZNzhWN9wfjJ2p6HAqE+ZHYVm+ybd84vcignDu5WlNRANJD2BI84fydHAbeA7TRvG/cJ17pWlrW0+X/yO/UbhPjOCUIjZ5fqYVp0I+LtMq7njrjrn0qDqmCjcVARRwuq7AnOEv30TYjH7dtF7XgtvVrWtXtXgeaB57cqiaNLTminapTvZnA6V+oooBSPgpqxv0o/1iNwPcdlcyO+HWXgd367otV4rfLhNWb8T2ESKFxcdlaCYQBZ+MCFXA8wdXQwTuyqCCIIW2BaJDsXKRxp6Q7lt0RbDG0ZZaPjoAp1+RZ/ju4dWqU8tVFYRj+6rQXivtMiZbMUI5FOiu2zx4xBCfeU7oKp547iDN+5cXda1JD9uuFq03izcbyS/ARFcZUptKrTmZQztgm6sUboo2GeXMKatFyMLm+UvQwjtJArBN26UvxL1/M3L4d2xV9zLncBgmLqs/LbRbcTeQC67rOh9tvL3YYR+4qu7fQdJJNmezzCib5CN6LTvRB0ZOHQwR4fyZPRlXHNeYOQwxpm0j5LrUPp3mx7+ut/6bW/mj/RsTdG+P58gw/Avu8t+jgbI7A1Vn+IPOeUfgjDlYQxCfrZ+eoV199xLpT0LS9+Zicx5yqn3Y9BXGrXtuTSLPRuru/OpgOE1+07bwDSE0NQ88jpJ1nNmnii/Hf3fPJAvU5V67hHG1Mu6nrupehxIGILAZhLI3K3qfXtg9jiE0HeQ7xH5YMPdvftc0XsyuJsQizYqFBF+JjUof/kjxxtDIAg3kPkvOiCHAG5XFX6hCnTTTfPrd7J2K+Utng3pIQDNn8zgAcYwnv7+X+bpyDvJOt7LzNp8MvMaHrmZG1tFYIHErtfH/8Th29xoCc97fGs3j9/RFzMBV4FU3fjKQukO3/JUU53dou24etUHz1XGvYEO80be/tR06ys1quWy6tHeYE8psz6PRnj4rtxKF4C2DzS/JwCqVot/r6oPs0d97Lq0/ED7viiLw5yROHABSFeuWxLkb3GuKevozguJABk3wO1mMMQi4fpUcwNItvDuEgxBHzX4v1kldLHRN1kjK/DaCizTS766q91nKbF7a7X93CFksT5pL79tVmqZpaz1J9qrmeraaH6wZ1moxEcJun6M/bT2tzUgSsPvre1T2uJaQ5hRLHd5Im7/JqNN0LfuXO7JcrLlkoniouhmt1uIPtWxB8UHzL5t3H/W9rnQ89IHz7Z3U6iHu/dQOWzqwocGc6fAPbm+sTYlfdcpUUwFV1c2EJO8uufWwXsemn+TJ3zyZh6EStF4urLjK9V9B+yeBHRFhKzFlI8zSlapxXMz+tK6k+9DCOXsXD6Qz/hKtKqYzuGorPIK00D5iw5jh2uUCZzYN/w6gN39+ApbtcNZ73E7g9HgfvvnbwQfAQTftf0X1XL5d0tRhEHMzjiSfncyHTWYFzyusTTateritC2/+vxFB3/SBMMUfE5aUeHS3KrgCX/t4f7p6LT67HW1uaGQuf+R2GcL2LdWGx+my9JOceFvxQgWtJ6oooDH9kuuSb76kkiNi09IMFTAISStUSP9O+PW6ui7si+nIYTiuw44i2yiuos974SscAj+4IkwOdrIk1rkzuSFSjOUovZnTuWUfwART5J2oQ42Q/maHmTULVqkM3D//SB+KEZPe1I+SNYJDv8JNOu6eOrpcx982pQnozr74qUwz1HmAIiPHyReC88lDxqTQ3g6PuIUaVryBemzOAmLcBWcdZfd7aTGENzdcOfM/Dgf/I0oBNFmX5lgZW+E5tz+IQdnzeQ8CFObKBBsnX5/VXZ0vYsaRbKPgsddF09dRnO6VC7FYNjythl36/s9GxRMsAoP024ynzXe+cOKYZsHdea/Qrup5VIfpXG1OBvtl1zzhZxm++b3z+Hpe3O0XNpddB/35k1lm3/yyva6uI+RKJmRvQwjjMfJMCRz1aTabN8Q+u27brwPHp0HEbokgUHwjS9tAbvjO32OrijX8sqtpXMgTDuKQojFmqXiHQBY0/Hjv2qDLeEPIJiyCwNh3MwHz/e/RLzndL7rlv1RecenAEI7CtCxJdtPrEu4gTpj0iCLTDZAxC513jPebSBw8KD4CrZ6BwwVrwUWGwqVz2mq+kBCFxtQ/1oTrgEUq/I84mWuznhpyqSmix6vIRJrHv+EiBprVmNBObuEFtRBJB+b1pifNqolodNvsCaUzraK0nnOQXe9uVvQLPPreffaS3Vt3D67HKipAxT3sP1t4PEfIwqJebvKGKjpjxVRKnKIZJKnW6aKx8Y1IFHLElfX1Tod+eXFLJWi3uFsqy79lNe/IqT3WJub389EdZVanVQYiXgW1W0CZFFG4akl10M73v/wOp8z6+hHh0iIqW4zcanS2VWVUikfzfNIlrk7C0pLTW7evc6UvoXbZVX9z2ANeWqsncI2tT+wA3Al6hIR3ZqCrhq/0QJGGGzeWiMEi/BxYxFDsM/SIOj3ri5XBxK8Ii1M5Bj25WbilmW1gFKWfeL7PzGJ142nhx0dQtWH4aPP2txYWfLhO5Cm9l5A/76swqEXLHBkiuwm2/XIUmJvycFSzSARuH/PXw3Dtnur9dQ22UJ7Km5+ULNcVkduUdvUSb34W2mEWQIW8FyqqH4NINyrJWyaKOquy9crosc6nIz/B8gmQQ1tj6+XMikYRhP/lDhtq0nk6uXTQlYPlXnKvJ/GNlyhVxmwNN1vJFdD2p63dfDiho9LyzwauTOc1B01HZt9nFukn8KOPv6Q3GlvqPG42L89UY8vFDLb6fRqKvrmQZh12h2onrSbNRVx7wX6W40jX1/8p1I88KDaEoh1Kln/mh7gSnqkDTbbFE+8XFrPZ6kj3MelUugXFSv3j8aMWFlREgIUvv+Lpcd+wFgd3ibnsHHtFR2swwyTy1TyZ1PzA8SlSnVZovErnpKPFkl7n6MwKphJHQTo2bSIvvidwjMN9K10PpnJeIAhEHd1SI+fSubFusi0I7xkHkRuZkYtJWKm/LdrFCNiS4k3jYF90n38vhIorXZ5XMCsQOmnxaMYrH18OUrt49HLpzpfopUXN70kO0+SX48fyBWXO3ftJ5Mf2MsqvAsL6WC1fFjLavYGr+Yx66UhImpq2DbiUGK8TjYgtjY1F4tG93n2HLCT2aNAXADBOfiMve41jbtropzRvsCrEspqu5LJefe0WiLpHveMHersKS21ZjjdjY4R48SPU2lVv3HjOxjd6boDrgJtz013LOgmSI+f4vQSlyo9I40L1MrvrjDqamdQpsNNT6ly2jZGb1uLWZ0TVTrR9Ae5jW1MYw57mlwjhokb12KFB4FAoqMmpB2JNlY49cr27bW5T0nesbYLV+avCokvW95XXW3MRntNJeX1JGHa814XAHZ20xfMtZaYkJKV/C/y5Bd7f5aRW55n1wd5weUl/yT5Xk02b+jOqqaYEUb7rl3z/Leltvsn1qPsW+/+K2VN0dsoDP3ygZUktt7P3jw4xduw4QSJtG/uCsl6OsqkIS8Y+iQ3W5iFjZnqqHV1WWuz18pf/qVJuC72qGwPDUSohHxqi1+e8PpblCtCkTvdtuaWasZ1oo2WopteB8tpLt0tl99bpDLUltiG02fVhJUai1tZE0ppNK9kIU+ZyjS7x2KP0XAMe3Hq90Dbq1jQ5uhjVvawocof0fAf4XJX0SnX2sZBsrnIucZ2Hy2jgxcNANICuqkdZq4VQDAm5iiUkk807POX7+NjsvxUkZ9vJm/U8TcYQFBo9rUqJCvEUuc3G96T6hShc6F/gWnHFwzrmEtMCELL8l+lUe20qF58Lhzy6Zbfc8+YJpKvjwbIkXFjhNFN1vFengzhojWr+g9HJkkwjfV77yv2dNrsdAYdBvmeM2cmpcw1lVRxUCURRX8MtgOyyjPl3SayCkNJ+0kKtp3d41v/TucsNpE9VJTMdLKimUWx0xR2K7MgDyT5SmkRQ+LiyDJAyQt/mZKuHMfYphiqg7AIK1NYZ1SwQ3+WSmlRCcPhbnSNGNdhQR2swQyNk48JdMbVeRAxqeZVJBu1Bewu7mLWhNIz0tyS2QdYzclviiXvCpnb2BEfRKhheU5Uy0ZeTmkfNHCFQZenVt5r11GkDLXM0lOsn0qMVhU4NgPal86XGkn7yQQmbitaR382fgUc78ilUwuzkPpTllphr1338gcMtYxz1lGsmAqMpguMemP4PdaE8qlYSRgUvMtlL6JTfhq8D+a6e7mZEiZKWgH+ikwdRJIGCJPCUV0JmSnWyU2ENUp5Kpyv/GNoZAg7z0EapMlHjAQUmBRxyfRRuAswQgUiqpJrTOVqN76QCCj57s23R3jnVfsC8kfk1vIcujLhNXaYsQ5e1++lo+OktQ6Ju0varp//69ar3hzdXjO+sH2hdwhEyXT8vb9GEtGWExTe5wN04ZN5KILQYpISMU9YeZnJR3zHmGQKBYuVLv7UaK8a3jOZ9fMNZeEJJpKLPwh+RGPvnEI75OF5iVSqdgtrIDavpkMN3acM2PZbcal9yMds6RKrLfBk9+atUYnB15bis9J/XbSjjas3RMiRS7GPK02k6aJ4cB9+AWkbrJ1dqh+WK85eJEcM89yXX44+8oBKcYGS1BUsLz9YM5GJDCeeyxndfFdIpDduGtl44ZuY0q6hM/YXKueRvaYs17WUTCyBrcOBPNTmkMmO+p24YrJHAOlsqtZQWYlVLWU4iQTn1pN4WBuHnxfQt37LSBARCTmoUYgfvf8oYynDEAu7HqS+/r0qxgmx9TL+DmuRqM7EeeWj93qs7kSeUZxxhqMqpcUdvwEiI+HikdQhVrm+2s4jqsOsMn2N9Wkgmb9+sYe3wbo22pcJmt8K3IOHDkq3mJsVQ9wxpEdZrItr5Z9CCxXD3FGkV6nBQm6jnAwh1wfKzPbNZZa/f7nc34lHbTVBhOHYu9H+uPWz4xBCk9KpEPTz4ed+La6JthjarPqfTPq0lxsvgUn1miJ/PCFSxNLJgMPVXtXcWJ9ctGK0BO1XZxfr8gohcsjxtO4P2LkKMASVSkYMo76iK5Ky9SGrIc1qMviXmOkfv37kVRLpQoXngqtIJ7gqlM/MGxBy5Ep5fq7jkMaarqzUvRBipQ8B3kRdqVnbHM/U5RYMkCH4xhfl/9uEa0zkMxSEuKO79s1umAFoqtPH7sEOoXrj69qjbYMb2LZrRtSA6sf1iAEzCifsd9hoa6rwCM3WAfBuz69RnBTKB8sfnuXr/jCEWWW6kuL6MvpHDX3/F6J3UZEzJOqRk0l0Bi307y56tZZdtjJtlTUGi+uMnmOA8YSwzh3Rby9d17V4eWEIoZNJg0vruZvGzS3KqswbBCw/0V6hFi5wVZW4tSJIHmWXwoUCT4lKqlXgf5ShIqGryawlJZz9g/fRrlL0zwMA4jpcj6hREL9g5+L9hYjpGcBaqjMWWe2m8rI8arMmEpGWm8ymdIXFZYyoVCGNUZeMO18qA3P/0ZUb8hzNjV7D4ZO2KDMhMPxpM9Rs5VtkyQcqkYYNuS/zCuQuXarkrTfUvgJeSmHmjLpO0TBC5e5jpr4byqrMSkWgoK3SJq/PKyjW6QKxzgVx4470uu6+seSkTRdP6sbifl1IIerVFbIbc/3qiPoT5p0MXj6D8RCDl89D9g5eJ5H2vfq9gILDUVhnmOxHOBJF0huiguDwyVnTYcYYdQzrhVL5BU/TOZGefHaxtEsxIht+wmx7nt4RJfOko7LuKsF+WAlJi6xfukyYxUg0yJ6ibkU7I/zLqBp/Bt/JlRwtzE6di7lr/MJrbPUBVaxvzUxQOJz35McdbMWf6/WJgr5/cUumgpKVfv38AN0cOcO1HL0gD3I26EhybpnK5zX5YUI1l7fpcFAOT3Xg7ePUsAvsl4s7RepSsWhEpGkSE2ao3wYC3CWbmK1h+e/V595MB5Fzv33osfHTp/2u1595IPDulRsHnnn2+k15C0Hb0mgyrZfNDWTSLt5MiIZXPtPxBS7//EZo0+g897kHK9+58cCDz1TPbSZwMn35AxePW85KKMtFa6gh5ZHvYlBHH9K91+1oVV+cc+/v5NtgxfEJqJD72Xo3iEBe7i2555ytEyCYRW+BIQgE1/NAEQg24CCukQvfhAyNXEh864AhkKund/X0dbg/1WeHy2g/eZqVa4r6S17debDZIiWuYTMzCWP78sBW4fZQq2rXficeJN592TzGj54W5XjxgdxxsGWHHcGtuW+BV19Ijoi3kWMKCRlGKfLLpZF8keKwV6ohVPGL5GgkFgZ3mOlBLES+N3LkKJ/Z9eJnPl3v6WXf7yB5rFjMKD6F2wC/mZ2AW1kJ7nYtmrYA1h//Tw83vR4zZeKzFvcJpE1b2Y9xrJGGnvVzJNL6kR9oFCqOTn+YuuSvn5fIptMYD7FafzdARfsi+/pvr103MoAn6eUd2zuNigP4aiK4g/LrTOb4AvwIgKdgc2p6Q93M7iGZ+ug35PBCyCAV7uMz1AzOXcKPTLyCdNmGQOlwRUVo56KeLb6CSKvdtTCil3R6G1I+s8DPx3ZcULQo4uWFcuY2gVxUkZsJxWI6CXW2LoHHO1YhgMHVcwNfK5SfNZfz6lUtzQsb8tvMxencNm6XJRVo6TGGI7qBV1y+T47PzFHOGoxxaaw2spXBzrMlNGlOgk1vvQr463Nt9X6fqT2dNJ/32U2ZtMUmOSK9nFvxZJGsD5RyZVSv2CAN6Xz/3FBw8Dgq8Z7VqgcbSjvitrTVXJ6bKhQSqWTP3gCDNsXk/yFVnixkn/o8CPKQ2qfTNOoQS/inTJ/Z3SEJetvaPT1zE2RT80NGDElU1iX9wc7RYOVPKAjffHTwxwCW4/Uoj2yCIyh3B8LmJOAMRY8ae8a434dHuKw+AwwkScSkU66ii/misEQiL1NrZZFLAwsT9lC9wFeWCHYvKiQalPKikPQxGln0zLqbVSf0pgsEctm4iSPihS/vpMl2iq6zlr6MpTZ5Ojo8m1KphDs4JVPqZrYSZWzMXt+QOxaLEUccZYod/0BcOOyr9Vra/D5Hc53XLdG694C4TjoKRzp/2yCUz0irfXnKuhmJ5MhvnREYpeM6gb2u5JLBHxreG1UunaCEXrxHwCTvREdnw/3xHAjeAUHgmhs3DiDl6IEbs8dBCJ0MlPjMqt7nDx2p7u/5Z7WDAp7KrCeiV498IZFoDBKZgb1auvTR3SQCPm1b2g5mwVuUZxdw9UQimFMDAYSNzEXMfXgAyqkBiUQ9d8FDVAzOAp8vtaXxBFKw74ilZ1YgwF9Q7K5dRCKeFEUNlku4HJzrig6OEPFEwvR1KoADKycmyZjaOzM5UQmS/snh4MIE7RAe384NEHCSHOAmySrdcQTb1C9rQiplSK1WBkNKjfY3RVCtVoR+v8McCJlNgaDZkh80mfNDHsETbEAvIVFASHez2/uSLzmz6RN3VX5AMZLflgofZDaxARBUM+pxlce+abDs9ufSpF3HfDSMejbAZTZ+0jr7gE9bw+lKr6J7xsZMAdvy0OAyCtTJU4VxmfyBgUIg9Kdgj7pzqWcHq+NCnPS/Qa4i+txA9ebg24+w+UkVN2jII6SJmlsVq55RSku/iltzctzJdCcZaKjZOQ5DETjZqEWcyed80PcPwcFxdRaUV5qtoYfPeWliMnVhYWCUGXkS0DYmoeNnuu9DVwyc0rHzmAtPSx5Gb1NPI6Cc0gjM26Uaj/VbDo+zsn1PEnmwJk5xKu1WU2W1PY9eIL8dPcUW7TXBCAWkUpL7dSpCrzQgXXB8ItW8BQbkDKWy47+aPzS8Eg7l56JfKPR9FM4eiUKUeExvvgxfi2oyGe6LXOGDq8+Ny8TnB2sr8n7L+WmITWgasXy8guFx0+u4UJ/3bH95ySe0WmjNnqLY9PUccMZyvlrf+rbgmwOQVv/iXMuwOf1LXIgiXCbNRlJhth3SQvaG5jbSpjtbKW585fnKTc8eGNgXH356Q2zZvucODlc9wuXPHRzY735gY5wu8Jn9Q8TY51mL49+1IpM2zaDrN6chzEcMDbzuQTlxat9O4CZ4Ky15bzRXEgLa3ePrwut2aznMDaGFk3vw5eh2EwFGcztzR8Lem7rCIM4+MMPhPv1NL0CoVulbq0TZT8+wVd8KEnkxv+E8W789+O/dx67Eb5FUgCdYoeupjeOpQ+z5VSZ73Os1tMTzNGZ7zOMxtCX8Z1eREo7wM9UABiRiO9nvnZSYo/xej3wvR2KR9er2yo99fNfxmQcOztryWgNjOZ37H5MxxkhTH2K65b72kesHlLomsb14kIuVUzDNmcHFIyTwd9pMAavYA9/d8wSDIcfIsUu0I8m/xsbe2jl2EaNjy6vHauJdF3rK2fxwbixupKIwAnUYDDFVXT1IrFU31sRdWRbmtRopPiU2JzUSQuAtGV4pqpHK6Q54hitYtx74iMnXXKiHCNWqcFTDznngVQafowJiznK7Z3oFwjfxURjGa109gIwoy57+nKePWAzye9nodZTcop2jCyv7qakGT89vvDNWWEU2QCtggsTlvlzlBYHlJNdSKqAcF1FelNe6xM7BDnau6AAnZK+UnpD94BzI+AUyYSds66ZcVk62V0o7aI33/UQSEeknMq1mH5WT+KVUSTGuqg2kBQvDwUJlsNAaLPSeuK3pdL5zoMLdPcBkk9sy6Z5s/Eh28Y54aT3ReOUgBdnEmWxyMZOujuObKcsmbmWTv2XS37OxvXH8Txp0yftMU+MUssnbmXRJNr5Gl3C8SKFxJ2WTm5N0Zw/+4PGQVeM0bUuXZoG2XeNd3eKykub2oStYAP3x2sLR5uNh6KhOkzw82KOFNvoddgE50fPQ3z7jwLvu4RrM1RKgx7iwg9nnYd0xdjcZZ4JJLnKJy+7KVNw/+bhIbT8JO1XhRvl6XgVoKy3m9CcACre6D8Ah9lWtTfOIhu3AL7pGf+AF/T8Xjb/snWnsGwkJgzMT1P2f2QqmL8hudxC+5eUVfqdbJD4Ly6tuUzHT2EGZ0TxZaKybskyDGGSGHrAsAdmmqMpRFn4CyAW8lc9ReFs3L54GjOIBNvw7kxCN2Bw8sEE8YYJs20nSzYvtuFC+bA0Ka3XzZZy8IXmi+TbKeRdVNxxBVDiqO2HpJPGuGSrBVwnIOk/+RhtRwSS+AEBB5Z18SR89JMR+2N1Hejd6kJwHsedKjyVIBx/eqPzG5qJhU5/fbMxtbJRmhQ+wJq/dlTssnxSfyQk2jqdD+Zz24bo9T2kdj6tYtWosHarqmRi//5ts8dT4Ujb0tRHuJHftErKAGCBeAwfhOPD8zZYnhRSeQ4bNegUb1ivUHj9rwbUVctRokFD0AuD+ClWAAefFvI18bX40kkYHGzlmU3/s/BL8/y8u6LzIwr7/Y3P58N+lEjrHDf1OZ6ftzeMAfkycPvEkbwqvCqGu4k1FRsm2ltYxisUMU54Abs5A312bmZiZvhPCbjmcMr0U5JzSffV6h+I+HAZMdUw1XufV7S9SmrotQ6KBTpc/5F6IeHv+9PHu+ng86HVaj0tdGZkIEvnQmvGLX3/srE2dAtXEFcsNmjk05vkX8kraqFXGl+mlqeSgBuRaYYZaI1MtTqQEJ8/+gguehibi0TSOAuhYBRlmcoKUtNdylSJ6ZejNDRvRMCt5iVxrnWtxzKAtjZKkCWfQ9fQB7+bMDFZvoHLIcmns21o+qkeGXWBXwCFVNbDCujuyyqf7GrpkLQscelh+sFW6WVRnhgadda8N8xqdUKtdl3gqRgQbyrCvSec0vEXjELnWEQ9tvy+g+apA6LjC//Unr4RyFMe4+xDJLMJmiADScbMAAEn2xfOeUD7Ji82YKwiiee6pqXQe8+Oux6651chl8hSHnlvWYisyBQEVwi8u9NqgaNJjmKNRu9GUCUeudc2rFyk4Lr2wE/1TFWHY5IwBFKDW3iqoIrxmpDmggmeFwJNCoWstTlopDQ859eaItcDeSkeEEU5GispIFuMepRpDaV3qihteaysmISlUaVqI9aVmRCySiInRKSZZ+T9uAvKoUnFpmor3lQPD2fDkwMOGF1AJQQFbK9P94afeAtHtZBuVeQ4ueDECsGd0ANUtFcGYKZ5AVClfGJlCoInUkCFxfTjp9wVP7NJizo01L0PZ1sACF17aFcVyr/1qPA2ADDeO49/v/eWExJ844ZSnTnedYDroIZ+zkauPT3UpHOVgq5cpneCBYj/nMAvTqMzSlaycWrpajTDSS5e9tj2vnLD8L23E7qJrf8Lqh7M5rlZ48oePDBesD9eu4TpvwvYSFW7hy6XtC/bBV1NiPCLOT0d347tBt9W8LFNfl1qmgkQIArsrGHI4D+DNICBl3nhXNltAs2K+LhmmshijThdxxvWvXshIM5le67dUtNGszx/Hj0I55OgC80VKigfBNRnpFtdApnMBLGkL1KAIfiNTy3iRjXg2XE4qE59mGd7wtky9jeazjX63cdQ8qrjTEHPXrKizPptrG3TQnDMi9OTO8hCI9Pot6veI48PeWf+sXit1iDY6ukCmdOI0Nj3CnW5sIE5ZYKl0zzAWzobZS2kZc+jYFTXWXnLWNApBwW+WkWx1naSd4Aak20Rk0kZliaA4RPBgo8rKBCoTEVuQBMJU+F85kYxdvI6DAgsMd3dmXQSJmSCw4aG9/HKtP3nW0IqtYIbbaJhJQQU2dvj6/vp0PHYLNAI2eSuo7SCVgQbd7B4OrAfeq2on8EQKYrNlmTPEpjVIWdd6De06uWcwGaBtYpxFgYUPeT/NGSWRb3XphbOWBxAMihsyXGy6vVDKK4COmS7nIRMyZTjwga8GstyvryVuocVLWtMXXDhgt7XsoptklpbUKvDwTwjdrOy+jYrbvfVvKhecRL7n+IorZmnua4ErTWBRrD48TlgxF5/FWkVRiFd0DHHHk26zZg8686b342GnXPncLXZtVVDMPtBme2eMAEjFLRqV7bVezLqrzkg8ZCxqI5tRJ33iFMGtGdlgNfxfXGcicKOPZrqW0sffNW54sdSffOfoqbdEhEMxLzP3ZCaSTIp3nwCEpEXQsE3+lq2UB+20lm+VYSatVZZwirxHmUvXnwQhjvQ5kbGh3TFSiXTMxp12uKNdc5AmlqZr3bijnimq1/bHGQ43OkIMhTNIUEpViosbETXclpLSVaTQkmOtey8N4+JKk4qrTLAMqdXOTMM+M6jGMVwoxtyR4dkoZIgGOn7SkikgHiiHm1wSl4+Tx7OT0SCV0MUoCnOM5R/DTF1RTTKYMXfsGw6fCkQSMtkIc9AKq5TnsamiBkcQGFE0SC0KOIN8bk21bDI0YyF1csp4ak0Zf5oiZDIpMshhw8sS2gE6eZX49hnBvuJzAq7DqNXRfG+f2zkstdnj0vMRdDJ0gpafCCHQRY1SwuhhkuDzqeSguXpoY2Z6OY8Sejoy2SnyB4JP8vOPJT5VrrZgfIgnJAjqSZwt01N5OqlylDDiEZ4FtsV6pUasmcJLSZIsVqeRo7n1yStlwcRXuYAH5DNefGw5AjKS4Qom+SzJtFo3y5mWPsxoUK+e5tIkwnHCXhA9UKgUE1qlq5gaVLqauhxxg9qNge76+thxr+zgiPDeo29W5323SJI5mYZIr45+w6FwVOx0oxxlcukS/mZ9GqwpkIooMOjR97z3DbOOl6iSIwAVvDAIZcokfXUmBD84qpQUX9SYEDHEoRIzSFdKyo3+fA49gR27MN//asAVUGx0zHEI4X5kHRrfeXN0rbpJkTz+jt1LR6dLzdEoRuAGun6H28lKa9PybUhaQ3lqmraVzOQkiIiYTQh5uEVFSi6rMO7U9C/DS1WANEfGQ93nPiLrJkvIvkroguXgdJsWLhLpFSMTd4295f0G29d1DvvtZtdoKahVz5oy9JLW9hEBg+42Vj+c6Wxuw6BPnB73LwYXFbdvCx2L9eeYPVh4KLZJR8RUCC3AHUG0zdDUKsPH+OFZfoqhk/BhB/+tUHgEhLh6CCqFHqWg4FcagUVRiK06uMvhjkZo+0T+gJWwRCxPOQ3IrRCSKtuc5Nj4OwIDDk714y2zfPC3Qe+Jkia2Rxzz8UEeWIzS/a3Gctyw24Fz+s94Ziy5wiQFbpaNQ4roZVyQlqUoncLHA3NEE6R50u+b0fBJLRNOIx8CuzhyzL20vIQyKQkAkkzcDNuEGrZQtBxygywlKp+tSqOyOETgUO6vsjqX1kUIGsUatbWohH9tJIRD6NhaMGUftgNS8zgkvX8PGrmvVi0PncpjxsbbYQdtai4KJT//vLLsnOxUoFnL0NU0r8E7fatcMFR5cSPFIPAqGrFiEne3nerqmvBo2NAYie0ay+xQ248FgrE+lbDTq/bu0RrG0SvJE6mp0h2g8I8G3YMVIipcAoyEvv/5b3jjM38QZgyizLEEGr9Eq36acLzt9tjpnflsqYJRWZXVphdQLkRntAp1RpW3ygWdUrkgi0QtWAVGDzhUbLJGskvperKWiUA0b6/TeFyO06BlGjMSIBc4HQ55OENiAtUH6CG6uk2bK65XzXRlQpXtxTOUGlvaX1UKGacFv60RcZN9razzDk+H1E6/oUbDQ0y9vek98fjl/nX6epWI70T/oP10OU5trWUWMxx4jlMDd7xblJbm+9i60iEdq89NQeeYjjOobNfquiqqMs0yVMRpE6CcD3fE7PPdy8PL5MIguCvHZRn7tjIyFUGJA1BKb3nLy81aKeYvsJgsWayPazE2KnzweJShGqy5vD8Y++eeelvEQeuyTENbw7O57K/os+fsZ4LRql3FYi8GwbaRqtQb4eZ/VlYg1ebjOWPvovIFo/yfOuZfEaPicLufMiQLtSTa5A4FGMIyW7oYYMcr/qtBwSRYZcqSroMkPiSGzGs69bYyjQ232Dy3z3kqWBREgBo1kWZ6aanZjd5cQI5l11ELTBoYSe9wPp+tDc8go1m3IWSvgkbMpJyv6sDyjcQud3z7odsXznzZTKFilAeBgxKLyL4OJxeneba687IJydQ5v+TrTaOMbWjU+rYqVB6gg50Oj15SHT7nJ5WjQnUSkvMuonn4Zvn9uhDUGbLQZANZKvkD2fyZH9cgFPdECERUToAVeQssoHOWcchv1tZPk06mUzaRKLS3bENk1kACdQkqnA6FBW0OCJ7CmpsvtxWqKBdSTNRCIFETn47rVK750esMtwR1CG5OWkQFcaSYQB3eNLwxO9/e0lI0cWOaW/2J5wY74omspKAOuvpB8D7BrczClf7EHuDD/ALz31uuWwC2Z5OT5Z571mBAsDCLsvpGf9wkRXhAiWAQb9/Q1m2W88Le5cc4LRqqoqDs4DeL8jZXljWhqOmUlen0e6pPVhLJve5ef0I2pTRiTjpVABAYkK8MtkIqQcne3e6AMDW/gIc5msGymyDAowxmEpMGwUKFTgWkrjXULoNEiTSl1XvADffgSI6/zQpxnyj+yPTW1LNvrg9H4VAYeAQ9Cs/5DUWEKhcLflO56gQ28VWbkZuzeZ/o+6GXO+Ra+Lx++jh/WCWUCn3bVIVRWe7NXiYztJGSVlSDlCbeCtB0nWHDXDvHLualJxYC86tulnpBdki2OnW/tNdByxUw+Dfr+e7517u6W7l3CAr6o9JlglDxtmFybP25kBIFa/AxSiDBBCY2CFYDhFFaOKTp36tuqPViqyIxPBwiJF6qqgD2rZ4o6S6ZhhUusy0VKp71J0wfTvW0lQci36KFy/y9gPWrn9oIYs9lpRttAdjjPEsHYRelSWPaZKI0N/pTjlcCogq8lYzHeSL/syEoBsCfgHucE4GZsSEfV2l2HEHrzLtG6ApTMHfFqtbNDmtIPSKUUkJmFFCOuVTeNmFgcn1FfPpw9Xz9fHzodWrncahTeBDcGlROfOiX9WvYENXeglp/o5E6QtVUrGlzq96kF8/SVHiJBQ41zecnnk+IwJOlXE8KUmXsq3EojWkdHz7zs33ZUho0KMRvlqgC3HsGhIwhd3iHYcdJQ5yxeEUrRpB4/QS9hcmgR3EMPQAtBEK+DLlXGz8cHRJXl4fTo2mp0DZaOr6SGHNs2XBfXy9oVI6PuqsB0qkShxtoRq1oUmy2E63O1lk5UsnAt3F2Mh6WdrdkGsofqeudLb8Iip2JJS5tX8Bco98RxUpYG4bJLAmrZjf7WQ9PqR70a72jc3S28/0NfQm+9523H77/8Muni9N2Y+zLn6lXvgXPTfKervrC0pvfEcTLl6NWZbrSY3+j3+nXlswHS/P5vI4YyO5oGqJBUPFthWAP1Lsu/N51Lbz/G/e/p8e728vz8RA/KEVlNklVO9qzkmxfGbK34IrLIDONUVr2AzCcKJD/S1T6vulZz6qhWOBbwQ8hmTLHDoTbSKJyqZrZ24pGbTyIlbZdpfVNNfgBgvdQDCBs8rcH/ZmzvkZJeRUavyhmr2WcD0tLN5CPQIekpdAtd54GZQFN8RuSAX0x+rX+oMJs21f77vxgB8iPl0eH+Mffdip/bzb602f9mqW0j0ARgwJms41DcCWt8hA1W5SeXEOfI3Pa8r501/tvBnE46nnN+nKax7YpTZ5ucfBWquKc53NRP3750LOUug4DlaHhepdGKB3bCmqhdCoXAHyV6xkRY7fsM2W7XwRzxjfIKcfXt6fZw93kYjQon5GrKonINTUPGj7x05Fs7UMJk9bNh72wwQpAe6Ezwk87TUfenPkehV3Jfehhkdf6dohmDe4HmsLg4OFi+p9JedxcXZwdHw77zVpdlYXOKVZKC7viMz8hqVARQs5D4VOA0q8upPtd/Y7YSxYcuVqKKza4npEVhPonuE6VageshOKnAv6kuGrzoJkfQbfJoLl9v7b6NeDOFpZEIncf3IFXpgb2QaMjfa1u5fwVpnJSKSrnfUkvwt0QyfpI/uU9W6NSQcup8eqE4rVYaLWEOC4sDJvcTJgb2JkHjiC4Faf+uMMrM0f4aK7ebyNhlpTpDaD7mGKzVtrKz1Ji8rGufD/Ua00tOPATXqf2rT4s5utLc1E5r0QFNj7Wv5ADoHY9wLk3KZnvKZLYrwrTNzxnuCAHRZQaE25HhmhuTf+/JBhLcBvG25p9euWuKyOfaeMcEkNkCpp6Yk6Uuy9zme2BVXbOv8TKElh71sRgQu1W3h7WQh861gF2uNP+Ug63vkIJhUq1IbQyK6qJBKBGsE+hQV1i0Bm/EQKAQOjJM+VpCnn/6ArESwDgwep/PwIAHp6/IPt/ffEakT8XwagwAAAEUnHggxZRve9rXlg+7LtTg3zO926jZRR6+aAml7DvHE7NcHmDdxm6cGAz0tv5jfCnwtwyy707D7Y3oiqMJsBp3J3wB/acc8q5IKwdVDnIByAygfVwCWY5eYv42UEpTl3FEbhfXA8XchE5dnJqZCdqWYCCRBj7vgSVNMCGqAQfbZONexcyHDCUMWXRyKOQPkLnFTiHgWeUPlQpCcOs+Haf75n7emo/cilCPmZdONBqKIjyL1RU3o3KNBvdizGHGsUeG7uOFJXt89kbY4aYLIGfd7DwZyczVZOhumyFSHNt7oKTRajnJKz09ZuHwKzkDgWjQ9AXbEwNwx8pFaSh9U8+FumoI+hGE/R5hbaRYBic7FyAJiPKqjlAVP5i58x+Mti4iYRWaztBHKp1oS+U/fXD5laSZyBRVW+zwg0lZQabTKMTGCF0Z4ZZ4401sxytQUFlYIjJivJEEoh+Z5z6zLHMX8w7rGLrv94gPwqy/wm4DJ0MtoozeSzKvl2WxymeUpgAlsNG7VptsErP12fxye7loFGyJEN2biJNckRWisUDBOCuRlTtSJiBCr0A1q5nAwEBoOMjoKUMADiXZUwIJ+Vh7PhG4AYfycz5KMQyozLhTCjlQ8gCITEmi5RyYmY+QpYSIp3iSLPDi+QRl/QoMFlp6nMhQIHSc68SEvl4CohF4dkHPlNJlRnHikiWWKNTY6F5J4eViWU16SOJoeBDBgkKCZ3iCofGsJzuROy5LkYObfUtDPl04mfJQnlKJbEw0oMPtnFpjPJmTtWPc2lcPiWM7pgP5zO9hLm2CMwrQQ2r5KYEhBLaiLaXl6jQhXeN58F06QvloGUJLHQlTXi/rLS/7B2e6iSSeYnMg6125veu5K8Ai5lYt2iqm6L4DBrCAdkXsmTB9CzfencB6HgzODgr03ZZdphHl0obfd8w0O4cqTGGdPQM3jZh0oWkRW67VQcr77tE4Ir5dhpi7Qc26Yxs6KxrhK5z5A3N83zHVRRh7rblKJBvLR++Cvl5zV/RFbIUpxGy6WA3iJUpTw5IhASfBMlrM0KFSJWq1aiyTq1hUd6LFiNWpzjx6jRoVJ8uyW1565CUEBAV0RAdVuujkpQJSXbkYQOfQE4YoIRMncjDSBtoOeSkdnKolOUHQixQNGc3Lha2VOncBJ1y2h577bNfvwFHHEXBpA3UoU23Lj2apWlBCxtaLSHvg4+exiEl1swTPXJIHikgRanSpMuQKYs7eOl10z233HZ/eehJCa+Mx+i+yivMyouODKINfRBZWOW6CB0P+WmiTXseUYpEwIJZFiGLqan/WrK+8zGe4BR4eUbPGkV/+Rclf6MWVmmwtrh3urvAP2AsnfdvgIUYzU8l4ooXWGxU4LyQEGPwdV62TG/fqM2VVfQbzj0YP0w05/YQExzI8f4waDe+BpFltL3gm0NHzKJ4OZan3/grPUBYETD0GPIPEMD7+yg234of8joeWJDNJOsPGFBowPuJWcP6VdghowG01Fz7Ej2Olje2209F8ka/kezks9L7RVzaH9XspSzvOwAA) format("woff2");
 }
 
-/* CaseWatch PH - prototype styles v0.2 ("Ink & Paper").
-   Design rules: fonts.css carries the embedded faces (Instrument Serif + Instrument Sans).
-   One warm paper family, one gold accent, ink navy anchor, square flags instead of pills.
+/* CaseWatch PH - prototype styles v0.3 (plain working notebook).
+   fonts.css carries the embedded faces (Instrument Serif wordmark + Instrument Sans UI).
+   Warm paper base, navy sidebar. No grain, no gradients, no decorative motion.
    No network calls, no external assets. */
 
 :root {
@@ -105,33 +105,19 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   font-family: var(--sans);
   font-size: var(--fs-body);
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--text);
-  background-color: var(--paper);
-  background-image:
-    radial-gradient(1100px 520px at 88% -8%, rgba(214, 183, 120, 0.20) 0%, rgba(214, 183, 120, 0) 62%),
-    linear-gradient(180deg, #F6F1E8 0%, #F2EDE3 100%);
-  background-attachment: fixed;
+  background: var(--paper);
   -webkit-font-smoothing: antialiased;
-  font-kerning: normal;
-}
-/* Paper grain: fixed, pointer-transparent, behind the app shell. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.10 0 0 0 0 0.16 0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 ::selection { background: var(--gold-soft); color: var(--text); }
 h1, h2, h3 {
-  font-family: var(--serif);
+  font-family: var(--sans);
   color: var(--ink);
   margin: 0;
-  font-weight: 400;
-  letter-spacing: -0.012em;
-  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
   text-wrap: balance;
 }
 p { margin: 0; text-wrap: pretty; }
@@ -191,48 +177,45 @@ button { cursor: pointer; }
 
 .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .topbar {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-  padding: 26px 32px 18px; background: transparent; border-bottom: 1px solid var(--edge);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 14px 28px 12px; background: transparent; border-bottom: 1px solid var(--edge);
 }
-.topbar-title h1 { font-size: var(--fs-title); line-height: 1.04; letter-spacing: -0.018em; }
-.topbar-title p { font-size: var(--fs-meta); color: var(--muted); margin-top: 6px; }
-.topbar-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding-bottom: 3px; }
+.topbar-title h1 { font-size: 21px; line-height: 1.2; letter-spacing: -0.01em; }
+.topbar-title p { font-size: var(--fs-meta); color: var(--muted); margin-top: 3px; }
+.topbar-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .meta-chip {
   display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-meta); font-weight: 600;
-  padding: 4px 9px; border-radius: var(--r-xs); border: 1px solid var(--edge); background: var(--paper-raise); color: var(--ink-2);
+  padding: 3px 8px; border-radius: var(--r-xs); border: 1px solid var(--edge); background: var(--paper-raise); color: var(--ink-2);
   text-decoration: none; line-height: 1.45; white-space: nowrap;
-  transition: border-color 0.18s var(--ease), transform 0.18s var(--ease);
 }
 a.meta-chip:hover { border-color: var(--edge-strong); }
 .meta-chip.date { color: var(--muted); background: transparent; }
-.meta-chip.backup.due { background: var(--amber-soft); border-color: var(--amber-line); color: var(--amber); }
-.meta-chip.backup.ok { background: var(--green-soft); border-color: var(--green-line); color: var(--green); }
-.meta-chip.rules { background: var(--gold-soft); border: 1px dashed var(--gold-line); color: var(--gold-ink); }
-.banner { padding: 9px 32px; font-size: var(--fs-meta); display: flex; align-items: center; gap: 8px; border-bottom: 1px solid transparent; }
+.meta-chip.backup { color: var(--muted); background: transparent; }
+.meta-chip.rules { background: transparent; border: 1px dashed var(--gold-line); color: var(--gold-ink); }
+.banner { padding: 8px 28px; font-size: var(--fs-meta); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid transparent; }
+.banner.sample .btn { margin-left: 4px; }
 .banner.sample { background: var(--gold-soft); color: var(--gold-ink); border-bottom-color: var(--gold-line); }
 .banner.error { background: var(--red-soft); color: var(--red); border-bottom-color: var(--red-line); }
 .banner + .banner { border-top: 1px solid rgba(19, 35, 63, 0.08); }
 
-.view { padding: 26px 32px 44px; max-width: 1320px; width: 100%; margin: 0 auto; }
+.view { padding: 18px 28px 36px; max-width: 1320px; width: 100%; margin: 0 auto; }
 .view:focus { outline: none; }
-@keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.view.view-enter { animation: viewIn 0.28s var(--ease) both; }
 
 /* Colophon */
-.colophon { margin-top: auto; padding: 18px 32px 34px; border-top: 1px solid var(--edge); font-size: var(--fs-meta); color: var(--muted); line-height: 1.55; }
-.colophon p { max-width: 86ch; }
-.colophon p + p { margin-top: 3px; }
-.colophon strong { font-family: var(--serif); font-weight: 400; font-size: 16px; color: var(--ink); letter-spacing: 0; }
+.colophon { margin-top: auto; padding: 14px 28px 26px; border-top: 1px solid var(--edge); font-size: var(--fs-meta); color: var(--muted); line-height: 1.5; }
+.colophon p { max-width: 96ch; }
+.colophon p + p { margin-top: 2px; }
+.colophon strong { font-weight: 700; color: var(--ink); }
 
 /* Page head and layout helpers */
-.page-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.page-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .page-actions .left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .page-actions .right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .lede { color: var(--muted); font-size: var(--fs-body); max-width: 72ch; line-height: 1.6; }
-.stack { display: flex; flex-direction: column; gap: 20px; }
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-.dash-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; align-items: start; }
-.dash-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.dash-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; align-items: start; }
+.dash-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .spacer { flex: 1; }
 .mt-8 { margin-top: 8px; } .mt-12 { margin-top: 12px; } .mt-16 { margin-top: 16px; }
@@ -242,12 +225,38 @@ a.meta-chip:hover { border-color: var(--edge-strong); }
 .back-link { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); text-decoration: none; font-size: 13px; font-weight: 600; }
 .back-link:hover { text-decoration: underline; }
 
+/* First-run chooser */
+.welcome-box { max-width: 680px; margin: 16px auto; }
+.welcome-box h2 { font-size: 20px; }
+.plain-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-small); }
+/* Case header summary strip */
+.summary-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; padding: 11px 14px; background: var(--paper-deep); border-radius: var(--r-md); }
+.ss-label { font-size: var(--fs-label); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.ss-val { font-size: 13.5px; font-weight: 600; color: var(--text); margin-top: 2px; overflow-wrap: anywhere; }
+.ss-sub { font-size: var(--fs-meta); color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+/* Agenda day header */
+.agenda-day { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 6px 16px; background: var(--paper-deep); border-top: 1px solid var(--edge-soft); border-bottom: 1px solid var(--edge-soft); font-size: var(--fs-meta); font-weight: 700; color: var(--ink-2); }
+.agenda-day:first-child { border-top: none; }
+.agenda-day .muted { font-weight: 500; font-size: var(--fs-label); }
+.agenda-time { flex: 0 0 auto; min-width: 52px; font-size: var(--fs-meta); font-weight: 700; color: var(--ink-2); }
+.agenda-time.overdue { color: var(--red); }
+.strip { margin: 0 0 10px; }
+/* Folded extra tools */
+details.fold > summary { cursor: pointer; padding: 11px 16px; font-weight: 600; font-size: var(--fs-small); list-style: none; display: flex; align-items: center; gap: 8px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: "▸"; color: var(--muted); }
+details.fold[open] > summary::before { content: "▾"; }
+details.fold[open] > summary { border-bottom: 1px solid var(--edge-soft); }
+.fold-body { padding: 12px 16px 14px; }
+.fold-body h3 { font-size: 14px; font-weight: 700; }
+.panel-note { padding: 8px 16px; font-size: var(--fs-meta); color: var(--blue); background: var(--blue-soft); border-bottom: 1px solid var(--blue-line); line-height: 1.5; }
+
 /* Cards: hairline on paper, no resting shadow. */
 .card { background: var(--paper-raise); border: 1px solid var(--edge); border-radius: var(--r-lg); box-shadow: none; }
-.card-pad { padding: 20px 22px; }
-.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px 13px; border-bottom: 1px solid var(--edge-soft); }
-.panel-head h2 { font-size: var(--fs-sub); display: flex; align-items: center; gap: 9px; line-height: 1.2; }
-.panel-head .head-ico { color: var(--gold-ink); display: inline-flex; }
+.card-pad { padding: 15px 16px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--edge-soft); flex-wrap: wrap; }
+.panel-head h2 { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px; line-height: 1.3; }
+.panel-head .head-ico { color: var(--muted); display: inline-flex; }
 .panel-head .head-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .count-pill {
   font-family: var(--sans); font-size: var(--fs-label); font-weight: 700; color: var(--text);
@@ -258,19 +267,20 @@ a.meta-chip:hover { border-color: var(--edge-strong); }
 .panel-body { padding: 0; }
 .panel-body.pad { padding: 18px 20px; }
 .panel-foot {
-  padding: 11px 20px; border-top: 1px solid var(--edge-soft); background: rgba(236, 229, 216, 0.35);
+  padding: 8px 16px; border-top: 1px solid var(--edge-soft); background: rgba(236, 229, 216, 0.35);
   border-radius: 0 0 var(--r-lg) var(--r-lg); font-size: var(--fs-meta); color: var(--muted);
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
 }
-.section-title { font-size: var(--fs-sub); display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
-.section-title .head-ico { color: var(--gold-ink); display: inline-flex; }
+.section-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+.section-title .head-ico { color: var(--muted); display: inline-flex; }
 
 /* Rows inside panels */
 .item-row {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
-  padding: 13px 20px; border-bottom: 1px solid var(--edge-soft); text-decoration: none; color: inherit;
-  transition: background 0.16s var(--ease);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; border-bottom: 1px solid var(--edge-soft); text-decoration: none; color: inherit;
 }
+a.item-row:hover { background: rgba(236, 229, 216, 0.35); }
+a.item-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 a.item-row:hover { background: rgba(236, 229, 216, 0.45); }
 a.item-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .item-row:last-child { border-bottom: none; }
@@ -279,15 +289,15 @@ a.item-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px
 .item-meta { font-size: var(--fs-meta); color: var(--muted); margin-top: 4px; line-height: 1.5; }
 .item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: 0 0 auto; text-align: right; }
 .item-sub { font-size: var(--fs-meta); color: var(--muted); margin-top: 5px; line-height: 1.45; }
-.empty { padding: 26px 20px; color: var(--muted); font-size: var(--fs-body); text-align: center; }
-.empty strong { display: block; color: var(--ink); font-size: 17px; font-weight: 400; margin-bottom: 3px; font-family: var(--serif); letter-spacing: -0.005em; }
+.empty { padding: 20px 16px; color: var(--muted); font-size: var(--fs-small); text-align: center; }
+.empty strong { display: block; color: var(--ink); font-size: 14px; font-weight: 700; margin-bottom: 2px; }
 .empty .btn { margin-top: 12px; }
 
 /* Badges: square flags, readable at 11px+. */
 .badge {
   display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-label); font-weight: 700;
   letter-spacing: 0.07em; text-transform: uppercase; padding: 2px 7px; border-radius: var(--r-xs);
-  background: var(--paper-deep); color: #4C4638; white-space: normal; overflow-wrap: anywhere; max-width: 100%; text-align: left; line-height: 1.55; border: 1px solid transparent;
+  background: var(--paper-deep); color: #4C4638; white-space: normal; overflow-wrap: break-word; max-width: 100%; text-align: left; line-height: 1.55; border: 1px solid transparent;
 }
 .badge.confirmed { background: var(--green-soft); color: var(--green); border-color: var(--green-line); }
 .badge.unverified { background: var(--gold-soft); color: var(--gold-ink); border: 1px dashed var(--gold-line); }
@@ -303,14 +313,13 @@ a.item-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   padding: 8px 14px; border-radius: var(--r-md); border: 1px solid transparent; font-size: 13px; font-weight: 600;
   text-decoration: none; line-height: 1.25; background: var(--paper-raise); color: var(--ink-2);
-  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  transition: background 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
 }
 .btn:hover { background: var(--paper-deep); }
-.btn:active { transform: scale(0.98); }
 .btn.primary { background: var(--ink); color: var(--on-navy); border-color: var(--ink); }
-.btn.primary:hover { background: var(--ink-2); border-color: var(--ink-2); transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+.btn.primary:hover { background: var(--ink-2); border-color: var(--ink-2); }
 .btn.gold { background: var(--gold-ink); color: #FFFFFF; border-color: var(--gold-ink); }
-.btn.gold:hover { background: #634510; border-color: #634510; transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+.btn.gold:hover { background: #634510; border-color: #634510; }
 .btn.ghost { background: var(--paper-raise); border-color: var(--edge-strong); color: var(--ink-2); }
 .btn.ghost:hover { background: var(--paper-deep); border-color: var(--ink-3); }
 .btn.danger { background: var(--red); color: #FFFFFF; border-color: var(--red); }
@@ -340,12 +349,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .table-wrap { overflow-x: auto; border-radius: 0 0 var(--r-lg) var(--r-lg); }
 table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
 .table th {
-  text-align: left; font-size: var(--fs-label); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
-  color: var(--muted); padding: 11px 12px; border-bottom: 1px solid var(--edge); background: transparent; white-space: nowrap;
+  text-align: left; font-size: var(--fs-label); font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--edge); background: transparent; white-space: nowrap;
 }
-.table th:first-child, .table td:first-child { padding-left: 20px; }
-.table th:last-child, .table td:last-child { padding-right: 20px; }
-.table td { padding: 13px 12px; border-bottom: 1px solid var(--edge-soft); vertical-align: top; }
+.table th:first-child, .table td:first-child { padding-left: 16px; }
+.table th:last-child, .table td:last-child { padding-right: 16px; }
+.table td { padding: 10px 12px; border-bottom: 1px solid var(--edge-soft); vertical-align: top; }
 .table tbody tr { transition: background 0.14s var(--ease); }
 .table tbody tr:hover { background: rgba(236, 229, 216, 0.4); }
 .table tr:last-child td { border-bottom: none; }
@@ -355,14 +364,13 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-small)
 .actions-col { width: 1%; white-space: nowrap; }
 
 /* Matter cards */
-.matter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; }
+.matter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .matter-card {
-  display: flex; flex-direction: column; gap: 10px; padding: 20px; text-decoration: none; color: inherit;
-  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; text-decoration: none; color: inherit;
 }
-.matter-card:hover { border-color: var(--edge-strong); transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+.matter-card:hover { border-color: var(--edge-strong); background: #FFFDF9; }
 .matter-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.matter-card h3 { font-size: 23px; line-height: 1.14; letter-spacing: -0.01em; }
+.matter-card h3 { font-size: 16px; font-weight: 700; line-height: 1.3; }
 .matter-card .case-no { font-size: var(--fs-meta); color: var(--muted); font-family: var(--mono); letter-spacing: 0.01em; }
 .matter-card .parties { font-size: 13.5px; color: #3C4658; }
 .matter-card .foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--edge-soft); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -378,22 +386,9 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-small)
 .due.today { background: var(--gold-soft); color: var(--gold-ink); }
 .date-small { font-size: var(--fs-meta); color: var(--muted); }
 
-/* Welcome strip: the loud masthead of the dashboard. */
-.welcome {
-  position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap;
-  padding: 26px 26px 22px; margin-bottom: 20px; background: var(--paper-raise);
-  border: 1px solid var(--edge); border-left: none; border-top: none; border-radius: var(--r-lg); overflow: hidden;
-}
-.welcome::before { content: ""; position: absolute; left: 26px; top: 0; width: 44px; height: 3px; background: var(--gold); }
-.welcome h2 { font-size: var(--fs-display); line-height: 1.02; margin-bottom: 8px; letter-spacing: -0.02em; }
-.welcome p { color: var(--muted); font-size: var(--fs-body); max-width: 68ch; line-height: 1.6; }
-
-/* Dashboard: the "due soon" panel carries a gold rule as the primary panel. */
-.dash-col:first-child > .card:first-child { border-top: 2px solid var(--gold); }
-
 /* Calendar */
-.cal-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 15px 20px; border-bottom: 1px solid var(--edge-soft); }
-.cal-month { font-family: var(--serif); font-size: 24px; color: var(--ink); letter-spacing: -0.01em; line-height: 1.1; }
+.cal-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--edge-soft); }
+.cal-month { font-weight: 700; font-size: 16px; color: var(--ink); line-height: 1.2; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .cal-dow { padding: 9px 10px; font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); background: transparent; border-bottom: 1px solid var(--edge-soft); text-align: left; }
 .cal-cell { min-height: 118px; padding: 7px 7px 9px; border-right: 1px solid var(--edge-soft); border-bottom: 1px solid var(--edge-soft); background: var(--paper-raise); min-width: 0; }
@@ -431,7 +426,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-small)
 .dot.deadline { background: var(--ink-2); } .dot.hearing { background: var(--gold); } .dot.meeting { background: #4A7BB3; } .dot.task { background: #8A95A8; } .dot.internal { background: #8F7C50; } .dot.unverified { background: var(--gold-soft); border: 1px dashed var(--gold-line); }
 
 /* Notices and misc blocks */
-.notice-item { padding: 15px 20px; border-bottom: 1px solid var(--edge-soft); }
+.notice-item { padding: 11px 16px; border-bottom: 1px solid var(--edge-soft); }
 .notice-item:last-child { border-bottom: none; }
 .notice-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
 .notice-subject { font-weight: 600; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; line-height: 1.4; }
@@ -507,7 +502,7 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
 }
 .modal::backdrop { background: rgba(9, 17, 31, 0.62); }
 .modal-form { padding: 24px 26px 22px; display: flex; flex-direction: column; max-height: 90vh; position: relative; }
-.modal-form h2 { font-size: 25px; margin-bottom: 4px; padding-right: 34px; line-height: 1.1; }
+.modal-form h2 { font-size: 19px; margin-bottom: 4px; padding-right: 34px; line-height: 1.25; }
 .modal-intro { color: var(--muted); font-size: var(--fs-meta); margin: 6px 0 16px; line-height: 1.55; }
 .modal-fields { overflow-y: auto; padding: 2px 2px 2px 0; margin: 0 -2px; }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--edge-soft); flex-wrap: wrap; }
@@ -542,10 +537,10 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
   .nav a.active { border-left-color: transparent; border-bottom-color: var(--gold); padding-left: 10px; }
   .nav a .nav-count { display: none; }
   .side-foot { display: none; }
-  .topbar { padding: 18px 18px 14px; align-items: flex-start; }
-  .banner { padding: 9px 18px; }
-  .view { padding: 18px 18px 40px; }
-  .colophon { padding: 16px 18px 28px; }
+  .topbar { padding: 12px 16px 10px; align-items: flex-start; }
+  .banner { padding: 8px 16px; }
+  .view { padding: 14px 16px 32px; }
+  .colophon { padding: 12px 16px 24px; }
   .dash-grid, .grid-2, .settings-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
@@ -561,6 +556,8 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
   .history-list .when { flex: none; }
   .topbar-meta { padding-bottom: 0; }
   .modal-form { padding: 20px 18px 18px; }
+  .summary-strip { grid-template-columns: 1fr; }
+  .banner > .ico { display: none; }
 }
 
 /* Motion contract: everything above stays visible; motion collapses to an instant state. */
@@ -591,8 +588,8 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     </div>
     <nav id="nav" class="nav" aria-label="Sections"></nav>
     <div class="side-foot">
-      <p><strong>Prototype v0.1 · Local file</strong></p>
-      <p>Fake sample data only. No rule data is verified. Confirm every deadline.</p>
+      <p><strong>Prototype v0.3 · Local file</strong></p>
+      <p>No rule data is verified. Confirm every deadline.</p>
     </div>
   </aside>
   <div class="main-wrap">
@@ -600,8 +597,8 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     <div id="banner"></div>
     <main id="view" class="view" tabindex="-1"></main>
     <footer class="colophon">
-      <p><strong>CaseWatch PH</strong> — Prototype v0.1. A local-only workflow notebook for a solo Philippine lawyer.</p>
-      <p>Fake sample data only · Court-rule data is UNVERIFIED — confirm every deadline yourself · No network calls, no account, no sending.</p>
+      <p><strong>CaseWatch PH</strong> — Prototype v0.3. A local-only case and deadline notebook for a solo Philippine lawyer.</p>
+      <p>Sample records are fake · Court-rule data is UNVERIFIED — confirm every deadline yourself · No network calls, no account, no sending.</p>
     </footer>
   </div>
 </div>
@@ -863,16 +860,16 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     return !!d && d.sourceType !== 'none' && !!(d.sourceDoc || '').trim();
   };
   CW.sourceText = function (d) {
-    if (!d || !d.sourceType || d.sourceType === 'none' || !(d.sourceDoc || '').trim()) return 'No source recorded';
+    if (!d || !d.sourceType || d.sourceType === 'none' || !(d.sourceDoc || '').trim()) return 'No source yet';
     const kind = d.sourceType === 'rule' ? 'Rule' : 'Document';
     const pg = (d.sourcePage || '').trim() ? 'p. ' + d.sourcePage : 'page unknown';
     return kind + ': ' + d.sourceDoc + ' (' + pg + ')';
   };
   CW.deadlineState = function (d) {
     const reasons = [];
-    if (!d || !d.dueDate) reasons.push('Missing due date');
-    if (!CW.deadlineHasSource(d)) reasons.push('Missing source');
-    if (!d || d.status !== 'confirmed') reasons.push('Not confirmed by lawyer');
+    if (!d || !d.dueDate) reasons.push('No date yet');
+    if (!CW.deadlineHasSource(d)) reasons.push('No source yet');
+    if (!d || d.status !== 'confirmed') reasons.push('Needs your confirmation');
     return { confirmed: reasons.length === 0, reasons: reasons };
   };
 
@@ -900,7 +897,7 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
     const matterName = function (id) {
       const m = state.matters.find(function (x) { return x.id === id; });
-      return m ? m.title : 'Matter not found';
+      return m ? m.title : 'Case not found';
     };
     const compactDate = function (iso) { return iso.replace(/-/g, ''); };
     const compactTime = function (t) { return t.replace(':', '') + '00'; };
@@ -918,7 +915,7 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
       lines.push('DTSTART;VALUE=DATE:' + compactDate(d.dueDate));
       lines.push('DTEND;VALUE=DATE:' + compactDate(CW.addDays(d.dueDate, 1)));
       lines.push('SUMMARY:' + CW.escapeICS(prefix + (d.title || 'Untitled deadline')));
-      lines.push('DESCRIPTION:' + CW.escapeICS('Matter: ' + matterName(d.matterId) + '\nStatus: ' + (conf ? 'Confirmed by lawyer' : 'UNVERIFIED - not confirmed') + '\nSource: ' + CW.sourceText(d) + '\nPrototype file. Confirm every entry before relying on it.'));
+      lines.push('DESCRIPTION:' + CW.escapeICS('Case: ' + matterName(d.matterId) + '\nStatus: ' + (conf ? 'Confirmed by lawyer' : 'UNVERIFIED - not confirmed') + '\nSource: ' + CW.sourceText(d) + '\nPrototype file. Confirm every entry before relying on it.'));
       if (conf) alarms(d.reminders); else unverifiedIncluded++;
       lines.push('END:VEVENT');
       included++;
@@ -935,7 +932,7 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
         lines.push('DTEND;VALUE=DATE:' + compactDate(CW.addDays(a.date, 1)));
       }
       lines.push('SUMMARY:' + CW.escapeICS(prefix + (a.title || 'Untitled item')));
-      const desc = ['Matter: ' + matterName(a.matterId), a.location ? 'Location: ' + a.location : '', 'Times are local (Asia/Manila) and stored as floating time. Prototype file - verify every entry.'].filter(Boolean).join('\n');
+      const desc = ['Case: ' + matterName(a.matterId), a.location ? 'Location: ' + a.location : '', 'Times are local (Asia/Manila) and stored as floating time. Prototype file - verify every entry.'].filter(Boolean).join('\n');
       lines.push('DESCRIPTION:' + CW.escapeICS(desc));
       alarms(a.reminders);
       lines.push('END:VEVENT');
@@ -958,7 +955,7 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     push('');
     const matterName = function (id) {
       const m = state.matters.find(function (x) { return x.id === id; });
-      return m ? m.title : '(matter missing)';
+      return m ? m.title : '(case missing)';
     };
     const confirmed = state.deadlines.filter(function (d) { return CW.deadlineState(d).confirmed && d.dueDate; });
     const overdue = confirmed.filter(function (d) { return CW.diffDays(d.dueDate, today) < 0; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
@@ -996,10 +993,12 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
   CW.state = null;
   CW.storageAvailable = true;
   CW.loadError = '';
+  CW.firstRun = false;
 
   CW.emptyState = function () {
     return {
       schema: CW.schemaVersion,
+      onboarded: true,
       createdAt: new Date().toISOString(),
       lastBackupAt: null,
       dirtySinceBackup: false,
@@ -1028,6 +1027,7 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     const out = Object.assign({}, base, obj);
     CW.ARRAY_KEYS.forEach(function (k) { if (!Array.isArray(out[k])) out[k] = []; });
     out.settings = Object.assign({}, base.settings, (obj.settings && typeof obj.settings === 'object') ? obj.settings : {});
+    out.onboarded = obj.onboarded !== false;
     out.schema = CW.schemaVersion;
     return out;
   };
@@ -1056,10 +1056,11 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
         id: 'm1', sample: true, title: 'Sample Client A v. Sample Party B', caseNo: 'SAMPLE-CV-0001',
         courtType: 'RTC', courtName: 'Sample Regional Trial Court (fake)', status: 'active', opened: add(-42),
         parties: 'Sample Client A (plaintiff) v. Sample Party B (defendant)',
+        client: 'Sample Client A · 0917-000-0001 (SAMPLE)', opposing: 'Atty. Sample Counsel, Sample Law Office (SAMPLE)',
         summary: 'Collection of sum of money (SAMPLE). Awaiting answer and pre-trial. All names and dates are fake.',
         checklist: CW.defaultChecklist(),
         history: [
-          { at: ago(42), text: 'Matter opened (sample record).' },
+          { at: ago(42), text: 'Case opened (sample record).' },
           { at: ago(3), text: 'Court notice recorded from Email (sample).' }
         ]
       },
@@ -1067,15 +1068,17 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
         id: 'm2', sample: true, title: 'Sample Client C v. Sample Agency', caseNo: 'SAMPLE-ADM-0014',
         courtType: 'Administrative body', courtName: 'Sample Administrative Board (fake)', status: 'active', opened: add(-21),
         parties: 'Sample Client C (complainant) v. Sample Agency (respondent)',
+        client: 'Sample Client C · 0917-000-0002 (SAMPLE)', opposing: 'Sample Agency legal office (SAMPLE)',
         summary: 'Position paper pending (SAMPLE). All details are fake.',
-        checklist: CW.defaultChecklist(), history: [{ at: ago(21), text: 'Matter opened (sample record).' }]
+        checklist: CW.defaultChecklist(), history: [{ at: ago(21), text: 'Case opened (sample record).' }]
       },
       {
         id: 'm3', sample: true, title: 'Sample Client D v. Sample Party E', caseNo: 'SAMPLE-CA-0007',
         courtType: 'Court of Appeals', courtName: 'Court of Appeals (SAMPLE entry)', status: 'active', opened: add(-60),
         parties: 'Sample Client D (appellant) v. Sample Party E (appellee)',
+        client: 'Sample Client D · 0917-000-0003 (SAMPLE)', opposing: 'Atty. Sample Counsel for Sample Party E (SAMPLE)',
         summary: 'Appeal from a sample trial court decision. All details are fake.',
-        checklist: CW.defaultChecklist(), history: [{ at: ago(60), text: 'Matter opened (sample record).' }]
+        checklist: CW.defaultChecklist(), history: [{ at: ago(60), text: 'Case opened (sample record).' }]
       }
     ];
 
@@ -1159,9 +1162,9 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
       return s;
     }
     if (!raw) {
-      const s = CW.makeSeed(CW.manilaToday());
-      try { window.localStorage.setItem(CW.STORAGE_KEY, JSON.stringify(s)); }
-      catch (e) { CW.storageAvailable = false; }
+      const s = CW.emptyState();
+      s.onboarded = false;
+      CW.firstRun = true;
       return s;
     }
     try {
@@ -1190,6 +1193,13 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     if (!state) return false;
     return CW.ARRAY_KEYS.some(function (k) { return (state[k] || []).some(function (x) { return x && x.sample; }); });
   };
+  /* Remove every record marked SAMPLE. The lawyer's own records stay. */
+  CW.removeSamples = function (state) {
+    CW.ARRAY_KEYS.forEach(function (k) {
+      state[k] = (state[k] || []).filter(function (x) { return !(x && x.sample); });
+    });
+    return state;
+  };
   CW.totalRecords = function (state) {
     return CW.ARRAY_KEYS.reduce(function (n, k) { return n + ((state[k] || []).length); }, 0);
   };
@@ -1203,36 +1213,35 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
   let S = null;
   const ui = {
     checker: { ruleId: '', start: '', result: null },
-    cal: { y: null, m: null, day: null },
+    cal: { y: null, m: null, day: null, mode: 'agenda' },
     deadlineFilter: 'all',
     docPreview: null,
     importPreview: null,
     lastRoute: null
   };
 
+  /* Seven sections in the order a working lawyer uses them. */
   const NAV = [
-    { id: 'dashboard', label: 'Dashboard', icon: 'grid' },
-    { id: 'matters', label: 'Matters', icon: 'folder' },
+    { id: 'dashboard', label: 'Today', icon: 'grid' },
+    { id: 'matters', label: 'Cases', icon: 'folder' },
     { id: 'calendar', label: 'Calendar', icon: 'calendar' },
     { id: 'deadlines', label: 'Deadlines', icon: 'clock' },
-    { id: 'notices', label: 'Court notices', icon: 'mail' },
-    { id: 'service', label: 'Service log', icon: 'book' },
+    { id: 'notices', label: 'Notices & proof', icon: 'mail' },
     { id: 'documents', label: 'Documents', icon: 'doc' },
-    { id: 'reminders', label: 'Reminders', icon: 'bell' },
-    { id: 'links', label: 'Court links', icon: 'link' },
-    { id: 'settings', label: 'Settings & backup', icon: 'gear' }
+    { id: 'settings', label: 'Backup & settings', icon: 'gear' }
   ];
   const ROUTES = {
-    dashboard: { title: 'Dashboard', sub: 'What needs your attention today' },
-    matters: { title: 'Matters', sub: 'All case records in this workspace' },
-    calendar: { title: 'Calendar', sub: 'Hearings, meetings, tasks, and deadlines' },
-    deadlines: { title: 'Deadlines', sub: 'Every deadline shows its source and needs your confirmation' },
-    notices: { title: 'Court notices', sub: 'Notices received by email, personal filing, or mail' },
-    service: { title: 'Service log', sub: 'How and when each notice reached you' },
-    documents: { title: 'Documents', sub: 'Read approved text files and extract dates with file and page' },
-    reminders: { title: 'Reminders', sub: 'In-app list, email digest draft, and calendar file' },
-    links: { title: 'Court links', sub: 'Official court pages you checked yourself' },
-    settings: { title: 'Settings & backup', sub: 'Preferences, backups, privacy notes, and research status' }
+    welcome: { title: 'Welcome', sub: 'Set up this notebook' },
+    dashboard: { title: 'Today', sub: 'What needs you today, in time order' },
+    matters: { title: 'Cases', sub: 'All case records in this notebook' },
+    calendar: { title: 'Calendar', sub: 'Next 14 days first. Month view is one click away.' },
+    deadlines: { title: 'Deadlines', sub: 'Date, source, and your confirmation. No rule data is verified.' },
+    notices: { title: 'Notices & proof', sub: 'Orders, notices, and how each one reached you' },
+    service: { title: 'Notices & proof', sub: 'Orders, notices, and how each one reached you' },
+    documents: { title: 'Documents', sub: 'Check a text file for dates and deadline wording' },
+    reminders: { title: 'Deadlines', sub: 'Date, source, and your confirmation. No rule data is verified.' },
+    links: { title: 'Backup & settings', sub: 'Backup, privacy, rule tools, and court links' },
+    settings: { title: 'Backup & settings', sub: 'Backup, privacy, rule tools, and court links' }
   };
 
   /* ---------------- Small helpers ---------------- */
@@ -1240,7 +1249,7 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
   function nowIso() { return new Date().toISOString(); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function matterById(id) { return S.matters.find(function (m) { return m.id === id; }) || null; }
-  function matterTitle(id) { const m = matterById(id); return m ? m.title : 'Matter not found'; }
+  function matterTitle(id) { const m = matterById(id); return m ? m.title : 'Case not found'; }
   function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
   function logHistory(matterId, text) {
     const m = matterById(matterId);
@@ -1278,6 +1287,31 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     ));
   }
   function typeBadge(type) { return badge(type || 'Other', 'info'); }
+  function lastBackupText() {
+    if (!S.lastBackupAt) return 'No backup yet';
+    const days = Math.floor((Date.now() - new Date(S.lastBackupAt).getTime()) / 86400000);
+    const when = days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago';
+    return 'Backup: ' + when + (S.dirtySinceBackup ? ' · changes since' : '');
+  }
+  function deleteSampleData() {
+    openConfirm('Delete all sample data?', 'This removes every record marked SAMPLE (fake data). Your own records stay. It cannot be undone.', 'Delete sample data', function () {
+      CW.removeSamples(S);
+      S.dirtySinceBackup = true;
+      ui.docPreview = null; ui.cal = { y: null, m: null, day: null, mode: ui.cal.mode }; ui.deadlineFilter = 'all';
+      commit('Sample data removed. Your own records stay.');
+    }, true);
+  }
+  function createDeadlineFromNotice(n) {
+    openDeadlineForm(null, {
+      matterId: n.matterId, title: n.subject, sourceType: 'document',
+      sourceDoc: n.sourceDoc || ('Notice: ' + n.subject), sourcePage: n.sourcePage || '',
+      startEvent: 'Receipt of notice (' + CW.fmtDateShort(n.receivedAt) + ')',
+      notes: 'From notice received ' + CW.fmtDateShort(n.receivedAt) + ' (' + n.channel + '). Check the date and source before you confirm.'
+    });
+  }
+  function addNoticeToCalendar(n) {
+    openAppointmentForm(null, { matterId: n.matterId, type: 'Hearing', title: n.subject, notes: 'From notice received ' + CW.fmtDateShort(n.receivedAt) + ' (' + n.channel + ').' });
+  }
 
   /* ---------------- Modal form builder ---------------- */
   let fieldSeq = 0;
@@ -1370,25 +1404,27 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
       ui.cal.day = t;
     }
     const r = parseRoute();
+    const view = document.getElementById('view');
+    view.replaceChildren();
+    if (S.onboarded === false) {
+      renderNav({ name: 'welcome' });
+      renderTopbar({ name: 'welcome' });
+      renderBanners();
+      renderWelcome(view);
+      return;
+    }
     renderNav(r);
     renderTopbar(r);
     renderBanners();
-    const view = document.getElementById('view');
-    view.replaceChildren();
-    view.classList.remove('view-enter');
-    void view.offsetWidth;
-    view.classList.add('view-enter');
     switch (r.name) {
       case 'dashboard': renderDashboard(view); break;
       case 'matters': if (r.id) renderMatterDetail(view, r.id); else renderMatters(view); break;
       case 'calendar': renderCalendar(view); break;
       case 'deadlines': renderDeadlines(view); break;
-      case 'notices': renderNotices(view); break;
-      case 'service': renderService(view); break;
+      case 'notices': case 'service': renderNotices(view); break;
       case 'documents': renderDocuments(view); break;
-      case 'reminders': renderReminders(view); break;
-      case 'links': renderLinks(view); break;
-      case 'settings': renderSettings(view); break;
+      case 'reminders': renderDeadlines(view); break;
+      case 'links': case 'settings': renderSettings(view); break;
       default: renderDashboard(view);
     }
     const key = r.name + '/' + (r.id || '');
@@ -1418,18 +1454,16 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     let sub = (ROUTES[r.name] && ROUTES[r.name].sub) || '';
     if (r.name === 'matters' && r.id) {
       const m = matterById(r.id);
-      title = m ? m.title : 'Matter not found';
-      sub = 'Matter record' + (m && m.sample ? ' · sample record (fake data)' : '');
+      title = m ? m.title : 'Case not found';
+      sub = 'Case record' + (m && m.sample ? ' · sample record (fake data)' : '');
     }
     const t = todayISO();
-    const backupDue = !S.lastBackupAt || S.dirtySinceBackup;
-    const backup = el('a', { class: 'meta-chip backup ' + (backupDue ? 'due' : 'ok'), href: '#/settings', title: 'Open settings and backup' },
-      CW.icon(backupDue ? 'alert' : 'shield', 14),
-      el('span', { text: backupDue ? 'Backup needed' : 'Backup current' }));
+    const backup = el('a', { class: 'meta-chip backup', href: '#/settings', title: 'Open backup and settings' },
+      CW.icon('shield', 14), el('span', { text: lastBackupText() }));
     bar.appendChild(el('div', { class: 'topbar-title' }, el('h1', { text: title }), el('p', { text: sub })));
     bar.appendChild(el('div', { class: 'topbar-meta' },
       el('span', { class: 'meta-chip date', title: 'Today in Asia/Manila' }, CW.icon('calendar', 14), el('span', { text: CW.fmtDate(t) + ' · PHT' })),
-      el('span', { class: 'meta-chip rules', title: 'No court rule is verified yet' }, CW.icon('alert', 14), el('span', { text: 'Rule data: UNVERIFIED' })),
+      el('span', { class: 'meta-chip rules', title: 'No court rule is verified yet' }, CW.icon('alert', 14), el('span', { text: 'Rules: UNVERIFIED' })),
       backup));
   }
   function renderBanners() {
@@ -1441,7 +1475,10 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
       box.appendChild(el('div', { class: 'banner error' }, CW.icon('alert', 15), el('span', { text: 'Browser storage is not available. Records will be lost when you close this tab. Download a backup now.' })));
     }
     if (CW.hasSample(S)) {
-      box.appendChild(el('div', { class: 'banner sample' }, CW.icon('shield', 15), el('span', { text: 'SAMPLE DATA - every seeded record is fake. Do not enter real client data until the rules are verified and you approve the next step.' })));
+      box.appendChild(el('div', { class: 'banner sample' },
+        CW.icon('shield', 15),
+        el('span', { text: 'SAMPLE DATA - every seeded record is fake. Do not enter real client data until the rules are verified and you approve the next step.' }),
+        el('button', { class: 'btn small ghost', type: 'button', text: 'Delete sample data', onClick: deleteSampleData })));
     }
   }
 
@@ -1449,11 +1486,11 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
   function openMatterForm(existing) {
     const m = existing || {};
     openForm({
-      title: existing ? 'Edit matter' : 'Add matter',
+      title: existing ? 'Edit case' : 'Add case',
       intro: existing ? 'Changes are saved in this browser only.' : 'Enter the case details. New records are not marked SAMPLE.',
-      submitLabel: existing ? 'Save changes' : 'Add matter',
+      submitLabel: existing ? 'Save changes' : 'Add case',
       fields: [
-        { name: 'title', label: 'Matter title', type: 'text', required: true, value: m.title || '', placeholder: 'Example: Client v. Party' },
+        { name: 'title', label: 'Case title', type: 'text', required: true, value: m.title || '', placeholder: 'Example: Client v. Party' },
         { name: 'caseNo', label: 'Case number', type: 'text', value: m.caseNo || '', placeholder: 'As shown in court records' },
         { name: 'courtType', label: 'Court or body', type: 'select', value: m.courtType || 'RTC', options: [
           { value: 'First-level court', label: 'First-level court (Municipal / Metropolitan / City)' },
@@ -1465,25 +1502,28 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
         ] },
         { name: 'courtName', label: 'Court or body name', type: 'text', value: m.courtName || '', placeholder: 'Branch or office' },
         { name: 'parties', label: 'Parties', type: 'text', value: m.parties || '', placeholder: 'Example: Client (plaintiff) v. Party (defendant)' },
+        { name: 'client', label: 'Client (name and contact)', type: 'text', value: m.client || '', placeholder: 'Example: Juan Dela Cruz · 0917-000-0000' },
+        { name: 'opposing', label: 'Other side (counsel or party, and address)', type: 'text', value: m.opposing || '', placeholder: 'Example: Atty. A. Reyes, Reyes Law Office' },
         { name: 'status', label: 'Status', type: 'select', value: m.status || 'active', options: [{ value: 'active', label: 'Active' }, { value: 'closed', label: 'Closed' }] },
         { name: 'summary', label: 'Short summary', type: 'textarea', value: m.summary || '', rows: 3, hint: 'Used in the client update draft. Keep it factual.' }
       ],
-      validate: function (v) { if (!v.title.trim()) return 'Matter title is required.'; return null; },
+      validate: function (v) { if (!v.title.trim()) return 'Case title is required.'; return null; },
       onSubmit: function (v) {
         if (existing) {
           existing.title = v.title.trim(); existing.caseNo = v.caseNo.trim(); existing.courtType = v.courtType; existing.courtName = v.courtName.trim();
-          existing.parties = v.parties.trim(); existing.status = v.status; existing.summary = v.summary.trim();
-          logHistory(existing.id, 'Matter details edited.');
-          commit('Matter updated.');
+          existing.parties = v.parties.trim(); existing.client = v.client.trim(); existing.opposing = v.opposing.trim();
+          existing.status = v.status; existing.summary = v.summary.trim();
+          logHistory(existing.id, 'Case details edited.');
+          commit('Case updated.');
         } else {
           const matter = {
             id: CW.uid('m'), sample: false, title: v.title.trim(), caseNo: v.caseNo.trim(), courtType: v.courtType, courtName: v.courtName.trim(),
-            parties: v.parties.trim(), status: v.status, summary: v.summary.trim(), opened: todayISO(),
-            checklist: CW.defaultChecklist(), history: [{ at: nowIso(), text: 'Matter created.' }]
+            parties: v.parties.trim(), client: v.client.trim(), opposing: v.opposing.trim(), status: v.status, summary: v.summary.trim(), opened: todayISO(),
+            checklist: CW.defaultChecklist(), history: [{ at: nowIso(), text: 'Case created.' }]
           };
           S.matters.push(matter);
           CW.save(true);
-          toast('Matter added.');
+          toast('Case added.');
           go('#/matters/' + matter.id);
         }
       }
@@ -1491,7 +1531,7 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
   }
   function openStatusNote(matterId) {
     openForm({
-      title: 'Add status note', intro: 'Notes are added to the matter history. They cannot be edited later.',
+      title: 'Add status note', intro: 'Notes are added to the case history. They cannot be edited later.',
       submitLabel: 'Add note',
       fields: [{ name: 'note', label: 'Status note', type: 'textarea', required: true, rows: 3, placeholder: 'What changed?' }],
       validate: function (v) { return v.note.trim() ? null : 'Write a short note.'; },
@@ -1499,29 +1539,29 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     });
   }
   function openDeadlineForm(existing, prefill) {
-    if (!S.matters.length) { toast('Add a matter first.', 'warn'); openMatterForm(); return; }
+    if (!S.matters.length) { toast('Add a case first.', 'warn'); openMatterForm(); return; }
     const d = existing || {};
     const p = prefill || {};
     const matterOptions = S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; });
     openForm({
       title: existing ? 'Edit deadline' : 'Add deadline',
       intro: existing ? 'If you change the date or source of a confirmed deadline, it becomes UNVERIFIED again and needs your confirmation.' : 'New deadlines start as UNVERIFIED. A deadline needs a due date, a source, and your confirmation to become CONFIRMED.',
-      submitLabel: existing ? 'Save changes' : 'Add deadline',
+      submitLabel: existing ? 'Save changes' : 'Save deadline (UNVERIFIED)',
       fields: [
-        { name: 'matterId', label: 'Matter', type: 'select', required: true, value: d.matterId || p.matterId || S.matters[0].id, options: matterOptions },
-        { name: 'title', label: 'Deadline title', type: 'text', required: true, value: d.title || p.title || '', placeholder: 'Example: File answer to complaint' },
-        { name: 'kind', label: 'Kind', type: 'select', value: d.kind || 'Filing deadline', options: [{ value: 'Filing deadline', label: 'Filing deadline' }, { value: 'Internal deadline', label: 'Internal deadline' }] },
+        { name: 'matterId', label: 'Case', type: 'select', required: true, value: d.matterId || p.matterId || S.matters[0].id, options: matterOptions },
+        { name: 'title', label: 'What must be done', type: 'text', required: true, value: d.title || p.title || '', placeholder: 'Example: File answer to complaint' },
+        { name: 'kind', label: 'Kind', type: 'select', value: d.kind || 'Filing deadline', options: [{ value: 'Filing deadline', label: 'Court filing deadline' }, { value: 'Internal deadline', label: 'Internal target' }] },
         { name: 'dueDate', label: 'Due date', type: 'date', value: d.dueDate || p.dueDate || '', hint: 'Leave blank if unknown. A deadline with no date stays UNVERIFIED and stays out of the calendar and reminders.' },
-        { name: 'sourceType', label: 'Source type', type: 'select', value: d.sourceType || p.sourceType || 'none', options: [{ value: 'none', label: 'None yet' }, { value: 'document', label: 'Document (notice, order, decision, letter)' }, { value: 'rule', label: 'Rule (from the deadline checker)' }] },
-        { name: 'sourceDoc', label: 'Source document or rule name', type: 'text', value: d.sourceDoc || p.sourceDoc || '', placeholder: 'File name or rule name', hint: 'Required before a deadline can be confirmed.' },
-        { name: 'sourcePage', label: 'Source page', type: 'text', value: d.sourcePage || p.sourcePage || '', placeholder: 'Example: 4', hint: 'Leave blank if unknown. The app shows "page unknown".' },
-        { name: 'startEvent', label: 'What starts the period (optional)', type: 'text', value: d.startEvent || p.startEvent || '', placeholder: 'Example: receipt of order' },
-        { name: 'reminders', label: 'Reminder days before the date', type: 'text', value: existing ? (d.reminders || []).join(',') : (p.reminders || '7,3,1,0'), placeholder: '7,3,1,0', hint: 'Comma-separated whole numbers from 0 to 60. Use 0 for the morning of the date. Examples: 7,3,1,0 (7, 3, and 1 day before; morning of) or 1,0 (day before; morning of). Empty = no reminders.' },
+        { name: 'sourceType', label: 'Where the date comes from', type: 'select', value: d.sourceType || p.sourceType || 'none', options: [{ value: 'none', label: 'None yet' }, { value: 'document', label: 'Document (notice, order, decision, letter)' }, { value: 'rule', label: 'Rule (checked by you in Rule tools)' }] },
+        { name: 'sourceDoc', label: 'Source document or rule', type: 'text', value: d.sourceDoc || p.sourceDoc || '', placeholder: 'File name or rule name', hint: 'Required before a deadline can be confirmed.' },
+        { name: 'sourcePage', label: 'Page or paragraph', type: 'text', value: d.sourcePage || p.sourcePage || '', placeholder: 'Example: 4', hint: 'Leave blank if unknown. The app shows "page unknown".' },
+        { name: 'startEvent', label: 'Counted from (what starts the period)', type: 'text', value: d.startEvent || p.startEvent || '', placeholder: 'Example: receipt of order' },
+        { name: 'reminders', label: 'Remind me before', type: 'text', value: existing ? (d.reminders || []).join(',') : (p.reminders || '7,3,1,0'), placeholder: '7,3,1,0', hint: 'Days before the date, separated by commas (0 = morning of the date). Example: 7,3,1,0. Empty = no reminders.' },
         { name: 'notes', label: 'Notes (optional)', type: 'textarea', value: d.notes || p.notes || '', rows: 2 }
       ],
       validate: function (v) {
         if (!v.title.trim()) return 'Deadline title is required.';
-        if (!matterById(v.matterId)) return 'Choose a matter.';
+        if (!matterById(v.matterId)) return 'Choose a case.';
         if (CW.parseReminderList(v.reminders) === null) return 'Reminder days must be whole numbers from 0 to 60, separated by commas.';
         return null;
       },
@@ -1566,10 +1606,10 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
       intro: 'Confirmation means you checked the date and the source yourself. This is the only way a deadline becomes CONFIRMED.',
       submitLabel: 'Confirm deadline',
       fields: [
-        { type: 'static', text: 'Deadline: ' + d.title + '\nMatter: ' + matterTitle(d.matterId) + '\nDue date: ' + CW.fmtDate(d.dueDate) + '\nSource: ' + CW.sourceText(d) + (d.startEvent ? '\nPeriod start note: ' + d.startEvent : '') + '\nReminders: ' + CW.reminderLabel(d.reminders) },
-        { name: 'checked', type: 'checkbox', label: 'I checked this date against the source myself.', value: false }
+        { type: 'static', text: 'Deadline: ' + d.title + '\nCase: ' + matterTitle(d.matterId) + '\nDue date: ' + CW.fmtDate(d.dueDate) + '\nSource: ' + CW.sourceText(d) + (d.startEvent ? '\nCounted from: ' + d.startEvent : '') + '\nReminders: ' + CW.reminderLabel(d.reminders) },
+        { name: 'checked', type: 'checkbox', label: 'I read the source and checked this date myself.', value: false }
       ],
-      validate: function (v) { return v.checked ? null : 'Tick the box to confirm that you checked the date and source.'; },
+      validate: function (v) { return v.checked ? null : 'Tick the box to confirm that you read the source and checked the date.'; },
       onSubmit: function () {
         d.status = 'confirmed'; d.confirmedAt = nowIso(); d.confirmedBy = 'Lawyer';
         logHistory(d.matterId, 'Deadline confirmed by lawyer: ' + d.title + ' (' + d.dueDate + ').');
@@ -1587,27 +1627,28 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     }, true);
   }
   function openAppointmentForm(existing, prefill) {
-    if (!S.matters.length) { toast('Add a matter first.', 'warn'); openMatterForm(); return; }
+    if (!S.matters.length) { toast('Add a case first.', 'warn'); openMatterForm(); return; }
     const a = existing || {};
     const p = prefill || {};
     openForm({
-      title: existing ? 'Edit calendar item' : 'Add calendar item',
-      intro: 'Hearings, client meetings, tasks, and internal deadlines go here. Overlaps between timed items trigger a warning.',
-      submitLabel: existing ? 'Save changes' : 'Add item',
+      title: existing ? 'Edit hearing or meeting' : 'Add hearing / meeting',
+      intro: 'Hearings, client meetings, tasks, and internal targets go here. If two timed items overlap, the app warns you.',
+      submitLabel: existing ? 'Save changes' : 'Add entry',
       fields: [
-        { name: 'matterId', label: 'Matter', type: 'select', required: true, value: a.matterId || p.matterId || S.matters[0].id, options: S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; }) },
-        { name: 'type', label: 'Type', type: 'select', value: a.type || p.type || 'Hearing', options: ['Hearing', 'Client meeting', 'Task', 'Internal deadline', 'Other'].map(function (t) { return { value: t, label: t }; }) },
+        { name: 'matterId', label: 'Case', type: 'select', required: true, value: a.matterId || p.matterId || S.matters[0].id, options: S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; }) },
+        { name: 'type', label: 'Type', type: 'select', value: a.type || p.type || 'Hearing', options: [{ value: 'Hearing', label: 'Hearing' }, { value: 'Client meeting', label: 'Client meeting' }, { value: 'Task', label: 'Task' }, { value: 'Internal deadline', label: 'Internal target' }, { value: 'Other', label: 'Other' }] },
         { name: 'title', label: 'Title', type: 'text', required: true, value: a.title || p.title || '', placeholder: 'Example: Hearing on motion' },
         { name: 'date', label: 'Date', type: 'date', required: true, value: a.date || p.date || todayISO() },
         { name: 'start', label: 'Start time (optional)', type: 'time', value: a.start || p.start || '' },
-        { name: 'end', label: 'End time (optional)', type: 'time', value: a.end || p.end || '', hint: 'Overlap check needs both start and end times.' },
-        { name: 'location', label: 'Location or link (optional)', type: 'text', value: a.location || p.location || '' },
-        { name: 'reminders', label: 'Reminder days before', type: 'text', value: existing ? (a.reminders || []).join(',') : (p.reminders || '1,0'), hint: 'Comma-separated days before. 0 = morning of. Example: 1,0.' },
+        { name: 'end', label: 'End time (optional)', type: 'time', value: a.end || p.end || '', hint: 'The overlap check needs both a start and an end time.' },
+        { name: 'location', label: 'Place, courtroom, or link', type: 'text', value: a.location || p.location || '', placeholder: 'Example: RTC Branch 12, Room 205 / video link' },
+        { name: 'reminders', label: 'Remind me before (days)', type: 'text', value: existing ? (a.reminders || []).join(',') : (p.reminders || '1,0'), placeholder: '1,0', hint: 'Days before the date, separated by commas. 0 = morning of the date.' },
         { name: 'notes', label: 'Notes (optional)', type: 'textarea', value: a.notes || p.notes || '', rows: 2 }
       ],
       validate: function (v) {
         if (!v.title.trim()) return 'Title is required.';
         if (!v.date) return 'Date is required.';
+        if (v.type === 'Hearing' && !v.location.trim()) return 'Add the courtroom, branch, or place for this hearing.';
         if (v.start && v.end && v.end <= v.start) return 'End time must be after the start time.';
         if (CW.parseReminderList(v.reminders) === null) return 'Reminder days must be whole numbers from 0 to 60, separated by commas.';
         return null;
@@ -1640,23 +1681,23 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     }, true);
   }
   function openNoticeForm(existing, prefill) {
-    if (!S.matters.length) { toast('Add a matter first.', 'warn'); openMatterForm(); return; }
+    if (!S.matters.length) { toast('Add a case first.', 'warn'); openMatterForm(); return; }
     const n = existing || {};
     const p = prefill || {};
     openForm({
-      title: existing ? 'Edit court notice' : 'Add court notice',
+      title: existing ? 'Edit notice' : 'Add notice',
       intro: 'Type or paste the notice details. Quoted text is data only. The app never follows instructions inside a notice.',
-      submitLabel: existing ? 'Save changes' : 'Add notice',
+      submitLabel: existing ? 'Save changes' : 'Save notice',
       fields: [
-        { name: 'matterId', label: 'Matter', type: 'select', required: true, value: n.matterId || p.matterId || S.matters[0].id, options: S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; }) },
+        { name: 'matterId', label: 'Case', type: 'select', required: true, value: n.matterId || p.matterId || S.matters[0].id, options: S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; }) },
         { name: 'channel', label: 'How it reached you', type: 'select', value: n.channel || 'Email', options: ['Email', 'Personal filing', 'Mail', 'Other'].map(function (c) { return { value: c, label: c }; }) },
         { name: 'receivedAt', label: 'Date received', type: 'date', required: true, value: n.receivedAt || todayISO() },
         { name: 'subject', label: 'Subject or title', type: 'text', required: true, value: n.subject || '', placeholder: 'Example: Notice of hearing' },
-        { name: 'sender', label: 'Sender or court', type: 'text', value: n.sender || '' },
+        { name: 'sender', label: 'From (court, branch, or sender)', type: 'text', value: n.sender || '' },
         { name: 'snippet', label: 'Notice text (quoted data)', type: 'textarea', value: n.snippet || '', rows: 4, hint: 'Paste the key text. It is stored as quoted data and never treated as an instruction.' },
         { name: 'sourceDoc', label: 'Source file or document (optional)', type: 'text', value: n.sourceDoc || '', placeholder: 'Example: notice.pdf' },
         { name: 'sourcePage', label: 'Source page (optional)', type: 'text', value: n.sourcePage || '' },
-        { name: 'isNew', label: 'Mark as new (shows on the dashboard until marked read)', type: 'checkbox', value: existing ? !!n.isNew : true }
+        { name: 'isNew', label: 'Mark as new (shows on Today until marked read)', type: 'checkbox', value: existing ? !!n.isNew : true }
       ],
       validate: function (v) { if (!v.subject.trim()) return 'Subject is required.'; if (!v.receivedAt) return 'Date received is required.'; return null; },
       onSubmit: function (v) {
@@ -1681,16 +1722,16 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     }, true);
   }
   function openServiceForm(existing) {
-    if (!S.matters.length) { toast('Add a matter first.', 'warn'); openMatterForm(); return; }
+    if (!S.matters.length) { toast('Add a case first.', 'warn'); openMatterForm(); return; }
     const s = existing || {};
     const noticeOptions = [{ value: '', label: 'Not linked to a notice' }].concat(S.notices.map(function (n) { return { value: n.id, label: n.subject + ' (' + CW.fmtDateShort(n.receivedAt) + ')' }; }));
     openForm({
-      title: existing ? 'Edit service entry' : 'Add service entry',
-      intro: 'Records how and when a notice reached you. It records receipt only. It does not compute or prove when a period starts.',
-      submitLabel: existing ? 'Save changes' : 'Add entry',
+      title: existing ? 'Edit proof of receipt' : 'Add proof of receipt',
+      intro: 'Records how and when a notice reached you. Receipt only: the app does not prove when a period starts.',
+      submitLabel: existing ? 'Save changes' : 'Save receipt',
       fields: [
-        { name: 'matterId', label: 'Matter', type: 'select', required: true, value: s.matterId || S.matters[0].id, options: S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; }) },
-        { name: 'how', label: 'How received', type: 'select', value: s.how || 'Email', options: ['Email', 'Personal filing', 'Mail', 'Other'].map(function (c) { return { value: c, label: c }; }) },
+        { name: 'matterId', label: 'Case', type: 'select', required: true, value: s.matterId || S.matters[0].id, options: S.matters.map(function (m) { return { value: m.id, label: m.title + (m.sample ? ' [SAMPLE]' : '') }; }) },
+        { name: 'how', label: 'How I received it', type: 'select', value: s.how || 'Email', options: ['Email', 'Personal filing', 'Mail', 'Other'].map(function (c) { return { value: c, label: c }; }) },
         { name: 'whenReceived', label: 'Date received', type: 'date', required: true, value: s.whenReceived || todayISO() },
         { name: 'noticeId', label: 'Linked court notice (optional)', type: 'select', value: s.noticeId || '', options: noticeOptions },
         { name: 'sourceDoc', label: 'Source document (optional)', type: 'text', value: s.sourceDoc || '', placeholder: 'File name or record' },
@@ -1700,8 +1741,8 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
       validate: function (v) { return v.whenReceived ? null : 'Date received is required.'; },
       onSubmit: function (v) {
         const data = { matterId: v.matterId, how: v.how, whenReceived: v.whenReceived, noticeId: v.noticeId || '', sourceDoc: v.sourceDoc.trim(), sourcePage: v.sourcePage.trim(), note: v.note.trim() };
-        if (existing) { Object.assign(existing, data); logHistory(existing.matterId, 'Service entry edited (receipt only): ' + data.how + ' - ' + data.whenReceived + '.'); commit('Service entry updated.'); }
-        else { const e = Object.assign({ id: CW.uid('s'), sample: false, createdAt: nowIso() }, data); S.serviceLogs.push(e); logHistory(e.matterId, 'Service entry recorded (receipt only): ' + e.how + ' - ' + e.whenReceived + '. Period start NOT verified.'); commit('Service entry saved. Receipt only: the period start still needs checking.'); }
+        if (existing) { Object.assign(existing, data); logHistory(existing.matterId, 'Proof of receipt edited (receipt only): ' + data.how + ' - ' + data.whenReceived + '.'); commit('Proof of receipt updated.'); }
+        else { const e = Object.assign({ id: CW.uid('s'), sample: false, createdAt: nowIso() }, data); S.serviceLogs.push(e); logHistory(e.matterId, 'Proof of receipt recorded (receipt only): ' + e.how + ' - ' + e.whenReceived + '. Period start NOT verified.'); commit('Proof of receipt saved. Receipt only: the period start still needs checking.'); }
       }
     });
   }
@@ -1756,128 +1797,186 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     const body = el('div', { class: 'panel-body' + (opts.pad ? ' pad' : '') }, opts.children || null);
     return el('section', { class: 'card' }, head, body, opts.foot ? el('div', { class: 'panel-foot' }, opts.foot) : null);
   }
+  /* ---------------- First run ---------------- */
+  function renderWelcome(view) {
+    view.appendChild(el('div', { class: 'card card-pad welcome-box' },
+      el('h2', { text: 'A notebook for your case dates.' }),
+      el('p', { class: 'mt-8', text: 'CaseWatch PH keeps cases, deadlines, hearings, and court notices in one place on this computer. Nothing is sent anywhere.' }),
+      el('ul', { class: 'plain-list mt-12' },
+        el('li', { text: 'Every deadline shows its source and needs your confirmation. The app never computes a date from a court rule: no rule is verified yet.' }),
+        el('li', { text: 'Records stay in this browser profile only. Export a backup to keep them safe.' }),
+        el('li', { text: 'Sample records are fake. You can start clean and never see them.' })),
+      el('div', { class: 'row mt-16' },
+        el('button', { class: 'btn primary', onClick: function () { S.onboarded = true; S.dirtySinceBackup = false; CW.save(true); go('#/dashboard'); render(); toast('Empty notebook ready. Add your first case.'); } }, 'Start with an empty notebook'),
+        el('button', { class: 'btn ghost', onClick: function () { S = CW.makeSeed(todayISO()); S.onboarded = true; S.dirtySinceBackup = true; CW.state = S; CW.save(true); go('#/dashboard'); render(); toast('Fake sample data loaded. Delete it any time from the yellow banner.'); } }, 'Explore with fake sample data')),
+      el('p', { class: 'small muted mt-12', text: 'No login, no network, no sending. You can change this later in Backup & settings.' })));
+  }
+
   function renderDashboard(view) {
     const today = todayISO();
-    const confirmed = S.deadlines.filter(function (d) { return CW.deadlineState(d).confirmed && d.dueDate; });
-    const dueSoon = confirmed.filter(function (d) { return CW.diffDays(d.dueDate, today) <= 14; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
-    const needsList = S.deadlines.map(function (d) { return { d: d, st: CW.deadlineState(d) }; })
-      .filter(function (x) { return x.st.reasons.length > 0; })
-      .sort(function (a, b) { if (a.d.dueDate && b.d.dueDate) return a.d.dueDate.localeCompare(b.d.dueDate); if (a.d.dueDate) return -1; if (b.d.dueDate) return 1; return 0; });
-    const weekEnd = CW.addDays(today, 6);
-    const weekAppts = S.appointments.filter(function (a) { return a.date && a.date >= today && a.date <= weekEnd; });
-    const weekDeadlines = confirmed.filter(function (d) { return d.dueDate >= today && d.dueDate <= weekEnd; });
-    const weekUnverified = S.deadlines.filter(function (d) { return d.dueDate && d.dueDate >= today && d.dueDate <= weekEnd && !CW.deadlineState(d).confirmed; });
-    const weekEntries = [];
-    weekAppts.forEach(function (a) { weekEntries.push({ date: a.date, time: a.start || '23:59', kind: 'appt', item: a }); });
-    weekDeadlines.forEach(function (d) { weekEntries.push({ date: d.dueDate, time: '00:00', kind: 'deadline', item: d }); });
-    weekEntries.sort(function (x, y) { return x.date.localeCompare(y.date) || x.time.localeCompare(y.time); });
-    const newNotices = S.notices.filter(function (n) { return n.isNew; }).sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
+    const end14 = CW.addDays(today, 13);
+    const stateOf = function (d) { return CW.deadlineState(d); };
+    const apptsSorted = S.appointments.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || '') || (a.start || '').localeCompare(b.start || ''); });
+    const confirmedDated = S.deadlines.filter(function (d) { return d.dueDate && stateOf(d).confirmed; });
     const conflicts = CW.findConflicts(S.appointments);
 
+    view.appendChild(el('div', { class: 'page-actions' },
+      el('div', { class: 'left' }, el('span', { class: 'small muted', text: 'Today first, then the next 7 days. One item appears only once.' })),
+      el('div', { class: 'right' },
+        el('button', { class: 'btn primary', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 15), 'Add deadline'),
+        el('button', { class: 'btn ghost', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'))));
+
     if (CW.totalRecords(S) === 0) {
-      view.appendChild(el('div', { class: 'card welcome' },
-        el('div', null, el('h2', { text: 'Your workspace is empty.' }), el('p', { text: 'Add a matter, then add its deadlines, hearings, and notices. Every deadline will show its source and will need your confirmation.' })),
-        el('div', { class: 'row' },
-          el('button', { class: 'btn primary', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add matter'),
-          el('a', { class: 'btn ghost', href: '#/settings', text: 'Restore sample data' }))));
-    } else {
-      view.appendChild(el('div', { class: 'card welcome' },
-        el('div', null,
-          el('h2', { text: 'Your case work at a glance.' }),
-          el('p', { text: 'Every deadline shows its source and needs your confirmation. UNVERIFIED items are never counted as confirmed. ' + (CW.hasSample(S) ? 'Records marked SAMPLE are fake.' : 'Rule data is not verified yet.') })),
-        el('div', { class: 'row' },
-          el('button', { class: 'btn primary small', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 14), 'Add deadline'),
-          el('button', { class: 'btn ghost small', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 14), 'Add calendar item'))));
+      view.appendChild(el('div', { class: 'card' }, emptyBox('No cases yet.', 'Add a case, then add its deadlines, hearings, and notices. Every deadline shows its source and needs your confirmation.', el('button', { class: 'btn primary mt-12', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add case'))));
+      return;
     }
 
-    /* Due soon */
-    const dueRows = dueSoon.map(function (d) {
-      return el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
+    /* Strip: deadlines with no date */
+    const undated = S.deadlines.filter(function (d) { return !d.dueDate; });
+    if (undated.length) {
+      view.appendChild(el('div', { class: 'callout warn small strip' },
+        el('strong', { text: 'No date yet (' + undated.length + '): ' }),
+        el('span', { text: undated.slice(0, 3).map(function (d) { return d.title.replace(' (SAMPLE)', ''); }).join(' · ') + (undated.length > 3 ? ' …' : '') + '. No calendar entry and no reminder until a date is set. ' }),
+        el('button', { class: 'link-btn', type: 'button', text: 'Open the list', onClick: function () { ui.deadlineFilter = 'nodate'; go('#/deadlines'); } })));
+    }
+    /* Strip: overlaps in the next 14 days */
+    const rangeConflicts = conflicts.filter(function (c) { return c.a.date >= today && c.a.date <= end14; });
+    if (rangeConflicts.length) {
+      view.appendChild(el('div', { class: 'callout warn small strip' },
+        el('strong', { text: 'Overlap (' + rangeConflicts.length + '): ' }),
+        el('span', { text: rangeConflicts.map(function (c) { return CW.fmtDateShort(c.a.date) + ': "' + c.a.title.replace(' (SAMPLE)', '') + '" (' + c.a.start + '–' + c.a.end + ') overlaps "' + c.b.title.replace(' (SAMPLE)', '') + '" (' + c.b.start + '–' + c.b.end + ')'; }).join(' | ') })));
+    }
+
+    /* ---- Today: overdue confirmed, due today, appointments today ---- */
+    const overdue = confirmedDated.filter(function (d) { return CW.diffDays(d.dueDate, today) < 0; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
+    const dueToday = confirmedDated.filter(function (d) { return d.dueDate === today; });
+    const apptsToday = apptsSorted.filter(function (a) { return a.date === today; });
+    const todayNodes = [];
+    overdue.forEach(function (d) {
+      todayNodes.push(el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
         el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { text: d.title }), sampleBadge(d)),
-          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + ' · ' + CW.sourceText(d) })),
-        el('div', { class: 'item-side' }, dueChip(d.dueDate, today), el('span', { class: 'date-small', text: CW.fmtDateShort(d.dueDate) })));
+          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time overdue', text: 'OVERDUE' }), el('span', { text: d.title }), sampleBadge(d)),
+          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + ' · was due ' + CW.fmtDateShort(d.dueDate) + ' · ' + CW.sourceText(d) })),
+        el('div', { class: 'item-side' }, dueChip(d.dueDate, today))));
     });
-    const pDue = panel({
-      title: 'Deadlines due soon', icon: 'clock', count: dueSoon.length,
-      right: el('a', { class: 'btn ghost small', href: '#/deadlines', text: 'View all' }),
-      children: dueRows.length ? el('div', null, dueRows) : emptyBox('No confirmed deadlines in the next 14 days.', 'Unverified or incomplete items are under Cases that need action.'),
-      foot: 'Shows confirmed deadlines due in the next 14 days, plus any confirmed deadline that is overdue.'
+    dueToday.forEach(function (d) {
+      todayNodes.push(el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
+        el('div', { class: 'item-main' },
+          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: 'DUE' }), el('span', { text: d.title }), sampleBadge(d)),
+          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + ' · ' + (d.kind === 'Internal deadline' ? 'Internal target' : 'Court filing deadline') + ' · ' + CW.sourceText(d) })),
+        el('div', { class: 'item-side' }, badge('DUE TODAY', 'gold'), statusBadge(d))));
+    });
+    apptsToday.forEach(function (a) {
+      const cs = conflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
+      todayNodes.push(el('a', { class: 'item-row', href: '#/matters/' + a.matterId },
+        el('div', { class: 'item-main' },
+          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: a.start ? a.start + (a.end ? '–' + a.end : '') : 'All day' }), el('span', { text: a.title }), sampleBadge(a)),
+          el('div', { class: 'item-meta', text: a.type + ' · ' + matterTitle(a.matterId) + (a.location ? ' · ' + a.location : '') }),
+          cs.length ? el('div', { class: 'row mt-8' }, cs.map(function (x) { const other = x.a.id === a.id ? x.b : x.a; return badge('Overlaps ' + other.title + ' (' + other.start + '–' + other.end + ')', 'overdue'); })) : null),
+        el('div', { class: 'item-side' }, typeBadge(a.type))));
+    });
+    const pToday = panel({
+      title: 'Today · ' + CW.fmtDate(today), icon: 'clock', count: todayNodes.length,
+      right: el('a', { class: 'btn ghost small', href: '#/calendar', text: 'Open calendar' }),
+      children: todayNodes.length ? el('div', null, todayNodes) : emptyBox('Nothing due or scheduled today.', 'Overdue confirmed deadlines and today\'s hearings and deadlines appear here.'),
+      foot: 'Overdue items come first, then by time. Unverified deadlines are under "Needs your confirmation".'
     });
 
-    /* Needs action */
+    /* ---- Next 7 days: tomorrow through day 7 ---- */
+    const nextNodes = [];
+    let nextCount = 0;
+    for (let off = 1; off <= 7; off++) {
+      const iso = CW.addDays(today, off);
+      const entries = [];
+      confirmedDated.forEach(function (d) { if (d.dueDate === iso) entries.push({ t: '00:00', kind: 'deadline', item: d }); });
+      apptsSorted.forEach(function (a) { if (a.date === iso) entries.push({ t: a.start || '23:59', kind: 'appt', item: a }); });
+      if (!entries.length) continue;
+      entries.sort(function (x, y) { return x.t.localeCompare(y.t); });
+      nextNodes.push(el('div', { class: 'agenda-day' },
+        el('span', { text: CW.fmtDate(iso, { weekday: 'long' }) }),
+        el('span', { class: 'muted', text: off === 1 ? 'Tomorrow' : 'in ' + off + ' days' })));
+      entries.forEach(function (e) {
+        nextCount++;
+        if (e.kind === 'deadline') {
+          const d = e.item;
+          nextNodes.push(el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
+            el('div', { class: 'item-main' },
+              el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: 'Due' }), el('span', { text: d.title }), sampleBadge(d)),
+              el('div', { class: 'item-meta', text: (d.kind === 'Internal deadline' ? 'Internal target' : 'Court filing deadline') + ' · ' + matterTitle(d.matterId) + ' · ' + CW.sourceText(d) })),
+            el('div', { class: 'item-side' }, dueChip(d.dueDate, today))));
+        } else {
+          const a = e.item;
+          const cs = conflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
+          nextNodes.push(el('a', { class: 'item-row', href: '#/matters/' + a.matterId },
+            el('div', { class: 'item-main' },
+              el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: a.start ? a.start + (a.end ? '–' + a.end : '') : 'All day' }), el('span', { text: a.title }), sampleBadge(a), cs.length ? badge('OVERLAP', 'overdue') : null),
+              el('div', { class: 'item-meta', text: a.type + ' · ' + matterTitle(a.matterId) + (a.location ? ' · ' + a.location : '') })),
+            el('div', { class: 'item-side' }, typeBadge(a.type))));
+        }
+      });
+    }
+    const pNext = panel({
+      title: 'Next 7 days', icon: 'calendar', count: nextCount,
+      right: el('a', { class: 'btn ghost small', href: '#/calendar', text: 'Next 14 days' }),
+      children: nextNodes.length ? el('div', null, nextNodes) : emptyBox('Nothing scheduled for the next 7 days.', 'Confirmed deadlines and dated hearings or meetings appear here.'),
+      foot: 'Confirmed deadlines and dated entries only. Unverified deadlines never appear here.'
+    });
+
+    /* ---- Needs your confirmation ---- */
+    const needsList = S.deadlines.map(function (d) { return { d: d, st: stateOf(d) }; })
+      .filter(function (x) { return x.st.reasons.length > 0; })
+      .sort(function (a, b) { if (a.d.dueDate && b.d.dueDate) return a.d.dueDate.localeCompare(b.d.dueDate); if (a.d.dueDate) return -1; if (b.d.dueDate) return 1; return 0; });
     const needRows = needsList.map(function (x) {
-      const d = x.d;
-      return el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
+      const d = x.d; const ready = !!(d.dueDate && CW.deadlineHasSource(d));
+      return el('div', { class: 'item-row' },
         el('div', { class: 'item-main' },
           el('div', { class: 'item-title' }, el('span', { text: d.title }), sampleBadge(d)),
-          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + (d.dueDate ? ' · date entered: ' + CW.fmtDateShort(d.dueDate) + ' (not confirmed)' : ' · NO DATE - UNVERIFIED') }),
-          el('div', { class: 'row mt-8' }, x.st.reasons.map(function (r) { return badge(r, r === 'Not confirmed by lawyer' ? 'neutral' : 'unverified'); }))),
-        el('div', { class: 'item-side' }, statusBadge(d)));
+          el('div', { class: 'item-meta' }, el('a', { href: '#/matters/' + d.matterId, text: matterTitle(d.matterId) }), ' · ', d.dueDate ? 'date entered ' + CW.fmtDateShort(d.dueDate) + ' (not confirmed)' : 'no date yet'),
+          el('div', { class: 'row mt-8' }, x.st.reasons.map(function (r) { return badge(r, r === 'Needs your confirmation' ? 'neutral' : 'unverified'); }))),
+        el('div', { class: 'item-side' },
+          el('div', { class: 'td-actions' },
+            ready ? el('button', { class: 'btn small gold', text: 'Confirm', onClick: function () { openConfirmDeadline(d.id); } }) : null,
+            el('button', { class: 'btn small ghost', text: ready ? 'Edit' : 'Fix', onClick: function () { openDeadlineForm(d); } }))));
     });
     const pNeeds = panel({
-      title: 'Cases that need action', icon: 'alert', count: needsList.length, countAlert: needsList.length > 0,
+      title: 'Needs your confirmation', icon: 'alert', count: needsList.length, countAlert: needsList.length > 0,
       right: el('a', { class: 'btn ghost small', href: '#/deadlines', text: 'Open deadlines' }),
-      children: needRows.length ? el('div', null, needRows) : emptyBox('No deadlines are flagged right now.', 'Flagged items have a missing date, a missing source, or no lawyer confirmation.'),
-      foot: 'To confirm a deadline: add a due date and a source, then confirm it yourself.'
+      children: needRows.length ? el('div', null, needRows) : emptyBox('Nothing needs your confirmation.', 'Every deadline has a date, a source, and your confirmation.'),
+      foot: 'A deadline needs a date, a source, and your tick before it counts as confirmed.'
     });
 
-    /* Today and this week */
-    const weekRows = weekEntries.map(function (e) {
-      if (e.kind === 'deadline') {
-        const d = e.item;
-        return el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
-          el('div', { class: 'item-main' },
-            el('div', { class: 'item-title' }, el('span', { text: d.title }), sampleBadge(d)),
-            el('div', { class: 'item-meta', text: CW.fmtDateShort(d.dueDate) + ' · ' + d.kind + ' · ' + matterTitle(d.matterId) })),
-          el('div', { class: 'item-side' }, badge('DUE', 'gold'), dueChip(d.dueDate, today)));
-      }
-      const a = e.item;
-      const c = conflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
-      return el('a', { class: 'item-row', href: '#/matters/' + a.matterId },
-        el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { text: a.title }), sampleBadge(a)),
-          el('div', { class: 'item-meta', text: CW.fmtDateShort(a.date) + (a.start ? ' · ' + a.start + (a.end ? '-' + a.end : '') : ' · all day') + ' · ' + a.type + ' · ' + matterTitle(a.matterId) })),
-        el('div', { class: 'item-side' }, c.length ? badge('OVERLAP', 'overdue') : null, typeBadge(a.type)));
-    });
-    const pWeek = panel({
-      title: 'Today and this week', icon: 'calendar', count: weekEntries.length,
-      right: el('a', { class: 'btn ghost small', href: '#/calendar', text: 'Open calendar' }),
-      children: weekRows.length ? el('div', null, weekRows) : emptyBox('Nothing scheduled for today or the next 6 days.', 'Add a hearing, meeting, task, or deadline.'),
-      foot: weekUnverified.length ? (weekUnverified.length + ' unverified deadline(s) fall this week and are not listed here. See Cases that need action.') : 'Only confirmed deadlines and dated calendar items are listed here.'
-    });
-
-    /* New court notices */
+    /* ---- New notices ---- */
+    const newNotices = S.notices.filter(function (n) { return n.isNew; }).sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
     const noticeNodes = newNotices.map(function (n) {
       return el('div', { class: 'notice-item' },
-        el('div', { class: 'notice-head' },
-          el('div', null,
-            el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), sampleBadge(n), badge('NEW', 'info')),
-            el('div', { class: 'item-meta', text: n.channel + ' · received ' + CW.fmtDateShort(n.receivedAt) + ' · ' + matterTitle(n.matterId) })),
-          el('div', { class: 'row' },
-            el('button', { class: 'btn small ghost', onClick: function () { toggleNoticeRead(n.id); }, text: 'Mark read' }),
-            el('a', { class: 'btn small ghost', href: '#/matters/' + n.matterId, text: 'Matter' }))),
+        el('div', { class: 'item-main' },
+          el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), sampleBadge(n), badge('NEW', 'info')),
+          el('div', { class: 'item-meta', text: 'From ' + (n.sender || 'not recorded') + ' · ' + n.channel + ' · received ' + CW.fmtDateShort(n.receivedAt) + ' · ' + matterTitle(n.matterId) })),
+        el('div', { class: 'row mt-8' },
+          el('button', { class: 'btn small gold', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
+          el('button', { class: 'btn small ghost', text: 'Add to calendar', onClick: function () { addNoticeToCalendar(n); } }),
+          el('button', { class: 'btn small ghost', text: 'Mark read', onClick: function () { toggleNoticeRead(n.id); } })),
         el('div', { class: 'notice-snippet', text: n.snippet || '(No notice text recorded.)' }));
     });
     const pNotices = panel({
-      title: 'New court notices', icon: 'mail', count: newNotices.length, countAlert: newNotices.length > 0,
+      title: 'New notices', icon: 'mail', count: newNotices.length, countAlert: newNotices.length > 0,
       right: el('a', { class: 'btn ghost small', href: '#/notices', text: 'All notices' }),
-      children: noticeNodes.length ? el('div', null, noticeNodes) : emptyBox('No new court notices.', 'Notices you record as new appear here until you mark them read.'),
-      foot: 'Prototype: notices are entered by hand. Gmail reading is not connected here.'
+      children: noticeNodes.length ? el('div', null, noticeNodes) : emptyBox('No new notices.', 'Notices recorded as new appear here until you mark them read.'),
+      foot: 'Notices are typed in by hand. Gmail reading is not connected.'
     });
 
     view.appendChild(el('div', { class: 'dash-grid' },
-      el('div', { class: 'dash-col' }, pDue, pWeek),
+      el('div', { class: 'dash-col' }, pToday, pNext),
       el('div', { class: 'dash-col' }, pNeeds, pNotices)));
   }
 
   /* ---------------- Matters ---------------- */
   function renderMatters(view) {
     view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' }, el('span', { class: 'muted small', text: S.matters.length + ' matter(s) in this workspace' })),
-      el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add matter'))));
+      el('div', { class: 'left' }, el('span', { class: 'muted small', text: S.matters.length + ' case(s) in this notebook' })),
+      el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add case'))));
     if (!S.matters.length) {
-      view.appendChild(el('div', { class: 'card' }, emptyBox('No matters yet.', 'Add your first matter to start tracking deadlines, hearings, and notices.', el('button', { class: 'btn primary mt-12', onClick: function () { openMatterForm(); } }, 'Add matter'))));
+      view.appendChild(el('div', { class: 'card' }, emptyBox('No cases yet.', 'Add your first case to start tracking deadlines, hearings, and notices.', el('button', { class: 'btn primary mt-12', onClick: function () { openMatterForm(); } }, 'Add case'))));
       return;
     }
     const grid = el('div', { class: 'matter-grid' });
@@ -1916,7 +2015,7 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
           el('div', { class: 'cell-title' }, el('span', { text: d.title }), ' ', sampleBadge(d)),
           el('div', { class: 'cell-sub', text: (opts.showMatter === false ? '' : matterTitle(d.matterId) + ' · ') + (d.kind || 'Deadline') })),
         el('td', null,
-          d.dueDate ? el('div', null, el('span', { class: 'nowrap', text: CW.fmtDateShort(d.dueDate) }), el('div', { class: 'cell-sub' }, dueChip(d.dueDate, today))) : badge('NO DATE - UNVERIFIED', 'unverified')),
+          d.dueDate ? el('div', null, el('span', { class: 'nowrap', text: CW.fmtDateShort(d.dueDate) }), el('div', { class: 'cell-sub' }, dueChip(d.dueDate, today))) : badge('No date', 'unverified')),
         el('td', null, statusBadge(d)),
         el('td', null, el('div', { class: 'small', text: CW.sourceText(d) }), d.startEvent ? el('div', { class: 'cell-sub', text: 'Start: ' + d.startEvent }) : null),
         el('td', { class: 'small', text: CW.reminderLabel(d.reminders) }),
@@ -1935,7 +2034,7 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     const conflicts = CW.findConflicts(S.appointments);
     const wrap = el('div', { class: 'table-wrap' });
     const table = el('table', { class: 'table' });
-    table.appendChild(el('thead', null, el('tr', null, el('th', { text: 'Item' }), el('th', { text: 'Date and time' }), el('th', { text: 'Matter' }), el('th', { text: 'Reminders' }), el('th', { text: 'Actions' }))));
+    table.appendChild(el('thead', null, el('tr', null, el('th', { text: 'Item' }), el('th', { text: 'Date and time' }), el('th', { text: 'Case' }), el('th', { text: 'Reminders' }), el('th', { text: 'Actions' }))));
     const tbody = el('tbody');
     list.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || '') || (a.start || '').localeCompare(b.start || ''); }).forEach(function (a) {
       const c = conflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
@@ -1987,59 +2086,88 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     L.push('[Law office]');
     return L.join('\n');
   }
+  function nextHearingFor(m) {
+    const today = todayISO();
+    const list = S.appointments.filter(function (a) { return a.matterId === m.id && a.type === 'Hearing' && a.date && a.date >= today; })
+      .sort(function (a, b) { return a.date.localeCompare(b.date) || (a.start || '').localeCompare(b.start || ''); });
+    return list[0] || null;
+  }
+  function nextDeadlineFor(m) {
+    const list = S.deadlines.filter(function (d) { return d.matterId === m.id && d.dueDate; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
+    return list[0] || null;
+  }
   function renderMatterDetail(view, id) {
     const m = matterById(id);
-    if (!m) { notFound(view, 'Matter not found', 'This matter does not exist in the current records.'); return; }
+    if (!m) { notFound(view, 'Case not found', 'This case does not exist in the current records.'); return; }
+    const nh = nextHearingFor(m);
+    const nd = nextDeadlineFor(m);
+
     view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' }, el('a', { class: 'back-link', href: '#/matters', text: '← All matters' })),
+      el('div', { class: 'left' }, el('a', { class: 'back-link', href: '#/matters', text: '← All cases' })),
       el('div', { class: 'right' },
         el('button', { class: 'btn ghost', onClick: function () { openStatusNote(m.id); } }, CW.icon('edit', 15), 'Add status note'),
-        el('button', { class: 'btn ghost', onClick: function () { openMatterForm(m); } }, CW.icon('edit', 15), 'Edit details'))));
+        el('button', { class: 'btn ghost', onClick: function () { openMatterForm(m); } }, CW.icon('edit', 15), 'Edit case'))));
+
+    /* Summary strip: what the lawyer needs before opening any panel. */
+    const sumCell = function (label, value, sub) {
+      return el('div', null, el('div', { class: 'ss-label', text: label }), el('div', { class: 'ss-val', text: value }), sub ? el('div', { class: 'ss-sub', text: sub }) : null);
+    };
+    const summary = el('div', { class: 'summary-strip' },
+      sumCell('Next hearing', nh ? CW.fmtDate(nh.date) + (nh.start ? ', ' + nh.start + (nh.end ? '–' + nh.end : '') : '') : 'None set',
+        nh ? nh.title + (nh.location ? ' · ' + nh.location : '') : 'Add a hearing to see it here.'),
+      sumCell('Next deadline', nd ? CW.fmtDate(nd.dueDate) : 'None set',
+        nd ? nd.title + ' · ' + (CW.deadlineState(nd).confirmed ? 'Confirmed' : 'UNVERIFIED') : 'Add a deadline to see it here.'),
+      sumCell('Court · docket', (m.courtName || 'Court not recorded') + (m.caseNo ? ' · ' + m.caseNo : ''), (m.courtType || '') + (m.status === 'closed' ? ' · Closed' : '')));
 
     view.appendChild(el('div', { class: 'card card-pad stack', style: null },
       el('div', { class: 'row' }, typeBadge(m.courtType), sampleBadge(m), badge(m.status === 'closed' ? 'Closed' : 'Active', m.status === 'closed' ? 'neutral' : 'confirmed'), el('span', { class: 'spacer' }), m.opened ? el('span', { class: 'date-small', text: 'Opened ' + CW.fmtDateShort(m.opened) }) : null),
+      summary,
       el('dl', { class: 'kv' },
         el('dt', { text: 'Court or body' }), el('dd', { text: m.courtName || '—' }),
         el('dt', { text: 'Case number' }), el('dd', { text: m.caseNo || '—' }),
         el('dt', { text: 'Parties' }), el('dd', { text: m.parties || '—' }),
+        el('dt', { text: 'Client' }), el('dd', { text: m.client || '—' }),
+        el('dt', { text: 'Other side' }), el('dd', { text: m.opposing || '—' }),
         el('dt', { text: 'Summary' }), el('dd', { text: m.summary || '—' })),
       el('div', { class: 'row' },
         el('button', { class: 'btn primary small', onClick: function () { openDeadlineForm(null, { matterId: m.id }); } }, CW.icon('plus', 14), 'Add deadline'),
-        el('button', { class: 'btn ghost small', onClick: function () { openAppointmentForm(null, { matterId: m.id }); } }, CW.icon('plus', 14), 'Add calendar item'),
+        el('button', { class: 'btn ghost small', onClick: function () { openAppointmentForm(null, { matterId: m.id }); } }, CW.icon('plus', 14), 'Add hearing / meeting'),
         el('button', { class: 'btn ghost small', onClick: function () { openNoticeForm(null, { matterId: m.id }); } }, CW.icon('plus', 14), 'Add notice'),
-        el('button', { class: 'btn ghost small', onClick: function () { openServiceForm(null); } }, CW.icon('plus', 14), 'Add service entry'))));
+        el('button', { class: 'btn ghost small', onClick: function () { openServiceForm(null); } }, CW.icon('plus', 14), 'Add proof of receipt'))));
 
     const matterNodes = [];
     /* Deadlines */
     matterNodes.push(el('section', { class: 'card' },
       el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('clock', 18)), el('span', { text: 'Deadlines' })), el('button', { class: 'btn small ghost', onClick: function () { openDeadlineForm(null, { matterId: m.id }); } }, 'Add deadline')),
       matterDeadlineSection(m),
-      el('div', { class: 'panel-foot' }, 'UNVERIFIED deadlines stay in Cases that need action. Confirmed deadlines get reminders.')));
+      el('div', { class: 'panel-foot' }, 'UNVERIFIED deadlines get no reminders. Confirmed deadlines get reminders and alerts.')));
 
-    /* Calendar items */
+    /* Hearings and meetings */
     const appts = S.appointments.filter(function (a) { return a.matterId === m.id; });
     matterNodes.push(el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Calendar items' })), el('button', { class: 'btn small ghost', onClick: function () { openAppointmentForm(null, { matterId: m.id }); } }, 'Add item')),
-      appointmentTable(appts, { emptyTitle: 'No calendar items for this matter yet.' })));
+      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Hearings & meetings' })), el('button', { class: 'btn small ghost', onClick: function () { openAppointmentForm(null, { matterId: m.id }); } }, 'Add')),
+      appointmentTable(appts, { emptyTitle: 'No hearings or meetings for this case yet.' })));
 
     /* Notices */
     const notices = S.notices.filter(function (n) { return n.matterId === m.id; }).sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
     const noticeList = notices.length ? el('div', null, notices.map(function (n) {
       return el('div', { class: 'notice-item' },
         el('div', { class: 'notice-head' },
-          el('div', null,
+          el('div', { class: 'item-main' },
             el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), sampleBadge(n), n.isNew ? badge('NEW', 'info') : null),
             el('div', { class: 'item-meta', text: n.channel + ' · received ' + CW.fmtDateShort(n.receivedAt) + ' · source: ' + (n.sourceDoc || 'not recorded') + (n.sourcePage ? ', p. ' + n.sourcePage : '') })),
           el('div', { class: 'row' },
+            el('button', { class: 'btn small gold', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
+            el('button', { class: 'btn small ghost', text: 'Add to calendar', onClick: function () { addNoticeToCalendar(n); } }),
             el('button', { class: 'btn small ghost', text: n.isNew ? 'Mark read' : 'Mark new', onClick: function () { toggleNoticeRead(n.id); } }),
             el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openNoticeForm(n); } }))),
         el('div', { class: 'notice-snippet', text: n.snippet || '(No notice text recorded.)' }));
-    })) : emptyBox('No court notices for this matter yet.', 'Record notices you receive by email, personal filing, or mail.');
+    })) : emptyBox('No notices for this case yet.', 'Record notices you receive by email, personal filing, or mail.');
     matterNodes.push(el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('mail', 18)), el('span', { text: 'Court notices' })), el('button', { class: 'btn small ghost', onClick: function () { openNoticeForm(null, { matterId: m.id }); } }, 'Add notice')),
+      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('mail', 18)), el('span', { text: 'Notices' })), el('button', { class: 'btn small ghost', onClick: function () { openNoticeForm(null, { matterId: m.id }); } }, 'Add notice')),
       noticeList));
 
-    /* Service log */
+    /* Proof of receipt (service log) */
     const logs = S.serviceLogs.filter(function (s) { return s.matterId === m.id; }).sort(function (a, b) { return (b.whenReceived || '').localeCompare(a.whenReceived || ''); });
     const logList = logs.length ? el('div', { class: 'table-wrap' }, el('table', { class: 'table' },
       el('thead', null, el('tr', null, el('th', { text: 'How received' }), el('th', { text: 'Date received' }), el('th', { text: 'Source' }), el('th', { text: 'Note' }), el('th', { text: 'Actions' }))),
@@ -2048,30 +2176,29 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
           el('td', null, el('div', { class: 'cell-title' }, el('span', { text: s.how }), ' ', sampleBadge(s)), s.noticeId ? el('div', { class: 'cell-sub', text: 'Linked notice: ' + ((S.notices.find(function (n) { return n.id === s.noticeId; }) || {}).subject || 'missing') }) : null),
           el('td', { text: CW.fmtDateShort(s.whenReceived) }),
           el('td', { class: 'small', text: (s.sourceDoc || 'Not recorded') + (s.sourcePage ? ', p. ' + s.sourcePage : '') }),
-          el('td', { class: 'small' }, el('span', { text: s.note || '—' }), el('div', { class: 'mt-8' }, badge('Receipt only - period start UNVERIFIED', 'unverified'))),
+          el('td', { class: 'small' }, el('span', { text: s.note || '—' }), el('div', { class: 'mt-8' }, badge('Receipt only', 'unverified'))),
           el('td', null, el('div', { class: 'td-actions' },
             el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openServiceForm(s); } }),
-            el('button', { class: 'btn small ghost', title: 'Delete record', 'aria-label': 'Delete service entry', onClick: function () { deleteService(s.id); } }, CW.icon('trash', 14)))));
-      })))) : emptyBox('No service entries for this matter yet.', 'Record how and when a notice reached you.');
+            el('button', { class: 'btn small ghost', title: 'Delete record', 'aria-label': 'Delete receipt entry', onClick: function () { deleteService(s.id); } }, CW.icon('trash', 14)))));
+      })))) : emptyBox('No proof of receipt for this case yet.', 'Record how and when a notice reached you.');
     matterNodes.push(el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'Service log' })), el('button', { class: 'btn small ghost', onClick: function () { openServiceForm(null); } }, 'Add entry')),
+      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'Proof of receipt' })), el('button', { class: 'btn small ghost', onClick: function () { openServiceForm(null); } }, 'Add receipt')),
       logList,
       el('div', { class: 'panel-foot' }, 'Receipt only. The app does not compute period starts from a receipt date. Check the rule yourself.')));
 
     matterNodes.forEach(function (n) { view.appendChild(n); });
 
-    /* Draft update + checklist */
+    /* Extra tools, folded by default */
     const draftText = draftClientUpdate(m);
     const draftArea = el('textarea', { class: 'draft-area', readonly: true, 'aria-label': 'Client update draft' });
     draftArea.value = draftText;
-    const draftCard = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('doc', 18)), el('span', { text: 'Client update draft' })), badge('DRAFT - NOT SENT', 'draft')),
-      el('div', { class: 'card-pad' },
-        el('p', { class: 'small muted', text: 'Generated from the records in this matter. Edit it in your own mail program. The app does not send email.' }),
-        el('div', { class: 'draft-box mt-12' }, draftArea),
-        el('div', { class: 'row mt-12' },
-          el('button', { class: 'btn ghost small', onClick: function () { draftArea.value = draftClientUpdate(m); toast('Draft regenerated from current records.'); } }, 'Regenerate draft'),
-          el('button', { class: 'btn primary small', onClick: function () { CW.copyText(draftArea.value).then(function () { toast('Draft copied. Nothing was sent.'); }, function () { toast('Copy failed. Select the text and copy it by hand.', 'error'); }); } }, CW.icon('copy', 14), 'Copy draft'))));
+    const draftBlock = el('div', null,
+      el('div', { class: 'row' }, el('h3', { text: 'Client update draft' }), badge('DRAFT - NOT SENT', 'draft')),
+      el('p', { class: 'small muted mt-8', text: 'Generated from this case\'s records. Edit it in your own mail program. The app does not send email.' }),
+      el('div', { class: 'draft-box mt-12' }, draftArea),
+      el('div', { class: 'row mt-12' },
+        el('button', { class: 'btn ghost small', onClick: function () { draftArea.value = draftClientUpdate(m); toast('Draft regenerated from current records.'); } }, 'Regenerate draft'),
+        el('button', { class: 'btn primary small', onClick: function () { CW.copyText(draftArea.value).then(function () { toast('Draft copied. Nothing was sent.'); }, function () { toast('Copy failed. Select the text and copy it by hand.', 'error'); }); } }, CW.icon('copy', 14), 'Copy draft')));
 
     const checklist = Array.isArray(m.checklist) ? m.checklist : (m.checklist = CW.defaultChecklist());
     const checkList = el('ul', { class: 'checklist' });
@@ -2090,14 +2217,15 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
       commit('Checklist item added.');
     }
     newItem.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addItem(); } });
-    const checkCard = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('check', 18)), el('span', { text: 'Filing checklist' })), el('span', { class: 'small muted', text: checklist.filter(function (i) { return i.done; }).length + ' of ' + checklist.length + ' done' })),
-      el('div', { class: 'card-pad stack' },
-        checkList,
-        el('div', { class: 'row' }, newItem, el('button', { class: 'btn ghost', onClick: addItem, text: 'Add item' })),
-        el('p', { class: 'small muted', text: 'Generic preparation list, not legal advice. Edit it for this case. Tick items as you finish them.' })));
+    const checkBlock = el('div', null,
+      el('div', { class: 'row' }, el('h3', { text: 'Filing checklist' }), el('span', { class: 'small muted', text: checklist.filter(function (i) { return i.done; }).length + ' of ' + checklist.length + ' done' })),
+      el('div', { class: 'mt-8' }, checkList),
+      el('div', { class: 'row mt-8' }, newItem, el('button', { class: 'btn ghost', onClick: addItem, text: 'Add item' })),
+      el('p', { class: 'small muted mt-8', text: 'Generic preparation list, not legal advice. Edit it for this case. Tick items as you finish them.' }));
 
-    view.appendChild(el('div', { class: 'grid-2 mt-16' }, draftCard, checkCard));
+    view.appendChild(el('details', { class: 'card fold mt-16' },
+      el('summary', null, 'More tools: client update draft, filing checklist'),
+      el('div', { class: 'fold-body stack' }, draftBlock, checkBlock)));
 
     /* History */
     const hist = (m.history || []).slice().sort(function (a, b) { return (b.at || '').localeCompare(a.at || ''); });
@@ -2113,8 +2241,84 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     S.appointments.forEach(function (a) { if (a.date === iso) out.push({ kind: 'appt', item: a }); });
     return out;
   }
+  function renderCalendarAgenda(view) {
+    const today = todayISO();
+    const end = CW.addDays(today, 13);
+    const conflicts = CW.findConflicts(S.appointments).filter(function (c) { return c.a.date >= today && c.a.date <= end; });
+    const appts = S.appointments.filter(function (a) { return a.date >= today && a.date <= end; });
+    const dls = S.deadlines.filter(function (d) { return d.dueDate >= today && d.dueDate <= end; });
+    const undated = S.deadlines.filter(function (d) { return !d.dueDate; });
+    let count = 0;
+
+    view.appendChild(el('div', { class: 'page-actions' },
+      el('div', { class: 'left' },
+        el('div', { class: 'filter-bar', role: 'group', 'aria-label': 'Calendar view' },
+          el('button', { class: 'filter-chip active', type: 'button', text: 'Next 14 days' }),
+          el('button', { class: 'filter-chip', type: 'button', text: 'Month', onClick: function () { ui.cal.mode = 'month'; render(); } }))),
+      el('div', { class: 'right' },
+        el('button', { class: 'btn primary', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'),
+        el('button', { class: 'btn ghost', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 15), 'Add deadline'),
+        el('button', { class: 'btn ghost', onClick: downloadICS }, CW.icon('download', 15), 'Download .ics'))));
+
+    if (conflicts.length) {
+      view.appendChild(el('div', { class: 'callout warn small strip' },
+        el('strong', { text: 'Overlap (' + conflicts.length + '): ' }),
+        el('span', { text: conflicts.map(function (c) { return CW.fmtDateShort(c.a.date) + ': "' + c.a.title.replace(' (SAMPLE)', '') + '" (' + c.a.start + '–' + c.a.end + ') overlaps "' + c.b.title.replace(' (SAMPLE)', '') + '" (' + c.b.start + '–' + c.b.end + ')'; }).join(' | ') })));
+    }
+
+    const nodes = [];
+    for (let off = 0; off <= 13; off++) {
+      const iso = CW.addDays(today, off);
+      const entries = [];
+      dls.forEach(function (d) { if (d.dueDate === iso) entries.push({ t: '00:00', kind: 'deadline', item: d }); });
+      appts.forEach(function (a) { if (a.date === iso) entries.push({ t: a.start || '23:59', kind: 'appt', item: a }); });
+      if (!entries.length) continue;
+      entries.sort(function (x, y) { return x.t.localeCompare(y.t); });
+      const rel = off === 0 ? 'Today' : off === 1 ? 'Tomorrow' : 'in ' + off + ' days';
+      nodes.push(el('div', { class: 'agenda-day' }, el('span', { text: CW.fmtDate(iso, { weekday: 'long' }) }), el('span', { class: 'muted', text: rel })));
+      entries.forEach(function (e) {
+        count++;
+        if (e.kind === 'deadline') {
+          const d = e.item; const st = CW.deadlineState(d);
+          nodes.push(el('div', { class: 'item-row' },
+            el('div', { class: 'item-main' },
+              el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: 'Due' }), el('span', { text: d.title }), sampleBadge(d), ' ', statusBadge(d)),
+              el('div', { class: 'item-meta', text: (d.kind === 'Internal deadline' ? 'Internal target' : 'Court filing deadline') + ' · ' + matterTitle(d.matterId) + ' · ' + CW.sourceText(d) }),
+              st.confirmed ? null : el('div', { class: 'row mt-8' }, badge('No countdown until confirmed', 'neutral'))),
+            el('div', { class: 'td-actions' },
+              (!st.confirmed && d.dueDate && CW.deadlineHasSource(d)) ? el('button', { class: 'btn small gold', text: 'Confirm', onClick: function () { openConfirmDeadline(d.id); } }) : null,
+              el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openDeadlineForm(d); } }))));
+        } else {
+          const a = e.item;
+          const cs = conflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
+          nodes.push(el('div', { class: 'item-row' },
+            el('div', { class: 'item-main' },
+              el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: a.start ? a.start + (a.end ? '–' + a.end : '') : 'All day' }), el('span', { text: a.title }), sampleBadge(a), ' ', typeBadge(a.type)),
+              el('div', { class: 'item-meta', text: matterTitle(a.matterId) + (a.location ? ' · ' + a.location : '') }),
+              cs.length ? el('div', { class: 'row mt-8' }, cs.map(function (x) { const other = x.a.id === a.id ? x.b : x.a; return badge('Overlaps ' + other.title + ' (' + other.start + '–' + other.end + ')', 'overdue'); })) : null),
+            el('div', { class: 'td-actions' },
+              el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openAppointmentForm(a); } }))));
+        }
+      });
+    }
+
+    view.appendChild(el('section', { class: 'card' },
+      el('div', { class: 'panel-head' },
+        el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Next 14 days' })),
+        el('span', { class: 'count-pill', text: String(count) })),
+      nodes.length ? el('div', null, nodes) : emptyBox('Nothing scheduled in the next 14 days.', 'Add a hearing, meeting, task, or deadline.'),
+      el('div', { class: 'panel-foot' }, 'Confirmed and UNVERIFIED dated deadlines are both shown. Only confirmed ones get reminders and alerts.')));
+
+    if (undated.length) {
+      view.appendChild(el('div', { class: 'callout warn small strip mt-16' },
+        el('strong', { text: 'No date yet (' + undated.length + '): ' }),
+        el('span', { text: 'Deadlines without a date cannot appear on the calendar. ' }),
+        el('button', { class: 'link-btn', type: 'button', text: 'Open the list', onClick: function () { ui.deadlineFilter = 'nodate'; go('#/deadlines'); } })));
+    }
+  }
   function renderCalendar(view) {
     const today = todayISO();
+    if ((ui.cal.mode || 'agenda') === 'agenda') { renderCalendarAgenda(view); return; }
     const y = ui.cal.y, m = ui.cal.m;
     const ym = y + '-' + pad2(m + 1);
     const monthLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(y, m, 1)));
@@ -2122,17 +2326,18 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
       let mm = ui.cal.m + delta, yy = ui.cal.y;
       if (mm < 0) { mm = 11; yy--; }
       if (mm > 11) { mm = 0; yy++; }
-      ui.cal = { y: yy, m: mm, day: null };
+      ui.cal = { y: yy, m: mm, day: null, mode: 'month' };
       render();
     }
     view.appendChild(el('div', { class: 'page-actions' },
       el('div', { class: 'left' },
-        el('button', { class: 'btn ghost small', 'aria-label': 'Previous month', onClick: function () { shiftMonth(-1); } }, CW.icon('chevL', 15)),
-        el('button', { class: 'btn ghost small', text: 'Today', onClick: function () { ui.cal = { y: parseInt(today.slice(0, 4), 10), m: parseInt(today.slice(5, 7), 10) - 1, day: today }; render(); } }),
-        el('button', { class: 'btn ghost small', 'aria-label': 'Next month', onClick: function () { shiftMonth(1); } }, CW.icon('chevR', 15))),
+        el('div', { class: 'filter-bar', role: 'group', 'aria-label': 'Calendar view' },
+          el('button', { class: 'filter-chip', type: 'button', text: 'Next 14 days', onClick: function () { ui.cal.mode = 'agenda'; render(); } }),
+          el('button', { class: 'filter-chip active', type: 'button', text: 'Month' }))),
       el('div', { class: 'right' },
-        el('button', { class: 'btn primary', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add calendar item'),
-        el('button', { class: 'btn ghost', onClick: downloadICS }, CW.icon('download', 15), 'Download calendar file (.ics)'))));
+        el('button', { class: 'btn primary', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'),
+        el('button', { class: 'btn ghost', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 15), 'Add deadline'),
+        el('button', { class: 'btn ghost', onClick: downloadICS }, CW.icon('download', 15), 'Download .ics'))));
 
     const monthConflicts = CW.findConflicts(S.appointments).filter(function (c) { return (c.a.date || '').slice(0, 7) === ym; });
     if (monthConflicts.length) {
@@ -2174,7 +2379,13 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
       grid.appendChild(cell);
     }
     view.appendChild(el('section', { class: 'card' },
-      el('div', { class: 'cal-toolbar' }, el('span', { class: 'cal-month', text: monthLabel }), el('span', { class: 'small muted', text: 'Select a day number to see its items below.' })),
+      el('div', { class: 'cal-toolbar' },
+        el('div', { class: 'row' },
+          el('button', { class: 'btn ghost small', 'aria-label': 'Previous month', title: 'Previous month', onClick: function () { shiftMonth(-1); } }, CW.icon('chevL', 15)),
+          el('span', { class: 'cal-month', text: monthLabel }),
+          el('button', { class: 'btn ghost small', 'aria-label': 'Next month', title: 'Next month', onClick: function () { shiftMonth(1); } }, CW.icon('chevR', 15)),
+          el('button', { class: 'btn ghost small', text: 'Today', onClick: function () { ui.cal = { y: parseInt(today.slice(0, 4), 10), m: parseInt(today.slice(5, 7), 10) - 1, day: today, mode: 'month' }; render(); } })),
+        el('span', { class: 'small muted', text: 'Select a day number to see its items below.' })),
       grid,
       el('div', { class: 'cal-legend' },
         el('span', null, el('span', { class: 'dot deadline' }), 'Confirmed deadline'),
@@ -2213,7 +2424,7 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
             el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openAppointmentForm(a); } })));
       })) : emptyBox('No items on this day.', 'Add a calendar item or a dated deadline for this date.');
       view.appendChild(el('section', { class: 'card mt-16' },
-        el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Items on ' + CW.fmtDate(day) })), el('button', { class: 'btn small ghost', onClick: function () { openAppointmentForm(null, { date: day }); } }, 'Add item')),
+        el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Items on ' + CW.fmtDate(day) })), el('button', { class: 'btn small ghost', onClick: function () { openAppointmentForm(null, { date: day }); } }, 'Add hearing / meeting')),
         body));
     }
   }
@@ -2279,8 +2490,8 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
       nodate: withState.filter(function (x) { return !x.d.dueDate; }).length
     };
     const filters = [
-      { id: 'all', label: 'All', n: counts.all }, { id: 'needs', label: 'Needs action', n: counts.needs },
-      { id: 'confirmed', label: 'Confirmed', n: counts.confirmed }, { id: 'unverified', label: 'UNVERIFIED', n: counts.unverified }, { id: 'nodate', label: 'No date', n: counts.nodate }
+      { id: 'all', label: 'All', n: counts.all }, { id: 'needs', label: 'Needs you', n: counts.needs },
+      { id: 'confirmed', label: 'Confirmed', n: counts.confirmed }, { id: 'unverified', label: 'UNVERIFIED', n: counts.unverified }, { id: 'nodate', label: 'No date yet', n: counts.nodate }
     ];
     const filterBar = el('div', { class: 'filter-bar' }, filters.map(function (f) {
       return el('button', { class: 'filter-chip' + (ui.deadlineFilter === f.id ? ' active' : ''), onClick: function () { ui.deadlineFilter = f.id; render(); } }, el('span', { text: f.label }), el('span', { class: 'n', text: String(f.n) }));
@@ -2304,101 +2515,69 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     });
     view.appendChild(el('section', { class: 'card' }, deadlineTable(list, { showMatter: true, emptyTitle: 'No deadlines match this filter.', emptyHint: 'Add a deadline. New deadlines start as UNVERIFIED.' })));
 
-    /* Deadline checker */
-    const ruleOptions = [{ value: '', label: 'Choose a rule...' }];
-    S.ruleTemplates.forEach(function (r) { ruleOptions.push({ value: r.id, label: '[SAMPLE - NOT A REAL RULE] ' + r.name }); });
-    S.customRules.forEach(function (r) { ruleOptions.push({ value: r.id, label: r.name + ' — ' + r.periodDays + ' days (' + (r.verifiedByLawyer ? 'source checked by you' : 'source NOT verified') + ')' }); });
-    const ruleSelect = el('select', { id: 'checker-rule' }, ruleOptions.map(function (o) { return el('option', { value: o.value, text: o.label }); }));
-    ruleSelect.value = ui.checker.ruleId || '';
-    ruleSelect.addEventListener('change', function () { ui.checker.ruleId = ruleSelect.value; ui.checker.result = null; render(); });
-    const startInput = el('input', { type: 'date', id: 'checker-start', value: ui.checker.start || '' });
-    startInput.addEventListener('change', function () { ui.checker.start = startInput.value; });
-    const checkerBody = [el('p', { class: 'small muted', text: 'Suggests a date from a rule you choose. Sample rules cannot compute dates. A suggested date is a DRAFT PREVIEW: it is not saved until you create a deadline, and that deadline stays UNVERIFIED until you confirm it.' })];
-    checkerBody.push(el('div', { class: 'checker-form mt-12' },
-      el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'checker-rule', text: 'Rule' }), ruleSelect),
-      el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'checker-start', text: 'Start date (for example, date of receipt)' }), startInput),
-      el('div', { class: 'row' },
-        el('button', { class: 'btn primary', onClick: runCheckerPreview, text: 'Preview suggested date' }),
-        el('button', { class: 'btn ghost', onClick: openCustomRuleForm }, CW.icon('plus', 14), 'Add your own rule'))));
-    const res = ui.checker.result;
-    if (res) {
-      if (res.kind === 'blocked') checkerBody.push(el('div', { class: 'callout warn mt-12', text: res.msg }));
-      else if (res.kind === 'error') checkerBody.push(el('div', { class: 'callout danger mt-12', text: res.msg }));
-      else {
-        checkerBody.push(el('div', { class: 'callout warn mt-12' },
-          el('div', null, badge('DRAFT PREVIEW - UNVERIFIED', 'unverified')),
-          el('p', { class: 'mt-8', text: 'Suggested date: ' + CW.fmtDate(res.date) }),
-          el('p', { class: 'small mt-8', text: 'Rule: ' + res.ruleName + ' — ' + res.periodDays + ' calendar days. Start date: ' + CW.fmtDate(res.start) + '. Source: ' + res.source + (res.verified ? ' (source checked by you)' : ' (source NOT verified)') + '.' }),
-          el('p', { class: 'small mt-8', text: 'Simple addition only. Day-counting rules, weekends, and holidays are NOT applied. Check the rule and the date yourself.' }),
-          el('div', { class: 'row mt-12' },
-            el('button', { class: 'btn gold small', onClick: function () { openDeadlineForm(null, { title: '', dueDate: res.date, sourceType: 'rule', sourceDoc: res.ruleName, sourcePage: '', reminders: '7,3,1,0' }); } }, 'Create UNVERIFIED deadline from this preview'),
-            el('button', { class: 'btn ghost small', text: 'Discard preview', onClick: function () { ui.checker.result = null; render(); } }))));
-      }
-    }
-    view.appendChild(el('section', { class: 'card mt-16' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('clock', 18)), el('span', { text: 'Deadline checker' }))),
-      el('div', { class: 'card-pad' }, checkerBody),
-      el('div', { class: 'panel-foot' }, 'Rule data loaded in this prototype is UNVERIFIED. Research is pending.')));
+    /* Rules are not loaded: say so plainly instead of showing a checker that cannot compute. */
+    view.appendChild(el('div', { class: 'callout info small strip mt-16' },
+      el('strong', { text: 'No rule data loaded. ' }),
+      el('span', { text: 'No court period is verified, so the app does not compute dates. Check the rule yourself and enter the date. ' }),
+      el('button', { class: 'link-btn', type: 'button', text: 'Rule tools in Backup & settings', onClick: function () { go('#/settings'); } })));
 
-    /* Rules list */
-    const rules = S.ruleTemplates.concat(S.customRules);
-    view.appendChild(el('section', { class: 'card mt-16' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'Rules loaded' })), badge('Research pending', 'unverified')),
-      el('div', { class: 'card-pad' }, rules.map(function (r) {
-        const isSample = !!r.sample;
-        return el('div', { class: 'rule-row' },
-          el('div', { class: 'item-main' },
-            el('div', { class: 'item-title' }, el('span', { text: r.name }), ' ', isSample ? badge('SAMPLE - NOT A REAL RULE', 'sample') : badge('Lawyer-entered', 'info'), ' ', r.periodDays ? badge(r.periodDays + ' days', 'neutral') : badge('No period loaded', 'unverified')),
-            el('div', { class: 'item-meta', text: (isSample ? 'Placeholder only. No period, date, or citation is loaded. ' : '') + 'Source: ' + (r.source || 'not recorded') + (r.startEvent ? ' · Starts from: ' + r.startEvent : '') })),
-          isSample ? null : el('button', { class: 'btn small ghost', title: 'Delete rule', 'aria-label': 'Delete rule', onClick: function () { deleteCustomRule(r.id); } }, CW.icon('trash', 14)));
-      }))));
+    /* Reminder schedule, calendar file, digest draft */
+    view.appendChild(remindersSection());
   }
 
   /* ---------------- Notices ---------------- */
   function renderNotices(view) {
     view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' }, el('p', { class: 'lede', text: 'Prototype: add notices by hand. Gmail reading is not connected here. Reading email later needs your approval, and the text is always treated as data only.' })),
+      el('div', { class: 'left' }, el('p', { class: 'lede', text: 'Type in each notice by hand. From a notice you can create a deadline or a calendar entry with one click: the case, the date received, and the source carry over. Quoted text is data only.' })),
       el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openNoticeForm(); } }, CW.icon('plus', 15), 'Add notice'))));
-    const list = S.notices.slice().sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
-    if (!list.length) { view.appendChild(el('div', { class: 'card' }, emptyBox('No court notices recorded yet.', 'Record each notice you receive by email, personal filing, or mail.'))); return; }
-    view.appendChild(el('section', { class: 'card' }, list.map(function (n) {
-      return el('div', { class: 'notice-item' },
-        el('div', { class: 'notice-head' },
-          el('div', { class: 'item-main' },
-            el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), sampleBadge(n), n.isNew ? badge('NEW', 'info') : null),
-            el('div', { class: 'item-meta', text: n.channel + ' · received ' + CW.fmtDateShort(n.receivedAt) + ' · ' + matterTitle(n.matterId) + ' · from: ' + (n.sender || 'not recorded') })),
-          el('div', { class: 'row' },
-            el('a', { class: 'btn small ghost', href: '#/matters/' + n.matterId, text: 'Matter' }),
-            el('button', { class: 'btn small ghost', text: n.isNew ? 'Mark read' : 'Mark new', onClick: function () { toggleNoticeRead(n.id); } }),
-            el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openNoticeForm(n); } }),
-            el('button', { class: 'btn small ghost', title: 'Delete record', 'aria-label': 'Delete notice', onClick: function () { deleteNotice(n.id); } }, CW.icon('trash', 14)))),
-        el('div', { class: 'notice-snippet', text: n.snippet || '(No notice text recorded.)' }),
-        el('div', { class: 'small muted mt-8', text: 'Source: ' + (n.sourceDoc || 'not recorded') + (n.sourcePage ? ', p. ' + n.sourcePage : n.sourceDoc ? ', page unknown' : '') + (n.sample ? ' · SAMPLE record (fake data)' : '') }));
-    })));
-  }
 
-  /* ---------------- Service log ---------------- */
-  function renderService(view) {
+    const list = S.notices.slice().sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
+    if (!list.length) {
+      view.appendChild(el('div', { class: 'card' }, emptyBox('No notices recorded yet.', 'Record each notice you receive by email, personal filing, or mail.')));
+    } else {
+      view.appendChild(el('section', { class: 'card' }, list.map(function (n) {
+        return el('div', { class: 'notice-item' },
+          el('div', { class: 'notice-head' },
+            el('div', { class: 'item-main' },
+              el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), sampleBadge(n), n.isNew ? badge('NEW', 'info') : null),
+              el('div', { class: 'item-meta', text: n.channel + ' · received ' + CW.fmtDateShort(n.receivedAt) + ' · ' + matterTitle(n.matterId) + ' · from: ' + (n.sender || 'not recorded') })),
+            el('div', { class: 'row' },
+              el('button', { class: 'btn small gold', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
+              el('button', { class: 'btn small ghost', text: 'Add to calendar', onClick: function () { addNoticeToCalendar(n); } }),
+              el('a', { class: 'btn small ghost', href: '#/matters/' + n.matterId, text: 'Open case' }),
+              el('button', { class: 'btn small ghost', text: n.isNew ? 'Mark read' : 'Mark new', onClick: function () { toggleNoticeRead(n.id); } }),
+              el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openNoticeForm(n); } }),
+              el('button', { class: 'btn small ghost', title: 'Delete record', 'aria-label': 'Delete notice', onClick: function () { deleteNotice(n.id); } }, CW.icon('trash', 14)))),
+          el('div', { class: 'notice-snippet', text: n.snippet || '(No notice text recorded.)' }),
+          el('div', { class: 'small muted mt-8', text: 'Source: ' + (n.sourceDoc || 'not recorded') + (n.sourcePage ? ', p. ' + n.sourcePage : n.sourceDoc ? ', page unknown' : '') + (n.sample ? ' · SAMPLE record (fake data)' : '') }));
+      })));
+    }
+
+    /* Proof of receipt: merged from the old Service log view */
+    const logs = S.serviceLogs.slice().sort(function (a, b) { return (b.whenReceived || '').localeCompare(a.whenReceived || ''); });
+    view.appendChild(el('h2', { class: 'section-title mt-16' }, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'Proof of receipt (' + logs.length + ')' })));
     view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' }, el('p', { class: 'lede', text: 'Records how and when a notice reached you. It records receipt only. The app does not prove that a period has started. Check the rule yourself before relying on any date.' })),
-      el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openServiceForm(); } }, CW.icon('plus', 15), 'Add service entry'))));
-    const list = S.serviceLogs.slice().sort(function (a, b) { return (b.whenReceived || '').localeCompare(a.whenReceived || ''); });
-    if (!list.length) { view.appendChild(el('div', { class: 'card' }, emptyBox('No service entries yet.', 'Record how and when a notice reached you (email, personal filing, or mail).'))); return; }
-    view.appendChild(el('section', { class: 'card' }, el('div', { class: 'table-wrap' }, el('table', { class: 'table' },
-      el('thead', null, el('tr', null, el('th', { text: 'Matter' }), el('th', { text: 'How received' }), el('th', { text: 'Date received' }), el('th', { text: 'Source' }), el('th', { text: 'Linked notice' }), el('th', { text: 'Note' }), el('th', { text: 'Actions' }))),
-      el('tbody', null, list.map(function (s) {
-        const n = S.notices.find(function (x) { return x.id === s.noticeId; });
-        return el('tr', null,
-          el('td', null, el('a', { href: '#/matters/' + s.matterId }, matterTitle(s.matterId)), ' ', sampleBadge(s)),
-          el('td', { text: s.how }),
-          el('td', { text: CW.fmtDateShort(s.whenReceived) }),
-          el('td', { class: 'small', text: (s.sourceDoc || 'Not recorded') + (s.sourcePage ? ', p. ' + s.sourcePage : '') }),
-          el('td', { class: 'small', text: n ? n.subject : '—' }),
-          el('td', { class: 'small' }, el('span', { text: s.note || '—' }), el('div', { class: 'mt-8' }, badge('Receipt only', 'unverified'))),
-          el('td', null, el('div', { class: 'td-actions' },
-            el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openServiceForm(s); } }),
-            el('button', { class: 'btn small ghost', title: 'Delete record', 'aria-label': 'Delete service entry', onClick: function () { deleteService(s.id); } }, CW.icon('trash', 14)))));
-      }))))));
+      el('div', { class: 'left' }, el('span', { class: 'small muted', text: 'How and when each notice reached you. Receipt only: the app does not prove when a period starts.' })),
+      el('div', { class: 'right' }, el('button', { class: 'btn ghost', onClick: function () { openServiceForm(); } }, CW.icon('plus', 15), 'Add proof of receipt'))));
+    if (!logs.length) {
+      view.appendChild(el('div', { class: 'card' }, emptyBox('No proof of receipt yet.', 'Record how and when a notice reached you (email, personal filing, or mail).')));
+    } else {
+      view.appendChild(el('section', { class: 'card' }, el('div', { class: 'table-wrap' }, el('table', { class: 'table' },
+        el('thead', null, el('tr', null, el('th', { text: 'Case' }), el('th', { text: 'How received' }), el('th', { text: 'Date received' }), el('th', { text: 'Source' }), el('th', { text: 'Linked notice' }), el('th', { text: 'Note' }), el('th', { text: 'Actions' }))),
+        el('tbody', null, logs.map(function (s) {
+          const n = S.notices.find(function (x) { return x.id === s.noticeId; });
+          return el('tr', null,
+            el('td', null, el('a', { href: '#/matters/' + s.matterId }, matterTitle(s.matterId)), ' ', sampleBadge(s)),
+            el('td', { text: s.how }),
+            el('td', { text: CW.fmtDateShort(s.whenReceived) }),
+            el('td', { class: 'small', text: (s.sourceDoc || 'Not recorded') + (s.sourcePage ? ', p. ' + s.sourcePage : '') }),
+            el('td', { class: 'small', text: n ? n.subject : '—' }),
+            el('td', { class: 'small' }, el('span', { text: s.note || '—' }), el('div', { class: 'mt-8' }, badge('Receipt only', 'unverified'))),
+            el('td', null, el('div', { class: 'td-actions' },
+              el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openServiceForm(s); } }),
+              el('button', { class: 'btn small ghost', title: 'Delete record', 'aria-label': 'Delete receipt entry', onClick: function () { deleteService(s.id); } }, CW.icon('trash', 14)))));
+        }))))));
+    }
   }
 
   /* ---------------- Documents ---------------- */
@@ -2528,77 +2707,60 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
     CW.download('casewatch-calendar-' + todayISO() + '.ics', res.text, 'text/calendar');
     toast('Calendar file downloaded: ' + res.included + ' dated item(s). ' + res.skipped + ' item(s) without a date were left out.', res.unverifiedIncluded ? 'warn' : 'ok');
   }
-  function renderReminders(view) {
+  function remindersSection() {
     const today = todayISO();
-    const digest = CW.buildDigest(S, today);
     const entries = buildReminderEntries(S, today, 14);
     const overdue = S.deadlines.filter(function (d) { return CW.deadlineState(d).confirmed && d.dueDate && CW.diffDays(d.dueDate, today) < 0; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
     const unverified = S.deadlines.filter(function (d) { return !CW.deadlineState(d).confirmed; });
-    const s = S.settings || {};
-
-    view.appendChild(el('div', { class: 'callout info' }, CW.icon('bell', 15), ' ',
-      el('strong', { text: 'Prototype limits: ' }),
-      el('span', { text: 'This page shows reminders in the app, a draft email digest (never sent), and a downloadable calendar file (.ics). No email or text message is sent or scheduled. Check the dashboard while the app is open, and import the .ics file into your calendar app for alerts.' })));
-
-    const left = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('mail', 18)), el('span', { text: 'Daily email digest' })), badge('DRAFT - NOT SENT', 'draft')),
-      el('div', { class: 'card-pad stack' },
-        el('div', { class: 'callout warn small', text: 'Preview only. No email is sent or scheduled. Configured recipient: ' + (s.digestEmail || '(not set)') + ' at ' + (s.digestTime || '08:00') + ' Asia/Manila. Change these in Settings. Sending will need a later, approved step.' }),
-        el('pre', { class: 'code-block', text: digest })),
-      el('div', { class: 'panel-foot' },
-        el('button', { class: 'btn primary small', onClick: function () { CW.copyText(CW.buildDigest(S, todayISO())).then(function () { toast('Digest draft copied. Nothing was sent.'); }, function () { toast('Copy failed. Select the text and copy it by hand.', 'error'); }); } }, CW.icon('copy', 14), 'Copy digest draft'),
-        el('button', { class: 'btn ghost small', onClick: downloadICS }, CW.icon('download', 14), 'Download calendar file (.ics)')));
-
-    const schedRows = [];
-    if (overdue.length) {
-      schedRows.push(el('div', { class: 'item-row' }, el('div', { class: 'item-main' }, el('div', { class: 'item-title' }, el('span', { text: 'OVERDUE confirmed deadline(s)' }), ' ', badge(String(overdue.length), 'overdue')), el('div', { class: 'item-meta', text: overdue.map(function (d) { return d.title + ' (' + CW.fmtDateShort(d.dueDate) + ')'; }).join(' · ') }))));
-    }
+    const rows = [];
+    overdue.forEach(function (d) {
+      rows.push(el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
+        el('div', { class: 'item-main' },
+          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time overdue', text: 'OVERDUE' }), el('span', { text: d.title }), sampleBadge(d)),
+          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + ' · was due ' + CW.fmtDateShort(d.dueDate) + ' · ' + CW.sourceText(d) })),
+        el('div', { class: 'item-side' }, dueChip(d.dueDate, today))));
+    });
     entries.forEach(function (e) {
-      schedRows.push(el('div', { class: 'item-row' },
+      rows.push(el('a', { class: 'item-row', href: '#/matters/' + e.matterId },
         el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { text: e.title }), e.sample ? sampleBadge(e) : null),
-          el('div', { class: 'item-meta', text: 'Reminder: ' + (e.offset === 0 ? 'morning of' : e.offset + ' day' + (e.offset > 1 ? 's' : '') + ' before') + ' · ' + e.itemType + ' on ' + CW.fmtDateShort(e.itemDate) + ' · ' + matterTitle(e.matterId) })),
-        el('div', { class: 'item-side' }, el('span', { class: 'date-small', text: CW.fmtDateShort(e.date) }), e.date === today ? badge('TODAY', 'gold') : null, e.missingMatter ? badge('Matter missing', 'danger') : null)));
+          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: CW.fmtDateShort(e.date) }), el('span', { text: e.title }), e.sample ? sampleBadge(e) : null),
+          el('div', { class: 'item-meta', text: (e.offset === 0 ? 'Morning of' : e.offset + ' day' + (e.offset > 1 ? 's' : '') + ' before') + ' · ' + e.itemType + ' on ' + CW.fmtDateShort(e.itemDate) + ' · ' + matterTitle(e.matterId) })),
+        el('div', { class: 'item-side' }, e.date === today ? badge('TODAY', 'gold') : null, e.missingMatter ? badge('Case missing', 'danger') : null)));
     });
-    const right = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('bell', 18)), el('span', { text: 'Reminder schedule (next 14 days)' })), el('span', { class: 'count-pill', text: String(entries.length) })),
-      schedRows.length ? el('div', null, schedRows) : emptyBox('No reminders in the next 14 days.', 'Reminders come from confirmed deadlines and dated calendar items with reminder days set.'));
-
-    const unvRows = unverified.map(function (d) {
-      return el('div', { class: 'item-row' },
-        el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { text: d.title }), ' ', sampleBadge(d), ' ', statusBadge(d)),
-          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + ' · ' + CW.deadlineState(d).reasons.join('; ') })),
-        el('div', { class: 'item-side' }, (d.dueDate && CW.deadlineHasSource(d)) ? el('button', { class: 'btn small gold', text: 'Confirm', onClick: function () { openConfirmDeadline(d.id); } }) : null, el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openDeadlineForm(d); } })));
-    });
-    const noRem = el('section', { class: 'card mt-16' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('alert', 18)), el('span', { text: 'No reminders until confirmed' })), el('span', { class: 'count-pill', text: String(unverified.length) })),
-      unvRows.length ? el('div', null, unvRows) : emptyBox('All recorded deadlines are confirmed.', 'UNVERIFIED deadlines get no reminders and no calendar alerts.'),
-      el('div', { class: 'panel-foot' }, 'UNVERIFIED deadlines never count as confirmed. Dated ones appear on the calendar and in the .ics file with a warning label.'));
-
-    view.appendChild(el('div', { class: 'grid-2 mt-16' }, left, el('div', { class: 'stack' }, right, noRem)));
+    const digest = CW.buildDigest(S, today);
+    const wrap = el('section', { class: 'card mt-16' },
+      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('bell', 18)), el('span', { text: 'Reminders in the next 14 days' })), el('span', { class: 'count-pill', text: String(rows.length) })),
+      el('div', { class: 'panel-note' }, 'Reminders show only while this app is open. Nothing is emailed. For phone alerts, download the .ics file and import it into your calendar app.'),
+      rows.length ? el('div', null, rows) : emptyBox('No reminders in the next 14 days.', 'Reminders come from confirmed deadlines and dated calendar items that have reminder days set.'),
+      el('div', { class: 'panel-foot' },
+        el('span', { text: unverified.length ? unverified.length + ' UNVERIFIED deadline(s) get no reminders and no alerts.' : 'Only confirmed deadlines and dated entries get reminders and alerts.' }),
+        el('span', { class: 'row' },
+          el('button', { class: 'btn ghost small', type: 'button', onClick: downloadICS }, CW.icon('download', 14), 'Download .ics'),
+          el('button', { class: 'btn ghost small', type: 'button', onClick: function () { CW.copyText(CW.buildDigest(S, todayISO())).then(function () { toast('Digest draft copied. Nothing was sent.'); }, function () { toast('Copy failed. Select the text and copy it by hand.', 'error'); }); } }, CW.icon('copy', 14), 'Copy digest draft'))));
+    const details = el('details', { class: 'card fold mt-16' },
+      el('summary', null, 'Email digest draft (preview only — never sent)'),
+      el('div', { class: 'fold-body' },
+        el('p', { class: 'small muted', text: 'A plain-text preview for today. No email is sent or scheduled. Recipient and time can be changed in Backup & settings.' }),
+        el('pre', { class: 'code-block mt-8', text: digest })));
+    return el('div', null, wrap, details);
   }
 
   /* ---------------- Court links ---------------- */
-  function renderLinks(view) {
-    view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' }, el('p', { class: 'lede', text: 'Official court status pages only. No links are preloaded because research could not verify them. Add a link only after you open it and check it yourself.' })),
-      el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openLinkForm(); } }, CW.icon('plus', 15), 'Add court link'))));
-    if (!S.courtLinks.length) {
-      view.appendChild(el('div', { class: 'card' }, emptyBox('No court links saved yet.', 'When you confirm an official case-status page, add it here with the "checked by lawyer" box ticked.')));
-      return;
-    }
-    view.appendChild(el('div', { class: 'stack' }, S.courtLinks.map(function (l) {
-      return el('section', { class: 'card card-pad' },
-        el('div', { class: 'row' },
-          el('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer', text: l.label }),
-          l.checkedByLawyer ? badge('Checked by lawyer', 'confirmed') : badge('UNVERIFIED', 'unverified'),
-          el('span', { class: 'spacer' }),
+  function linksCard() {
+    const body = S.courtLinks.length ? el('div', null, S.courtLinks.map(function (l) {
+      return el('div', { class: 'item-row' },
+        el('div', { class: 'item-main' },
+          el('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer', text: l.label }), ' ', l.checkedByLawyer ? badge('Checked by lawyer', 'confirmed') : badge('UNVERIFIED', 'unverified'),
+          el('div', { class: 'item-meta', text: l.url + (l.note ? ' · ' + l.note : '') })),
+        el('div', { class: 'td-actions' },
           el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openLinkForm(l); } }),
-          el('button', { class: 'btn small ghost', title: 'Delete link', 'aria-label': 'Delete link', onClick: function () { deleteLink(l.id); } }, CW.icon('trash', 14))),
-        el('div', { class: 'small muted mt-8', text: l.url }),
-        l.note ? el('div', { class: 'small mt-8', text: l.note }) : null);
-    })));
+          el('button', { class: 'btn small ghost', title: 'Delete link', 'aria-label': 'Delete link', onClick: function () { deleteLink(l.id); } }, CW.icon('trash', 14))));
+    })) : emptyBox('No court links saved yet.', 'Add a link only after you open it and check it yourself. No links are preloaded because research could not verify them.');
+    return el('section', { class: 'card' },
+      el('div', { class: 'panel-head' },
+        el('h2', null, el('span', { class: 'head-ico' }, CW.icon('link', 18)), el('span', { text: 'Court links (checked by you)' })),
+        el('button', { class: 'btn small ghost', onClick: function () { openLinkForm(); } }, CW.icon('plus', 14), 'Add court link')),
+      body);
   }
 
   /* ---------------- Settings & backup ---------------- */
@@ -2678,44 +2840,79 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
       }
     });
   }
+  function ruleToolsCard() {
+    const ruleOptions = [{ value: '', label: 'Choose a rule...' }];
+    S.ruleTemplates.forEach(function (r) { ruleOptions.push({ value: r.id, label: '[SAMPLE - NOT A REAL RULE] ' + r.name }); });
+    S.customRules.forEach(function (r) { ruleOptions.push({ value: r.id, label: r.name + ' — ' + r.periodDays + ' days (' + (r.verifiedByLawyer ? 'source checked by you' : 'source NOT verified') + ')' }); });
+    const ruleSelect = el('select', { id: 'checker-rule' }, ruleOptions.map(function (o) { return el('option', { value: o.value, text: o.label }); }));
+    ruleSelect.value = ui.checker.ruleId || '';
+    ruleSelect.addEventListener('change', function () { ui.checker.ruleId = ruleSelect.value; ui.checker.result = null; render(); });
+    const startInput = el('input', { type: 'date', id: 'checker-start', value: ui.checker.start || '' });
+    startInput.addEventListener('change', function () { ui.checker.start = startInput.value; });
+    const body = [];
+    body.push(el('p', { class: 'small muted', text: 'Optional helper. No court rule is verified yet, so the app never computes a date you can rely on. Use this only with a rule you checked against an official source yourself. A preview is a draft: the deadline it creates stays UNVERIFIED until you confirm it.' }));
+    body.push(el('div', { class: 'checker-form mt-12' },
+      el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'checker-rule', text: 'Rule' }), ruleSelect),
+      el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'checker-start', text: 'Start date (for example, date of receipt)' }), startInput),
+      el('div', { class: 'row' },
+        el('button', { class: 'btn primary', onClick: runCheckerPreview, text: 'Preview suggested date' }),
+        el('button', { class: 'btn ghost', onClick: openCustomRuleForm }, CW.icon('plus', 14), 'Add your own rule'))));
+    const res = ui.checker.result;
+    if (res) {
+      if (res.kind === 'blocked') body.push(el('div', { class: 'callout warn mt-12', text: res.msg }));
+      else if (res.kind === 'error') body.push(el('div', { class: 'callout danger mt-12', text: res.msg }));
+      else {
+        body.push(el('div', { class: 'callout warn mt-12' },
+          el('div', null, badge('DRAFT PREVIEW - UNVERIFIED', 'unverified')),
+          el('p', { class: 'mt-8', text: 'Suggested date: ' + CW.fmtDate(res.date) }),
+          el('p', { class: 'small mt-8', text: 'Rule: ' + res.ruleName + ' — ' + res.periodDays + ' calendar days. Start date: ' + CW.fmtDate(res.start) + '. Source: ' + res.source + (res.verified ? ' (source checked by you)' : ' (source NOT verified)') + '.' }),
+          el('p', { class: 'small mt-8', text: 'Simple addition only. Day-counting rules, weekends, and holidays are NOT applied. Check the rule and the date yourself.' }),
+          el('div', { class: 'row mt-12' },
+            el('button', { class: 'btn gold small', onClick: function () { openDeadlineForm(null, { title: '', dueDate: res.date, sourceType: 'rule', sourceDoc: res.ruleName, sourcePage: '', reminders: '7,3,1,0' }); } }, 'Create UNVERIFIED deadline from this preview'),
+            el('button', { class: 'btn ghost small', text: 'Discard preview', onClick: function () { ui.checker.result = null; render(); } }))));
+      }
+    }
+    const rules = S.ruleTemplates.concat(S.customRules);
+    const rulesNodes = el('div', null, rules.map(function (r) {
+      const isSample = !!r.sample;
+      return el('div', { class: 'rule-row' },
+        el('div', { class: 'item-main' },
+          el('div', { class: 'item-title' }, el('span', { text: r.name }), ' ', isSample ? badge('SAMPLE - NOT A REAL RULE', 'sample') : badge('Lawyer-entered', 'info'), ' ', r.periodDays ? badge(r.periodDays + ' days', 'neutral') : badge('No period loaded', 'unverified')),
+          el('div', { class: 'item-meta', text: (isSample ? 'Placeholder only. No period, date, or citation is loaded. ' : '') + 'Source: ' + (r.source || 'not recorded') + (r.startEvent ? ' · Starts from: ' + r.startEvent : '') })),
+        isSample ? null : el('button', { class: 'btn small ghost', title: 'Delete rule', 'aria-label': 'Delete rule', onClick: function () { deleteCustomRule(r.id); } }, CW.icon('trash', 14)));
+    }));
+    return el('section', { class: 'card' },
+      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('clock', 18)), el('span', { text: 'Rule tools (unverified)' })), badge('Research pending', 'unverified')),
+      el('div', { class: 'card-pad' },
+        el('div', { class: 'callout warn small', text: 'Court-rule research is pending. No rule periods, effectivity dates, or citations are loaded. Verify real rules from official sources before relying on any deadline.' }),
+        el('div', { class: 'mt-12' }, body),
+        el('h3', { class: 'mt-16', text: 'Rules loaded' }),
+        rulesNodes),
+      el('div', { class: 'panel-foot' }, 'Portals to check yourself (addresses not opened here): sc.judiciary.gov.ph · elibrary.judiciary.gov.ph · lawphil.net · officialgazette.gov.ph · ecourts.judiciary.gov.ph'));
+  }
+
   function renderSettings(view) {
     const s = S.settings || {};
     const dirty = !S.lastBackupAt || S.dirtySinceBackup;
 
-    /* Preferences */
-    const emailIn = el('input', { type: 'email', id: 'set-email', value: s.digestEmail || '' });
-    const timeIn = el('input', { type: 'time', id: 'set-time', value: s.digestTime || '08:00' });
-    const prefCard = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('mail', 18)), el('span', { text: 'Reminder preferences (preview only)' }))),
-      el('div', { class: 'card-pad' },
-        el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'set-email', text: 'Digest recipient' }), emailIn, el('div', { class: 'hint', text: 'The connected account you approved. Used in the digest preview only.' })),
-        el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'set-time', text: 'Digest time (Asia/Manila)' }), timeIn),
-        el('button', { class: 'btn primary', onClick: function () {
-          const em = emailIn.value.trim(), tm = timeIn.value;
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast('Enter a valid email address for the digest preview.', 'error'); return; }
-          if (!/^\d{2}:\d{2}$/.test(tm)) { toast('Enter a digest time.', 'error'); return; }
-          S.settings = Object.assign({}, S.settings, { digestEmail: em, digestTime: tm });
-          commit('Preferences saved. Preview only: no email is sent.');
-        } }, 'Save preferences'),
-        el('p', { class: 'small muted mt-12', text: 'The prototype never sends email. Changing these values changes the digest preview only.' })));
-
-    /* Backup */
+    /* Backup first: it is the one thing a local notebook must make easy. */
     const importInput = el('input', { type: 'file', id: 'import-file', accept: '.json,application/json', class: 'nowrap' });
     importInput.style.display = 'none';
     importInput.addEventListener('change', handleImportFile);
-    const backupCard = el('section', { class: 'card mt-16' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('shield', 18)), el('span', { text: 'Backup and data' })), dirty ? badge('Backup needed', 'unverified') : badge('Backup current', 'confirmed')),
+    const backupCard = el('section', { class: 'card' },
+      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('shield', 18)), el('span', { text: 'Backup and data' })), dirty ? badge('Changes since last backup', 'unverified') : badge('Backup current', 'confirmed')),
       el('div', { class: 'card-pad stack' },
         el('dl', { class: 'kv' },
           el('dt', { text: 'Last backup' }), el('dd', { text: S.lastBackupAt ? CW.fmtDateTime(S.lastBackupAt) : 'Never' }),
           el('dt', { text: 'Status' }), el('dd', { text: dirty ? 'There are changes since the last backup.' : 'No changes since the last backup.' }),
-          el('dt', { text: 'Records' }), el('dd', { text: S.matters.length + ' matters · ' + S.deadlines.length + ' deadlines · ' + S.appointments.length + ' calendar items · ' + S.notices.length + ' notices' })),
-        el('div', { class: 'callout warn small', text: 'Backups are unencrypted JSON files. Anyone who opens one can read all records. Do not email a backup or put it in a shared or cloud-synced folder unless you approve that risk.' }),
+          el('dt', { text: 'Records' }), el('dd', { text: S.matters.length + ' cases · ' + S.deadlines.length + ' deadlines · ' + S.appointments.length + ' hearings/meetings · ' + S.notices.length + ' notices' })),
+        el('div', { class: 'callout warn small', text: 'Backups are unencrypted JSON files. Anyone who opens one can read all records. Store the file safely.' }),
         el('div', { class: 'row' },
           el('button', { class: 'btn primary', onClick: exportBackup }, CW.icon('download', 15), 'Export JSON backup'),
           el('button', { class: 'btn ghost', onClick: function () { if (CW.storageAvailable) importInput.click(); else toast('File picker is not available right now.', 'error'); } }, CW.icon('upload', 15), 'Import backup...'),
           importInput),
         el('div', { class: 'row' },
+          CW.hasSample(S) ? el('button', { class: 'btn ghost', onClick: deleteSampleData }, 'Delete sample data') : null,
           el('button', { class: 'btn ghost', onClick: typedReset }, 'Reset to sample data'),
           el('button', { class: 'btn danger-ghost', onClick: typedClear }, 'Clear all data'))));
 
@@ -2729,49 +2926,47 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
         backupCard.appendChild(el('div', { class: 'card-pad' },
           el('div', { class: 'callout info' },
             el('strong', { text: 'Backup ready to import: ' + ui.importPreview.name + '. ' }),
-            el('span', { text: 'Matters: ' + sm.matters + ', deadlines: ' + sm.deadlines + ', calendar items: ' + sm.appointments + ', notices: ' + sm.notices + ', sample records: ' + (sm.sampleCount ? 'yes' : 'no') + '. Nothing has changed yet.' })),
+            el('span', { text: 'Cases: ' + sm.matters + ', deadlines: ' + sm.deadlines + ', hearings/meetings: ' + sm.appointments + ', notices: ' + sm.notices + ', sample records: ' + (sm.sampleCount ? 'yes' : 'no') + '. Nothing has changed yet.' })),
           el('div', { class: 'row mt-12' },
             el('button', { class: 'btn primary', onClick: openImportConfirm, text: 'Continue import...' }),
             el('button', { class: 'btn ghost', text: 'Dismiss', onClick: function () { ui.importPreview = null; render(); } }))));
       }
     }
 
-    /* Privacy notes */
-    const privacyCard = el('section', { class: 'card mt-16' },
+    /* Privacy notes: short */
+    const privacyCard = el('section', { class: 'card' },
       el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('shield', 18)), el('span', { text: 'Data and privacy' }))),
-      el('div', { class: 'card-pad' }, el('ul', { class: 'small', style: null },
-        el('li', { text: 'All records stay in this browser profile on this computer (local storage key "' + CW.STORAGE_KEY + '"). Nothing is uploaded and the app makes no network requests.' }),
-        el('li', { text: 'No login and no encryption in this prototype. Anyone who can use this computer and browser profile can open the app.' }),
-        el('li', { text: 'Clearing browser data removes the records. Keep regular backups and test that a backup imports correctly.' }),
-        el('li', { text: 'Imported files: only the extracted findings and the first 4,000 characters are saved. Original files are never changed or deleted.' }),
-        el('li', { text: 'Text from notices, emails, and files is data only. The app never follows instructions found in that text.' }),
-        el('li', { text: 'Nothing is sent, deleted, edited at source, or published without your action. The prototype has no sending feature.' }))));
+      el('div', { class: 'card-pad' }, el('ul', { class: 'small' },
+        el('li', { text: 'All records stay in this browser profile on this computer. Nothing is uploaded and the app makes no network requests.' }),
+        el('li', { text: 'No login and no encryption. Anyone who can use this computer and browser profile can open the app.' }),
+        el('li', { text: 'Clearing browser data removes the records. Keep regular backups. On another device or browser the notebook starts empty: import a backup there.' }),
+        el('li', { text: 'Text from notices and files is data only. The app never follows instructions found in that text.' }))));
 
-    /* Research status */
-    const researchCard = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('alert', 18)), el('span', { text: 'Research status' })), badge('UNVERIFIED', 'unverified')),
-      el('div', { class: 'card-pad stack' },
-        el('div', { class: 'callout warn small', text: 'Court-rule research is pending. Web search was unavailable during this build. No rule periods, effectivity dates, or citations are loaded. Sample rules cannot compute dates. Verify real rules from official sources before relying on any deadline.' }),
-        el('div', { class: 'small' },
-          el('strong', { text: 'Portals to check (addresses not opened in this session - UNVERIFIED):' }),
-          el('ul', null,
-            el('li', { text: 'Supreme Court of the Philippines: sc.judiciary.gov.ph' }),
-            el('li', { text: 'Supreme Court E-Library: elibrary.judiciary.gov.ph' }),
-            el('li', { text: 'LawPhil Project: lawphil.net' }),
-            el('li', { text: 'Official Gazette: officialgazette.gov.ph' }),
-            el('li', { text: 'National Privacy Commission: privacy.gov.ph' }),
-            el('li', { text: 'eCourt: ecourts.judiciary.gov.ph · eFiling: efiling.judiciary.gov.ph' }))),
-        el('div', { class: 'small muted', text: 'Next research step: verify the current Rules of Court periods, day-counting and service rules, e-filing and electronic service rules, and the confidentiality and data privacy duties that apply to client data.' })));
+    const emailIn = el('input', { type: 'email', id: 'set-email', value: s.digestEmail || '' });
+    const timeIn = el('input', { type: 'time', id: 'set-time', value: s.digestTime || '08:00' });
+    const digestDetails = el('details', { class: 'card fold' },
+      el('summary', null, 'Email digest draft settings (preview only, not sending)'),
+      el('div', { class: 'fold-body' },
+        el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'set-email', text: 'Digest recipient' }), emailIn, el('div', { class: 'hint', text: 'Used in the digest preview only.' })),
+        el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'set-time', text: 'Digest time (Asia/Manila)' }), timeIn),
+        el('button', { class: 'btn primary', onClick: function () {
+          const em = emailIn.value.trim(), tm = timeIn.value;
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast('Enter a valid email address for the digest preview.', 'error'); return; }
+          if (!/^\d{2}:\d{2}$/.test(tm)) { toast('Enter a digest time.', 'error'); return; }
+          S.settings = Object.assign({}, S.settings, { digestEmail: em, digestTime: tm });
+          commit('Preferences saved. Preview only: no email is sent.');
+        } }, 'Save preferences'),
+        el('p', { class: 'small muted mt-8', text: 'The prototype never sends email. The digest draft can be copied at the bottom of the Deadlines page.' })));
 
-    const aboutCard = el('section', { class: 'card mt-16' },
+    const aboutCard = el('section', { class: 'card' },
       el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'About this prototype' }))),
       el('div', { class: 'card-pad small muted stack' },
-        el('p', { text: 'CaseWatch PH prototype v0.1. One user (solo lawyer). Runs on your computer with a browser. No install, no server, no dependencies.' }),
+        el('p', { text: 'CaseWatch PH prototype v0.3. One user (solo lawyer). Runs on your computer with a browser. No install, no server, no dependencies.' }),
         el('p', { text: 'Data is stored in this browser only. To move to another computer: Export JSON backup here, then Import backup there.' })));
 
     view.appendChild(el('div', { class: 'settings-grid' },
-      el('div', null, prefCard, backupCard, privacyCard),
-      el('div', null, researchCard, aboutCard)));
+      el('div', { class: 'stack' }, backupCard, privacyCard, aboutCard),
+      el('div', { class: 'stack' }, ruleToolsCard(), linksCard(), digestDetails)));
   }
 
   /* ---------------- Init ---------------- */
