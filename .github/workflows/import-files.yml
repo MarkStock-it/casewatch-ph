@@ -1,0 +1,35 @@
+name: Import CaseWatch files
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download archive
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -A "CaseWatch-Import/1.0" -o /tmp/repo-import6.tar.gz "https://tmpfiles.org/dl/1798655138.fbe1ed3793819ddc/wgeLw6Qxywfw/repo-import6.tar.gz"
+          echo "1610418def47051950f6a593a50f47f4a3edf63752064a7dca2168f699a9e010  /tmp/repo-import6.tar.gz" | sha256sum -c -
+      - name: Extract files
+        run: |
+          set -euo pipefail
+          tar -xzf /tmp/repo-import6.tar.gz -C .
+          rm -f .github/workflows/import-files.yml
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing new to commit"; exit 0; fi
+          git commit -m "CaseWatch PH v0.4: quiet-UI pass (actions menu, fewer columns, no sample labels)"
+          git pull --rebase origin main
+          git push
