@@ -1,4 +1,4 @@
-CASEWATCH PH - LOCAL PROTOTYPE (v0.4)
+CASEWATCH PH - LOCAL PROTOTYPE (v0.5)
 ======================================
 
 WHAT THIS IS
@@ -35,7 +35,7 @@ Choose one:
 - Start with an empty notebook (for your own records)
 - Explore with starter data
 Starter records are fake. Remove them any time with "Delete starter data"
-(yellow banner or Backup & settings). Your own records stay.
+(Backup & settings > More data actions). Your own records stay.
 
 YOUR DATA
 - Records are saved in this browser profile only (browser local storage).
@@ -46,19 +46,19 @@ YOUR DATA
 - Backups are unencrypted. Store them safely.
 - The app makes no network requests.
 
-WHAT TO CHECK (v0.4 WORKFLOW)
-1. Today: overdue and due-today items, today's hearings/deadlines, next 7 days,
-   "Needs your confirmation", new notices with Create deadline / Add to calendar.
-2. Cases: case header shows next hearing, next deadline, court and docket.
-   Client contact, other side, notices, proof of receipt. "More tools" holds
+WHAT TO CHECK (v0.5 WORKFLOW)
+1. Today: four panels - Today, Next 7 days, Needs your confirmation, New notices.
+2. Cases: header shows next hearing and next deadline; "Case details" is folded.
+   Panels: Deadlines, Hearings & meetings, Notices, Receipts. "More tools" holds
    the client update draft and filing checklist.
 3. Calendar: opens on a plain "Next 14 days" agenda. Month view is one click.
+   Reminders and the digest draft are at the bottom.
 4. Deadlines: every item shows its source and status. Confirm needs a due date,
    a source, and your tick in the dialog. Rule tools are in Backup & settings.
-5. Notices & proof: create a deadline or calendar entry from a notice in one
-   click (case, date received, and source carry over).
+5. Notices: create a deadline or calendar entry from a notice in one click
+   (case, date received, and source carry over). Receipts are below.
 6. Documents: import a .txt or .md file to see extracted dates and wording.
-7. Backup & settings: backup first, then privacy, rule tools, court links.
+7. Backup & settings: backup first, then about, rule tools (folded), court links.
 
 IMPORTANT LIMITS
 - Court-rule research is still pending. No rule periods or citations are loaded.

@@ -1,4 +1,4 @@
-# CaseWatch PH — Prototype v0.4
+# CaseWatch PH — Prototype v0.5
 
 A local case and deadline notebook for a solo lawyer in the Philippines. It tracks cases, deadlines, hearings, court notices, proof of receipt, documents, and reminders. It runs fully in your browser. No install, no server, no internet connection, no account.
 
@@ -27,21 +27,21 @@ Then open `http://localhost:8000/index.html`. On Windows try `py -m http.server 
 python3 build-local.py
 ```
 
-## The workflow (v0.4)
+## The workflow (v0.5)
 
 Seven sections, in the order a working lawyer uses them.
 
-- **Today** — overdue confirmed deadlines first, then what is due today, then today's hearings and meetings; then the next 7 days grouped by day. Each item appears once. **Needs your confirmation** lists every deadline that is missing a date, a source, or your confirmation, and names what is missing. **New notices** have one-click **Create deadline** and **Add to calendar**. A strip lists deadlines with no date yet. The top bar shows the date, "Rules: UNVERIFIED", and the last backup.
-- **Cases** — a header strip shows the next hearing, the next deadline, and court · docket. Fields include court, docket, parties, client contact, other side, and summary. Panels: Deadlines, Hearings & meetings, Notices (create a deadline or calendar entry from a notice in one click), Proof of receipt. The client update draft and filing checklist are folded under "More tools". History is append-only.
-- **Calendar** — opens on a plain **Next 14 days** agenda: day by day, time first, case, place, and overlaps called out. Month view is one click away. "Add hearing / meeting" asks for the place; "Add deadline" opens the deadline form. `.ics` download.
-- **Deadlines** — filters All / Needs you / Confirmed / UNVERIFIED / No date yet. A deadline needs a due date, a source, and your tick in the confirm dialog to become **CONFIRMED**. Editing the date or source resets it to **UNVERIFIED**. No-date items stay out of the calendar, reminders, and `.ics`. No court rule is loaded, so the app says so and computes nothing. The reminder schedule, `.ics` download, and digest draft are at the bottom.
-- **Notices & proof** — notices are entered by hand. Quoted text is data only, never followed as instructions. **Create deadline** and **Add to calendar** carry over the case, date received, and source. Below them is the proof-of-receipt table (receipt only; period start stays UNVERIFIED).
+- **Today** — four panels: today's items (overdue confirmed deadlines, due today, hearings), the next 7 days, **Needs your confirmation**, and **New notices**. Each item appears once. New notices open a small Actions menu. The top bar shows the date, "Rules: UNVERIFIED", and the last backup.
+- **Cases** — the header shows the next hearing and the next deadline; **Case details** (court · docket, parties, client contact, other side, summary) is folded. Panels: Deadlines, Hearings & meetings, Notices (one-click **Create deadline**; other actions in Actions), Receipts. The client update draft and filing checklist are folded under "More tools". History is append-only.
+- **Calendar** — opens on a plain **Next 14 days** agenda: day by day, time first, case, place, and one overlap strip. Month view is one click away; on a phone, days show a dot and the day list opens below. Actions holds **Add deadline** and **Download .ics**. Reminders for the next 14 days and the digest draft are at the bottom.
+- **Deadlines** — filters All / Needs you / Confirmed / No date yet. A deadline needs a due date, a source, and your tick in the confirm dialog to become **CONFIRMED**. Editing the date or source resets it to **UNVERIFIED**. No-date items stay out of the calendar, reminders, and `.ics`. No court rule is loaded, so the app says so and computes nothing.
+- **Notices** — notices are entered by hand. Quoted text is data only, never followed as instructions. **Create deadline** and **Add to calendar** carry over the case, date received, and source. Below them is the **Receipts** card (receipt only; period start stays UNVERIFIED).
 - **Documents** — preview `.txt` and `.md` files (max 200 KB, chosen by you). Extracts dates, party lines, and possible deadline wording with the page number from `--- Page N ---` markers. Only the findings and the first 4,000 characters are saved.
-- **Backup & settings** — backup and data first (export/import JSON, **Delete starter data**, reset, clear), privacy notes, **Rule tools (unverified)** (the optional rule checker and the rules list, kept out of daily work), court links you checked yourself, and digest-draft settings (preview only, never sent).
+- **Backup & settings** — backup and data first (export/import JSON, **Delete starter data**, clear), **About and privacy**, **Rule tools (unverified)** folded, and court links you checked yourself.
 
 ## First run
 
-If the notebook is empty, the app asks: **Start with an empty notebook** or **Explore with starter data**. Nothing is saved until you choose. Starter records can be removed at any time with **Delete starter data** (yellow banner or Backup & settings); your own records stay.
+If the notebook is empty, the app asks: **Start with an empty notebook** or **Explore with starter data**. Nothing is saved until you choose. Starter records can be removed at any time with **Delete starter data** (Backup & settings > More data actions); your own records stay.
 
 ## Important limits
 
@@ -69,7 +69,7 @@ If the notebook is empty, the app asks: **Start with an empty notebook** or **Ex
 
 ## Status
 
-Prototype v0.4 — quiet-UI pass: one Actions button per row, fewer columns and helper notes, no per-row sample labels. Pending: verified Philippine court rules, Gmail reading (with approval), email sending (with approval).
+Prototype v0.5 — audit-fix pass: four Today panels (no duplicate strips), trimmed row text, visible Create deadline, folded secondary dialog fields, checkbox reminders, receipts card, reminders and digest moved to Calendar, folded rule tools, simpler settings, wrapping phone nav and dot-style month cells. Pending: verified Philippine court rules, Gmail reading (with approval), email sending (with approval).
 
 ---
 
