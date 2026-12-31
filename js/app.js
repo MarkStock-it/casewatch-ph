@@ -44,6 +44,12 @@
   function matterById(id) { return S.matters.find(function (m) { return m.id === id; }) || null; }
   function matterTitle(id) { const m = matterById(id); return m ? m.title : 'Case not found'; }
   function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+  function focusViewHeading() {
+    const h1 = document.querySelector('#view h1');
+    if (!h1) return;
+    h1.setAttribute('tabindex', '-1');
+    h1.focus({ preventScroll: true });
+  }
   function logHistory(matterId, text) {
     const m = matterById(matterId);
     if (!m) return;
@@ -60,17 +66,122 @@
   }
   function badge(text, cls) { return el('span', { class: 'badge ' + (cls || 'neutral'), text: text }); }
   function sampleBadge() { return null; }
-  /* One quiet button per row; it opens the row actions (progressive disclosure). */
-  function actionsMenu(buttons) {
+  let focusHeadingAfterRender = false;
+
+  /* One accessible actions menu per row, opened on demand. */
+  let openMenuState = null;
+  function closeActionsMenu(restoreFocus) {
+    if (!openMenuState) return;
+    const state = openMenuState;
+    openMenuState = null;
+    state.panel.hidden = true;
+    state.wrap.classList.remove('open');
+    state.btn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) state.btn.focus();
+  }
+  function actionsMenu(buttons, opts) {
+    opts = opts || {};
     const list = (buttons || []).filter(Boolean);
     if (!list.length) return null;
-    return el('details', { class: 'menu' },
-      el('summary', { class: 'btn small ghost', text: 'Actions' }),
-      el('div', { class: 'menu-body' }, list));
+    const wrap = el('div', { class: 'menu' });
+    const btn = el('button', {
+      type: 'button', class: 'menu-trigger' + (opts.label ? ' with-label' : ''),
+      'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      'aria-label': opts.label ? null : (opts.ariaLabel || 'More actions'),
+      title: opts.label ? null : (opts.ariaLabel || 'More actions')
+    }, opts.label ? el('span', { text: opts.label }) : CW.icon('dots', 16), opts.label ? CW.icon('chevD', 13) : null);
+    const panel = el('div', { class: 'menu-panel', role: 'menu', hidden: true });
+    list.forEach(function (b) {
+      const strong = /(^|\s)(gold|primary)(\s|$)/.test(b.className);
+      const danger = /(^|\s)danger(-ghost)?(\s|$)/.test(b.className);
+      b.className = 'menu-item' + (strong ? ' strong' : '') + (danger ? ' danger' : '');
+      b.setAttribute('type', 'button');
+      b.setAttribute('role', 'menuitem');
+      b.setAttribute('tabindex', '-1');
+      panel.appendChild(b);
+    });
+    function focusables() { return Array.prototype.slice.call(panel.querySelectorAll('.menu-item')); }
+    function setOpen(open) {
+      if (open) {
+        closeActionsMenu(false);
+        panel.hidden = false;
+        wrap.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        openMenuState = { wrap: wrap, btn: btn, panel: panel };
+      } else {
+        closeActionsMenu(false);
+      }
+    }
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(panel.hidden);
+    });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (panel.hidden) setOpen(true); const it = focusables(); if (it[0]) it[0].focus(); }
+      else if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); closeActionsMenu(true); }
+    });
+    panel.addEventListener('keydown', function (e) {
+      const it = focusables();
+      const i = it.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); (it[(i + 1) % it.length] || btn).focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); (it[(i - 1 + it.length) % it.length] || btn).focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); if (it[0]) it[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); if (it[it.length - 1]) it[it.length - 1].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeActionsMenu(true); }
+      else if (e.key === 'Tab') { closeActionsMenu(false); }
+    });
+    panel.addEventListener('click', function (e) { if (e.target.closest('.menu-item')) closeActionsMenu(false); });
+    wrap.appendChild(btn); wrap.appendChild(panel);
+    return wrap;
   }
   function statusBadge(d) {
     const st = CW.deadlineState(d);
-    return st.confirmed ? badge('Confirmed', 'confirmed') : badge('UNVERIFIED', 'unverified');
+    return st.confirmed ? badge('Confirmed', 'confirmed') : badge('Unverified', 'unverified');
+  }
+  function dueClass(iso, today) {
+    const n = CW.diffDays(iso, today);
+    return n < 0 ? 'overdue' : n === 0 ? 'today' : n <= 3 ? 'soon' : '';
+  }
+  function fmtTimeRange(a) {
+    return a.start ? a.start + (a.end ? '–' + a.end : '') : 'All day';
+  }
+  function pageHead(opts) {
+    const main = el('div', { class: 'page-head-main' }, opts.back || null);
+    if (opts.eyebrow) main.appendChild(el('p', { class: 'eyebrow', text: opts.eyebrow }));
+    main.appendChild(el('h1', { text: opts.title }));
+    if (opts.sub) main.appendChild(el('p', { class: 'page-sub', text: opts.sub }));
+    return el('header', { class: 'page-head' }, main, opts.actions ? el('div', { class: 'page-head-actions' }, opts.actions) : null);
+  }
+  let sectionSeq = 0;
+  function sectionBlock(opts) {
+    const id = 'sec_' + (++sectionSeq);
+    return el('section', { class: 'section' + (opts.cls ? ' ' + opts.cls : ''), 'aria-labelledby': id },
+      el('div', { class: 'section-head' },
+        el('div', { class: 'section-title-wrap' }, el('h2', { id: id, text: opts.title }), opts.count !== undefined && opts.count !== null ? el('span', { class: 'section-count', text: String(opts.count) }) : null),
+        el('div', { class: 'section-tools' }, opts.note ? el('span', { class: 'section-note', text: opts.note }) : null, opts.action || null)),
+      opts.children || null, opts.foot || null);
+  }
+  function foldRows(rows, limit) {
+    if (rows.length <= limit) return el('div', null, rows);
+    return el('div', null, rows.slice(0, limit),
+      el('details', { class: 'more-fold' },
+        el('summary', { text: 'Show ' + (rows.length - limit) + ' more' }),
+        el('div', { class: 'more-body' }, rows.slice(limit))));
+  }
+  function emptyLine(text) { return el('p', { class: 'empty-line', text: text }); }
+  function linkAction(label, onClick, href) {
+    return href ? el('a', { class: 'link-action', href: href, text: label }) : el('button', { class: 'link-action', type: 'button', text: label, onClick: onClick });
+  }
+  function quietState(title, text, extra) {
+    return el('div', { class: 'quiet-state' }, el('p', { class: 'quiet-title', text: title }), text ? el('p', { class: 'quiet-text', text: text }) : null, extra || null);
+  }
+  function agendaRow(o) {
+    return el('a', { class: 'ledger-row agenda-row' + (o.cls ? ' ' + o.cls : ''), href: o.href },
+      el('span', { class: 'row-lead' + (o.leadCls ? ' ' + o.leadCls : ''), text: o.lead }),
+      el('span', { class: 'row-main' },
+        el('span', { class: 'row-title', text: o.title }),
+        o.meta ? el('span', { class: 'row-meta', text: o.meta }) : null),
+      el('span', { class: 'row-end' + (o.endCls ? ' ' + o.endCls : ''), text: o.end || '' }));
   }
   function dueChip(iso, today) {
     const n = CW.diffDays(iso, today);
@@ -81,11 +192,8 @@
     return el('div', { class: 'empty' }, el('strong', { text: title }), text ? el('div', { text: text }) : null, extra || null);
   }
   function notFound(view, title, text) {
-    view.appendChild(el('div', { class: 'card card-pad' },
-      el('h2', { class: 'section-title', text: title || 'Not found' }),
-      el('p', { class: 'muted', text: text || 'This record does not exist.' }),
-      el('div', { class: 'mt-12' }, el('a', { class: 'btn ghost', href: '#/dashboard', text: 'Go to dashboard' }))
-    ));
+    view.appendChild(pageHead({ title: title || 'Not found', back: el('a', { class: 'back-link', href: '#/dashboard' }, CW.icon('chevL', 14), el('span', { text: 'Today' })) }));
+    view.appendChild(quietState(text || 'This record does not exist.', '', el('div', { class: 'mt-16' }, el('a', { class: 'btn quiet', href: '#/dashboard', text: 'Go to Today' }))));
   }
   function typeBadge(type) { return badge(type || 'Other', 'info'); }
   function lastBackupText() {
@@ -117,7 +225,10 @@
   /* ---------------- Modal form builder ---------------- */
   let fieldSeq = 0;
   function openForm(cfg) {
+    const opener = document.activeElement;
     const dlg = el('dialog', { class: 'modal' });
+    const titleId = 'dlg_title_' + (++fieldSeq);
+    dlg.setAttribute('aria-labelledby', titleId);
     const form = el('form', { class: 'modal-form', novalidate: true });
     const controls = {};
     const fieldsWrap = el('div', { class: 'modal-fields' });
@@ -192,10 +303,17 @@
     }
     const allFields = (cfg.fields || []).concat(cfg.moreFields || []);
     const errorEl = el('p', { class: 'form-error', hidden: true });
-    const cancel = el('button', { type: 'button', class: 'btn ghost', text: cfg.cancelLabel || 'Cancel', onClick: function () { dlg.close(); } });
+    function closeForm(restore) {
+      if (dlg.open) dlg.close();
+      dlg.remove();
+      if (!restore) return;
+      if (opener && opener.isConnected && opener !== document.body) opener.focus();
+      else focusViewHeading();
+    }
+    const cancel = el('button', { type: 'button', class: 'btn ghost', text: cfg.cancelLabel || 'Cancel', onClick: function () { closeForm(true); } });
     const submit = el('button', { type: 'submit', class: 'btn ' + (cfg.danger ? 'danger' : 'primary'), text: cfg.submitLabel || 'Save' });
-    form.appendChild(el('button', { type: 'button', class: 'modal-close-x', 'aria-label': 'Close', onClick: function () { dlg.close(); } }, CW.icon('x', 16)));
-    form.appendChild(el('h2', { text: cfg.title }));
+    form.appendChild(el('button', { type: 'button', class: 'modal-close-x', 'aria-label': 'Close', onClick: function () { closeForm(true); } }, CW.icon('x', 16)));
+    form.appendChild(el('h2', { id: titleId, text: cfg.title }));
     if (cfg.intro) form.appendChild(el('p', { class: 'modal-intro', text: cfg.intro }));
     form.appendChild(fieldsWrap);
     form.appendChild(errorEl);
@@ -211,10 +329,17 @@
       });
       const err = cfg.validate ? cfg.validate(vals) : null;
       if (err) { if (moreDetails) moreDetails.open = true; errorEl.textContent = err; errorEl.hidden = false; return; }
-      dlg.close();
+      const beforeHash = location.hash;
+      closeForm(false);
       cfg.onSubmit(vals);
+      if (document.querySelector('dialog[open]')) return;
+      if (location.hash !== beforeHash) focusHeadingAfterRender = true;
+      else requestAnimationFrame(function () {
+        if (!document.querySelector('dialog[open]')) focusViewHeading();
+      });
     });
-    dlg.addEventListener('close', function () { dlg.remove(); });
+    dlg.addEventListener('cancel', function (e) { e.preventDefault(); closeForm(true); });
+    dlg.addEventListener('close', function () { if (dlg.isConnected) dlg.remove(); });
     dlg.appendChild(form);
     document.body.appendChild(dlg);
     dlg.showModal();
@@ -232,6 +357,7 @@
     return { name: parts[0] || 'dashboard', id: parts[1] || null };
   }
   function render() {
+    if (openMenuState) closeActionsMenu(false);
     if (ui.cal.y === null) {
       const t = todayISO();
       ui.cal.y = parseInt(t.slice(0, 4), 10);
@@ -264,6 +390,7 @@
     }
     const key = r.name + '/' + (r.id || '');
     if (ui.lastRoute !== key) { ui.lastRoute = key; window.scrollTo(0, 0); }
+    if (focusHeadingAfterRender) { focusHeadingAfterRender = false; focusViewHeading(); }
   }
   function navCounts() {
     const needs = S.deadlines.filter(function (d) { return CW.deadlineState(d).reasons.length > 0; }).length;
@@ -276,31 +403,27 @@
     const c = navCounts();
     NAV.forEach(function (item) {
       const active = r.name === item.id;
-      const a = el('a', { href: '#/' + item.id, class: active ? 'active' : '', 'aria-current': active ? 'page' : null }, CW.icon(item.icon, 17), el('span', { text: item.label }));
-      if (item.id === 'deadlines' && c.needs > 0) a.appendChild(el('span', { class: 'nav-count alert', text: String(c.needs), title: 'Deadlines that need action' }));
-      if (item.id === 'notices' && c.unread > 0) a.appendChild(el('span', { class: 'nav-count alert', text: String(c.unread), title: 'New court notices' }));
+      const a = el('a', { href: '#/' + item.id, class: (active ? 'active' : '') + (item.id === 'settings' ? ' nav-tail' : ''), 'aria-current': active ? 'page' : null }, CW.icon(item.icon, 17), el('span', { text: item.label }));
+      if (item.id === 'deadlines' && c.needs > 0) a.appendChild(el('span', { class: 'nav-count', text: String(c.needs), title: 'Deadlines that need action' }));
+      if (item.id === 'notices' && c.unread > 0) a.appendChild(el('span', { class: 'nav-count', text: String(c.unread), title: 'New court notices' }));
       nav.appendChild(a);
     });
   }
   function renderTopbar(r) {
     const bar = document.getElementById('topbar');
     bar.replaceChildren();
-    let title = (ROUTES[r.name] && ROUTES[r.name].title) || 'CaseWatch PH';
-    let sub = (ROUTES[r.name] && ROUTES[r.name].sub) || '';
-    if (r.name === 'matters' && r.id) {
-      const m = matterById(r.id);
-      title = m ? m.title : 'Case not found';
-      sub = 'Case';
-    }
+    if (r.name === 'welcome') { bar.hidden = true; return; }
+    bar.hidden = false;
     const t = todayISO();
-    const showBackup = r.name !== 'welcome' && r.name !== 'settings' && r.name !== 'links';
-    const backup = showBackup ? el('a', { class: 'meta-chip backup', href: '#/settings', title: 'Open backup and settings' },
-      CW.icon('shield', 14), el('span', { text: lastBackupText() })) : null;
-    bar.appendChild(el('div', { class: 'topbar-title' }, el('h1', { text: title }), sub ? el('p', { text: sub }) : null));
-    bar.appendChild(el('div', { class: 'topbar-meta' },
-      el('span', { class: 'meta-chip date', title: 'Today in Asia/Manila' }, CW.icon('calendar', 14), el('span', { text: CW.fmtDate(t) + ' · PHT' })),
-      el('span', { class: 'meta-chip rules', title: 'No court rule is verified yet' }, CW.icon('alert', 14), el('span', { text: 'Rules: UNVERIFIED' })),
-      backup));
+    const showBackup = r.name !== 'settings' && r.name !== 'links';
+    const searchBtn = el('button', { type: 'button', class: 'command-trigger', 'aria-label': 'Search or jump to', onClick: openPalette },
+      CW.icon('search', 15), el('span', { class: 'command-label', text: 'Search or jump to…' }), el('kbd', { text: 'Ctrl K' }));
+    const meta = el('div', { class: 'topbar-meta' },
+      el('span', { class: 'top-date', title: 'Today in Asia/Manila', text: CW.fmtDate(t) }),
+      el('span', { class: 'top-rules', title: 'No court rule is verified yet' }, el('span', { class: 'status-dot', 'aria-hidden': 'true' }), 'Rules: UNVERIFIED'),
+      showBackup ? el('a', { class: 'top-backup', href: '#/settings', title: 'Open backup and settings', text: lastBackupText() }) : null);
+    bar.appendChild(searchBtn);
+    bar.appendChild(meta);
   }
   function renderBanners() {
     const box = document.getElementById('banner');
@@ -315,6 +438,110 @@
         el('span', { text: 'Starter data (fake records). Do not enter real data yet.' }),
         el('button', { class: 'link-btn', type: 'button', text: 'Delete', onClick: deleteSampleData })));
     }
+  }
+
+  /* ---------------- Command palette ---------------- */
+  function paletteItems() {
+    const items = [
+      { group: 'Go to', label: 'Today', meta: 'Work queue', run: function () { go('#/dashboard'); } },
+      { group: 'Go to', label: 'Cases', meta: 'All cases', run: function () { go('#/matters'); } },
+      { group: 'Go to', label: 'Calendar', meta: 'Agenda and month', run: function () { go('#/calendar'); } },
+      { group: 'Go to', label: 'Deadlines', meta: 'Confirmation list', run: function () { go('#/deadlines'); } },
+      { group: 'Go to', label: 'Notices', meta: 'Notices and receipts', run: function () { go('#/notices'); } },
+      { group: 'Go to', label: 'Documents', meta: 'Import and findings', run: function () { go('#/documents'); } },
+      { group: 'Go to', label: 'Backup & settings', meta: 'Backup, rules, court links', run: function () { go('#/settings'); } },
+      { group: 'Add', label: 'New case', meta: 'Open the case form', run: function () { openMatterForm(); } },
+      { group: 'Add', label: 'New deadline', meta: 'Starts Unverified', run: function () { openDeadlineForm(); } },
+      { group: 'Add', label: 'New hearing or meeting', meta: 'Open the calendar form', run: function () { openAppointmentForm(); } },
+      { group: 'Add', label: 'New notice', meta: 'Record a court notice', run: function () { openNoticeForm(); } }
+    ];
+    S.matters.forEach(function (m) {
+      items.push({ group: 'Cases', label: m.title, meta: [m.caseNo, m.courtName || m.courtType].filter(Boolean).join(' · '), run: function () { go('#/matters/' + m.id); } });
+    });
+    S.deadlines.forEach(function (d) {
+      items.push({ group: 'Deadlines', label: d.title, meta: matterTitle(d.matterId) + ' · ' + (CW.deadlineState(d).confirmed ? 'Confirmed' : 'Unverified'), run: function () { go('#/matters/' + d.matterId); } });
+    });
+    S.notices.forEach(function (n) {
+      items.push({ group: 'Notices', label: n.subject, meta: matterTitle(n.matterId) + ' · ' + CW.fmtDateShort(n.receivedAt), run: function () { go('#/notices'); } });
+    });
+    return items;
+  }
+  function openPalette() {
+    if (document.querySelector('dialog[open]')) return;
+    const opener = document.activeElement;
+    const all = paletteItems();
+    let shown = [];
+    let active = 0;
+    const dlg = el('dialog', { class: 'modal palette', 'aria-label': 'Search and jump' });
+    const wrap = el('div', { class: 'palette-box' });
+    const input = el('input', { type: 'search', class: 'palette-input', placeholder: 'Search or jump to…', 'aria-label': 'Search cases, deadlines, notices, or actions', autocomplete: 'off', spellcheck: 'false' });
+    const results = el('div', { class: 'palette-results', role: 'listbox', 'aria-label': 'Results' });
+    function sync() {
+      const els = results.querySelectorAll('.palette-item');
+      els.forEach(function (b, i) {
+        b.classList.toggle('active', i === active);
+        b.setAttribute('aria-selected', i === active ? 'true' : 'false');
+        if (i === active && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' });
+      });
+    }
+    function draw() {
+      const q = input.value.trim().toLowerCase();
+      const matches = all.filter(function (it) { return !q || (it.label + ' ' + it.meta + ' ' + it.group).toLowerCase().indexOf(q) !== -1; });
+      shown = matches.slice(0, q ? 24 : 14);
+      if (active >= shown.length) active = Math.max(0, shown.length - 1);
+      results.replaceChildren();
+      if (!shown.length) { results.appendChild(el('p', { class: 'palette-empty', text: 'No matches. Try a case name, deadline, or route.' })); return; }
+      let lastGroup = '';
+      shown.forEach(function (it, idx) {
+        if (it.group !== lastGroup) { lastGroup = it.group; results.appendChild(el('p', { class: 'palette-group', text: it.group })); }
+        const b = el('button', { type: 'button', class: 'palette-item', role: 'option', 'aria-selected': idx === active ? 'true' : 'false' },
+          el('span', { class: 'palette-item-label', text: it.label }), it.meta ? el('span', { class: 'palette-item-meta', text: it.meta }) : null);
+        b.addEventListener('mousemove', function () { if (active !== idx) { active = idx; sync(); } });
+        b.addEventListener('click', function () { run(idx); });
+        results.appendChild(b);
+      });
+      sync();
+    }
+    function closePalette(restore) {
+      if (dlg.open) dlg.close();
+      dlg.remove();
+      if (!restore) return;
+      if (opener && opener.isConnected && opener !== document.body) opener.focus();
+      else {
+        const trigger = document.querySelector('.command-trigger');
+        if (trigger) trigger.focus(); else focusViewHeading();
+      }
+    }
+    function run(idx) {
+      const it = shown[idx];
+      if (!it) return;
+      const beforeHash = location.hash;
+      closePalette(false);
+      it.run();
+      if (document.querySelector('dialog[open]')) return;
+      if (location.hash !== beforeHash) focusHeadingAfterRender = true;
+      else requestAnimationFrame(function () {
+        if (!document.querySelector('dialog[open]')) focusViewHeading();
+      });
+    }
+    input.addEventListener('input', function () { active = 0; draw(); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (!shown.length) return; active = Math.min(shown.length - 1, active + 1); sync(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (!shown.length) return; active = Math.max(0, active - 1); sync(); }
+      else if (e.key === 'Enter') { e.preventDefault(); run(active); }
+      else if (e.key === 'Escape') { e.preventDefault(); closePalette(true); }
+    });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) closePalette(true); });
+    dlg.addEventListener('cancel', function (e) { e.preventDefault(); closePalette(true); });
+    dlg.addEventListener('close', function () { if (dlg.isConnected) dlg.remove(); });
+    wrap.appendChild(el('div', { class: 'palette-search' }, CW.icon('search', 18), input, el('kbd', { text: 'Esc' })));
+    wrap.appendChild(results);
+    wrap.appendChild(el('div', { class: 'palette-foot' }, el('span', { text: '↑ ↓ to move' }), el('span', { text: 'Enter to open' }), el('span', { text: 'Esc to close' })));
+    dlg.appendChild(wrap);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    input.focus();
+    draw();
   }
 
   /* ---------------- Form dialogs ---------------- */
@@ -410,7 +637,7 @@
           sourceDoc: v.sourceDoc.trim(), sourcePage: v.sourcePage.trim(), startEvent: v.startEvent.trim(), reminders: rem, notes: v.notes.trim()
         };
         if (existing) {
-          const changed = (existing.dueDate || '') !== data.dueDate || (existing.sourceType || 'none') !== data.sourceType || (existing.sourceDoc || '') !== data.sourceDoc;
+          const changed = (existing.dueDate || '') !== data.dueDate || (existing.sourceType || 'none') !== data.sourceType || (existing.sourceDoc || '') !== data.sourceDoc || (existing.sourcePage || '') !== data.sourcePage;
           const wasConfirmed = existing.status === 'confirmed';
           Object.assign(existing, data);
           if (changed && wasConfirmed) {
@@ -631,27 +858,131 @@
     }, true);
   }
 
-  /* ---------------- Dashboard ---------------- */
-  function panel(opts) {
-    const head = el('div', { class: 'panel-head' },
-      el('h2', null, el('span', { class: 'head-ico' }, CW.icon(opts.icon, 18)), el('span', { text: opts.title })),
-      el('div', { class: 'head-right' },
-        opts.count !== undefined && opts.count !== null ? el('span', { class: 'count-pill' + (opts.countAlert ? ' alert' : ''), text: String(opts.count) }) : null,
-        opts.right || null));
-    const body = el('div', { class: 'panel-body' + (opts.pad ? ' pad' : '') }, opts.children || null);
-    return el('section', { class: 'card' + (opts.cls ? ' ' + opts.cls : '') }, head, body, opts.foot ? el('div', { class: 'panel-foot' }, opts.foot) : null);
+  /* ---------------- Shared records ---------------- */
+  function noticeItem(n, opts) {
+    opts = opts || {};
+    const meta = [];
+    if (opts.showCase !== false) meta.push(matterTitle(n.matterId));
+    meta.push(n.channel, CW.fmtDateShort(n.receivedAt));
+    const body = [];
+    body.push(el('p', { class: 'notice-text' + (n.snippet ? '' : ' muted'), text: n.snippet || 'No notice text recorded.' }));
+    const src = [];
+    if (n.sender) src.push(n.sender);
+    if (n.sourceDoc) src.push('Source: ' + n.sourceDoc + (n.sourcePage ? ', p. ' + n.sourcePage : ''));
+    if (src.length) body.push(el('p', { class: 'notice-source', text: src.join(' · ') }));
+    const actions = [
+      el('button', { type: 'button', class: 'btn small primary', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
+      el('button', { type: 'button', class: 'btn small quiet', text: 'Add to calendar', onClick: function () { addNoticeToCalendar(n); } }),
+      el('button', { type: 'button', class: 'btn small quiet', text: n.isNew ? 'Mark read' : 'Mark new', onClick: function () { toggleNoticeRead(n.id); } })
+    ];
+    if (!opts.hideOpenCase) actions.push(el('a', { class: 'btn small quiet', href: '#/matters/' + n.matterId, text: 'Open case' }));
+    actions.push(actionsMenu([
+      el('button', { class: 'btn small ghost', text: 'Edit notice', onClick: function () { openNoticeForm(n); } }),
+      el('button', { class: 'btn small ghost danger', text: 'Delete notice', onClick: function () { deleteNotice(n.id); } })
+    ], { ariaLabel: 'Notice actions' }));
+    body.push(el('div', { class: 'notice-actions' }, actions));
+    return el('details', { class: 'notice' + (n.isNew ? ' is-new' : '') },
+      el('summary', { class: 'notice-summary' },
+        el('span', { class: 'notice-heading' },
+          el('span', { class: 'row-title' }, n.isNew ? el('span', { class: 'new-dot', 'aria-hidden': 'true' }) : null, el('span', { text: n.subject }), n.isNew ? el('span', { class: 'new-label', text: 'New' }) : null),
+          el('span', { class: 'row-meta', text: meta.join(' · ') })),
+        el('span', { class: 'summary-caret', 'aria-hidden': 'true' })),
+      el('div', { class: 'notice-body' }, body));
+  }
+  function deadlineList(list, opts) {
+    opts = opts || {};
+    const today = todayISO();
+    if (!list.length) return emptyLine(opts.empty || 'No deadlines recorded.');
+    return el('div', { class: 'ledger' }, list.map(function (d) {
+      const st = CW.deadlineState(d);
+      const ready = !!(d.dueDate && CW.deadlineHasSource(d));
+      const meta = [];
+      if (opts.showCase !== false) meta.push(matterTitle(d.matterId));
+      meta.push(CW.sourceText(d));
+      if (d.kind === 'Internal deadline') meta.push('Internal target');
+      const due = d.dueDate
+        ? el('div', { class: 'date-cell' }, el('span', { class: 'date-main', text: CW.fmtDateShort(d.dueDate) }), el('span', { class: 'due-text ' + (st.confirmed ? dueClass(d.dueDate, today) : 'pending'), text: st.confirmed ? CW.dueLabel(d.dueDate, today) : 'Not yet confirmed' }))
+        : el('div', { class: 'date-cell' }, el('span', { class: 'date-main muted', text: 'No date' }));
+      const actions = [];
+      if (!st.confirmed && ready) actions.push(el('button', { type: 'button', class: 'btn small gold', text: 'Confirm', onClick: function () { openConfirmDeadline(d.id); } }));
+      actions.push(actionsMenu([
+        el('button', { class: 'btn small ghost', text: 'Edit deadline', onClick: function () { openDeadlineForm(d); } }),
+        el('button', { class: 'btn small ghost danger', text: 'Delete deadline', onClick: function () { deleteDeadline(d.id); } })
+      ], { ariaLabel: 'Deadline actions' }));
+      return el('div', { class: 'ledger-row deadline-row' },
+        el('div', { class: 'row-main' },
+          el('div', { class: 'row-title-line' }, el('span', { class: 'row-title', text: d.title }), statusBadge(d)),
+          el('div', { class: 'row-meta', text: meta.join(' · ') })),
+        due, el('div', { class: 'row-actions' }, actions));
+    }));
+  }
+  function appointmentList(list, opts) {
+    opts = opts || {};
+    if (!list.length) return emptyLine(opts.empty || 'No hearings or meetings recorded.');
+    const allConflicts = CW.findConflicts(S.appointments);
+    const sorted = list.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || '') || (a.start || '').localeCompare(b.start || ''); });
+    return el('div', { class: 'ledger' }, sorted.map(function (a) {
+      const conflicts = allConflicts.filter(function (x) { return x.a.id === a.id || x.b.id === a.id; });
+      const meta = [];
+      if (opts.showCase !== false) meta.push(matterTitle(a.matterId));
+      meta.push(a.type);
+      if (a.location) meta.push(a.location);
+      const conflictText = conflicts.length ? 'Overlaps ' + (conflicts[0].a.id === a.id ? conflicts[0].b.title : conflicts[0].a.title) + (conflicts.length > 1 ? ' and ' + (conflicts.length - 1) + ' more' : '') : '';
+      return el('div', { class: 'ledger-row appointment-row' },
+        el('div', { class: 'row-main' },
+          el('div', { class: 'row-title-line' }, el('span', { class: 'row-title', text: a.title })),
+          el('div', { class: 'row-meta' }, meta.join(' · '), conflictText ? el('span', { class: 'conflict-text', text: ' · ' + conflictText }) : null)),
+        el('div', { class: 'date-cell' }, el('span', { class: 'date-main', text: CW.fmtDateShort(a.date) }), el('span', { class: 'due-text muted', text: fmtTimeRange(a) })),
+        el('div', { class: 'row-actions' }, actionsMenu([
+          el('button', { class: 'btn small ghost', text: 'Edit hearing / meeting', onClick: function () { openAppointmentForm(a); } }),
+          el('button', { class: 'btn small ghost danger', text: 'Delete hearing / meeting', onClick: function () { deleteAppointment(a.id); } })
+        ], { ariaLabel: 'Hearing or meeting actions' })));
+    }));
+  }
+  function receiptList(logs, opts) {
+    opts = opts || {};
+    if (!logs.length) return emptyLine(opts.empty || 'No receipts recorded.');
+    const sorted = logs.slice().sort(function (a, b) { return (b.whenReceived || '').localeCompare(a.whenReceived || ''); });
+    return el('div', { class: 'ledger' }, sorted.map(function (s) {
+      const n = S.notices.find(function (x) { return x.id === s.noticeId; });
+      const meta = [];
+      if (opts.showCase !== false) meta.push(matterTitle(s.matterId));
+      meta.push(s.sourceDoc ? s.sourceDoc + (s.sourcePage ? ', p. ' + s.sourcePage : '') : 'No source');
+      if (n) meta.push(n.subject);
+      if (s.note) meta.push(s.note);
+      return el('div', { class: 'ledger-row receipt-row' },
+        el('div', { class: 'row-main' }, el('div', { class: 'row-title', text: s.how }), el('div', { class: 'row-meta', text: meta.join(' · ') })),
+        el('div', { class: 'date-cell' }, el('span', { class: 'date-main', text: CW.fmtDateShort(s.whenReceived) }), el('span', { class: 'due-text muted', text: 'Receipt only' })),
+        el('div', { class: 'row-actions' }, actionsMenu([
+          el('button', { class: 'btn small ghost', text: 'Edit receipt', onClick: function () { openServiceForm(s); } }),
+          el('button', { class: 'btn small ghost danger', text: 'Delete receipt', onClick: function () { deleteService(s.id); } })
+        ], { ariaLabel: 'Receipt actions' })));
+    }));
+  }
+  function nextForCase(m) {
+    const today = todayISO();
+    const items = [];
+    S.appointments.forEach(function (a) {
+      if (a.matterId === m.id && a.date && a.date >= today) items.push({ date: a.date, start: a.start || '23:59', kind: a.type || 'Hearing' });
+    });
+    S.deadlines.forEach(function (d) {
+      if (d.matterId === m.id && d.dueDate && d.dueDate >= today) items.push({ date: d.dueDate, start: '00:00', kind: CW.deadlineState(d).confirmed ? 'Deadline' : 'Unverified deadline' });
+    });
+    items.sort(function (a, b) { return a.date.localeCompare(b.date) || a.start.localeCompare(b.start); });
+    return items[0] || null;
   }
   /* ---------------- First run ---------------- */
   function renderWelcome(view) {
-    view.appendChild(el('div', { class: 'card card-pad welcome-box' },
-      el('h2', { text: 'A notebook for your case dates.' }),
-      el('p', { class: 'mt-8', text: 'Cases, deadlines, hearings, and notices on this computer. Nothing is sent anywhere.' }),
-      el('ul', { class: 'plain-list mt-12' },
-        el('li', { text: 'Every deadline shows its source and needs your confirmation.' }),
-        el('li', { text: 'No court rule is loaded, so the app never computes a date.' })),
-      el('div', { class: 'row mt-16' },
+    view.appendChild(el('div', { class: 'welcome' },
+      el('p', { class: 'welcome-kicker', text: 'CaseWatch PH' }),
+      el('h1', { text: 'A quiet notebook for your case dates.' }),
+      el('p', { class: 'welcome-lede', text: 'Cases, deadlines, hearings, and notices — kept on this computer. Nothing is sent anywhere.' }),
+      el('ul', { class: 'welcome-points' },
+        el('li', { text: 'Every deadline shows its source and waits for your confirmation.' }),
+        el('li', { text: 'No court rule is loaded. The app never computes a date.' })),
+      el('div', { class: 'welcome-actions' },
         el('button', { class: 'btn primary', onClick: function () { S.onboarded = true; S.dirtySinceBackup = false; CW.save(true); go('#/dashboard'); render(); toast('Empty notebook ready. Add your first case.'); } }, 'Start with an empty notebook'),
-        el('button', { class: 'btn ghost', onClick: function () { S = CW.makeSeed(todayISO()); S.onboarded = true; S.dirtySinceBackup = true; CW.state = S; CW.save(true); go('#/dashboard'); render(); toast('Starter data loaded. Delete it any time in Backup & settings.'); } }, 'Explore with starter data'))));
+        el('button', { class: 'btn quiet', onClick: function () { S = CW.makeSeed(todayISO()); S.onboarded = true; S.dirtySinceBackup = true; CW.state = S; CW.save(true); go('#/dashboard'); render(); toast('Starter data loaded. Delete it any time in Backup & settings.'); } }, 'Explore with starter data'))));
   }
 
   function renderDashboard(view) {
@@ -662,48 +993,26 @@
     const conflicts = CW.findConflicts(S.appointments);
 
     if (CW.totalRecords(S) === 0) {
-      view.appendChild(el('div', { class: 'card' }, emptyBox('No cases yet.', 'Add a case, then add its deadlines, hearings, and notices.', el('button', { class: 'btn primary mt-12', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add case'))));
+      view.appendChild(pageHead({ title: 'Today', sub: 'Your notebook is empty.', actions: [el('button', { class: 'btn primary', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add case')] }));
+      view.appendChild(quietState('No cases yet.', 'Add a case, then add its deadlines, hearings, and notices.'));
       return;
     }
 
-    view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'right' },
-        el('button', { class: 'btn primary', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 15), 'Add deadline'),
-        el('button', { class: 'btn ghost', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'))));
-
-    /* ---- Today: overdue confirmed, due today, appointments today ---- */
     const overdue = confirmedDated.filter(function (d) { return CW.diffDays(d.dueDate, today) < 0; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
     const dueToday = confirmedDated.filter(function (d) { return d.dueDate === today; });
     const apptsToday = apptsSorted.filter(function (a) { return a.date === today; });
     const todayNodes = [];
     overdue.forEach(function (d) {
-      todayNodes.push(el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
-        el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: 'Due' }), el('span', { text: d.title })),
-          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + ' · was due ' + CW.fmtDateShort(d.dueDate) })),
-        el('div', { class: 'item-side' }, dueChip(d.dueDate, today))));
+      todayNodes.push(agendaRow({ href: '#/matters/' + d.matterId, lead: 'Due', title: d.title, meta: matterTitle(d.matterId) + ' · was due ' + CW.fmtDateShort(d.dueDate), end: CW.dueLabel(d.dueDate, today), endCls: 'overdue' }));
     });
     dueToday.forEach(function (d) {
-      todayNodes.push(el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
-        el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: 'Due' }), el('span', { text: d.title })),
-          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + (d.kind === 'Internal deadline' ? ' · Internal target' : '') })),
-        el('div', { class: 'item-side' }, badge('Due today', 'gold'))));
+      todayNodes.push(agendaRow({ href: '#/matters/' + d.matterId, lead: 'Due', title: d.title, meta: matterTitle(d.matterId) + (d.kind === 'Internal deadline' ? ' · Internal target' : ''), end: 'Due today', endCls: 'today' }));
     });
     apptsToday.forEach(function (a) {
       const cs = conflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
-      todayNodes.push(el('a', { class: 'item-row', href: '#/matters/' + a.matterId },
-        el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: a.start ? a.start + (a.end ? '–' + a.end : '') : 'All day' }), el('span', { text: a.title }), sampleBadge(a)),
-          el('div', { class: 'item-meta', text: a.type + ' · ' + matterTitle(a.matterId) })),
-        el('div', { class: 'item-side' }, cs.length ? badge('Overlap', 'overdue') : typeBadge(a.type))));
-    });
-    const pToday = panel({
-      cls: 'dash-today', title: 'Today', icon: 'clock', count: todayNodes.length,
-      children: todayNodes.length ? el('div', null, todayNodes) : emptyBox('Nothing due or scheduled today.')
+      todayNodes.push(agendaRow({ href: '#/matters/' + a.matterId, lead: fmtTimeRange(a), title: a.title, meta: [a.type, matterTitle(a.matterId), a.location].filter(Boolean).join(' · '), end: cs.length ? 'Overlap' : '', endCls: 'overdue' }));
     });
 
-    /* ---- Next 7 days: tomorrow through day 7 ---- */
     const nextNodes = [];
     let nextCount = 0;
     for (let off = 1; off <= 7; off++) {
@@ -713,157 +1022,87 @@
       apptsSorted.forEach(function (a) { if (a.date === iso) entries.push({ t: a.start || '23:59', kind: 'appt', item: a }); });
       if (!entries.length) continue;
       entries.sort(function (x, y) { return x.t.localeCompare(y.t); });
-      nextNodes.push(el('div', { class: 'agenda-day' },
-        el('span', { text: CW.fmtDate(iso, { weekday: 'long' }) }),
-        el('span', { class: 'muted', text: off === 1 ? 'Tomorrow' : 'in ' + off + ' days' })));
+      const rows = [];
       entries.forEach(function (e) {
         nextCount++;
         if (e.kind === 'deadline') {
           const d = e.item;
-          nextNodes.push(el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
-            el('div', { class: 'item-main' },
-              el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: 'Due' }), el('span', { text: d.title })),
-              el('div', { class: 'item-meta', text: matterTitle(d.matterId) })),
-            el('div', { class: 'item-side' }, dueChip(d.dueDate, today))));
+          rows.push(agendaRow({ href: '#/matters/' + d.matterId, lead: 'Due', title: d.title, meta: matterTitle(d.matterId), end: CW.dueLabel(d.dueDate, today) }));
         } else {
           const a = e.item;
           const cs = conflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
-          nextNodes.push(el('a', { class: 'item-row', href: '#/matters/' + a.matterId },
-            el('div', { class: 'item-main' },
-              el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: a.start ? a.start + (a.end ? '–' + a.end : '') : 'All day' }), el('span', { text: a.title })),
-              el('div', { class: 'item-meta', text: matterTitle(a.matterId) })),
-            el('div', { class: 'item-side' }, cs.length ? badge('Overlap', 'overdue') : typeBadge(a.type))));
+          rows.push(agendaRow({ href: '#/matters/' + a.matterId, lead: fmtTimeRange(a), title: a.title, meta: [a.type, matterTitle(a.matterId)].join(' · '), end: cs.length ? 'Overlap' : '', endCls: 'overdue' }));
         }
       });
+      nextNodes.push(el('div', { class: 'day-group' },
+        el('div', { class: 'day-head' }, el('span', { text: CW.fmtDate(iso, { weekday: 'long', day: 'numeric', month: 'short' }) }), el('span', { class: 'day-rel', text: off === 1 ? 'Tomorrow' : 'in ' + off + ' days' })),
+        rows));
     }
-    const pNext = panel({
-      cls: 'dash-next', title: 'Next 7 days', icon: 'calendar', count: nextCount,
-      children: nextNodes.length ? el('div', null, nextNodes) : emptyBox('Nothing in the next 7 days.')
-    });
 
-    /* ---- Needs your confirmation ---- */
     const needsList = S.deadlines.map(function (d) { return { d: d, st: stateOf(d) }; })
       .filter(function (x) { return x.st.reasons.length > 0; })
       .sort(function (a, b) { if (a.d.dueDate && b.d.dueDate) return a.d.dueDate.localeCompare(b.d.dueDate); if (a.d.dueDate) return -1; if (b.d.dueDate) return 1; return 0; });
     const needRows = needsList.map(function (x) {
       const d = x.d; const ready = !!(d.dueDate && CW.deadlineHasSource(d));
       const missing = x.st.reasons.filter(function (r) { return r !== 'Needs your confirmation'; });
-      return el('div', { class: 'item-row' },
-        el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { text: d.title })),
-          el('div', { class: 'item-meta' }, el('a', { href: '#/matters/' + d.matterId, text: matterTitle(d.matterId) }), ' · ', missing.length ? missing.join(' · ') : 'ready to confirm')),
-        el('div', { class: 'item-side' },
-          el('button', { class: 'btn small ' + (ready ? 'gold' : 'ghost'), text: ready ? 'Confirm' : 'Fix', onClick: function () { if (ready) openConfirmDeadline(d.id); else openDeadlineForm(d); } })));
-    });
-    const pNeeds = panel({
-      cls: 'dash-needs', title: 'Needs your confirmation', icon: 'alert', count: needsList.length, countAlert: needsList.length > 0,
-      children: needRows.length ? el('div', null, needRows) : emptyBox('Nothing needs your confirmation.')
+      return el('div', { class: 'ledger-row queue-row' },
+        el('div', { class: 'row-main' },
+          el('div', { class: 'row-title', text: d.title }),
+          el('div', { class: 'row-meta', text: matterTitle(d.matterId) + ' · ' + (missing.length ? 'Unverified · ' + missing.join(' · ') : 'Ready to confirm') })),
+        el('div', { class: 'row-actions' }, el('button', { type: 'button', class: 'btn small ' + (ready ? 'gold' : 'ghost'), text: ready ? 'Confirm' : 'Review', onClick: function () { if (ready) openConfirmDeadline(d.id); else openDeadlineForm(d); } })));
     });
 
-    /* ---- New notices ---- */
     const newNotices = S.notices.filter(function (n) { return n.isNew; }).sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
-    const noticeNodes = newNotices.map(function (n) {
-      return el('div', { class: 'notice-item' },
-        el('div', { class: 'notice-head' },
-          el('div', { class: 'item-main' },
-            el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), badge('New', 'info')),
-            el('div', { class: 'item-meta', text: n.channel + ' · ' + CW.fmtDateShort(n.receivedAt) + ' · ' + matterTitle(n.matterId) })),
-          actionsMenu([
-            el('button', { class: 'btn small gold', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
-            el('button', { class: 'btn small ghost', text: 'Add to calendar', onClick: function () { addNoticeToCalendar(n); } }),
-            el('button', { class: 'btn small ghost', text: 'Mark read', onClick: function () { toggleNoticeRead(n.id); } })])),
-        n.snippet ? el('div', { class: 'notice-snippet', text: n.snippet }) : el('div', { class: 'notice-none small muted', text: 'No notice text recorded.' }));
-    });
-    const pNotices = panel({
-      cls: 'dash-notices', title: 'New notices', icon: 'mail', count: newNotices.length, countAlert: newNotices.length > 0,
-      children: noticeNodes.length ? el('div', null, noticeNodes) : emptyBox('No new notices.')
-    });
+    const noticeNodes = newNotices.slice(0, 3).map(function (n) { return noticeItem(n); });
 
-    /* Panels with nothing to show are left out. One short line when nothing needs the lawyer. */
+    const subParts = [];
+    const todayCount = todayNodes.length;
+    if (todayCount) subParts.push(todayCount + (todayCount === 1 ? ' item today' : ' items today'));
+    if (needsList.length) subParts.push(needsList.length + (needsList.length === 1 ? ' needs confirmation' : ' need confirmation'));
+    if (newNotices.length) subParts.push(newNotices.length + (newNotices.length === 1 ? ' new notice' : ' new notices'));
+    view.appendChild(pageHead({ title: 'Today', sub: subParts.join(' · '), actions: [
+      el('button', { class: 'btn quiet', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'),
+      el('button', { class: 'btn primary', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 15), 'Add deadline')
+    ] }));
+
     if (!todayNodes.length && !nextCount && !needsList.length && !newNotices.length) {
-      view.appendChild(el('div', { class: 'card' }, emptyBox('Nothing needs you today.', 'No deadlines due, no new notices, nothing to confirm.')));
+      view.appendChild(quietState('Nothing needs you today.', 'No deadlines due, no new notices, nothing to confirm.'));
       return;
     }
-    const cols = [];
-    if (todayNodes.length || nextCount) cols.push(el('div', { class: 'dash-col' }, todayNodes.length ? pToday : null, nextCount ? pNext : null));
-    if (needsList.length || newNotices.length) cols.push(el('div', { class: 'dash-col' }, needsList.length ? pNeeds : null, newNotices.length ? pNotices : null));
-    view.appendChild(el('div', { class: 'dash-grid' + (cols.length === 1 ? ' solo' : '') }, cols));
+
+    const mainKids = [];
+    if (todayNodes.length) mainKids.push(sectionBlock({ cls: 'dash-today', title: 'Due and scheduled', count: todayNodes.length, action: linkAction('Calendar', null, '#/calendar'), children: el('div', { class: 'ledger' }, todayNodes) }));
+    if (nextNodes.length) mainKids.push(sectionBlock({ cls: 'dash-next', title: 'Next 7 days', count: nextCount, action: linkAction('Calendar', null, '#/calendar'), children: foldRows(nextNodes, 6) }));
+    const sideKids = [];
+    if (needsList.length) sideKids.push(sectionBlock({ cls: 'dash-needs', title: 'Needs confirmation', count: needsList.length, action: linkAction('Deadlines', null, '#/deadlines'), children: el('div', { class: 'ledger' }, foldRows(needRows, 4)) }));
+    if (newNotices.length) sideKids.push(sectionBlock({ cls: 'dash-notices', title: 'New notices', count: newNotices.length, action: newNotices.length > 3 ? linkAction('View all ' + newNotices.length, null, '#/notices') : linkAction('All notices', null, '#/notices'), children: el('div', { class: 'notice-list' }, noticeNodes) }));
+    const hasMain = mainKids.length > 0, hasSide = sideKids.length > 0;
+    view.appendChild(el('div', { class: 'dash-layout' + (hasMain && hasSide ? '' : ' solo') },
+      hasMain ? el('div', { class: 'dash-main' }, mainKids) : null,
+      hasSide ? el('div', { class: 'dash-side' }, sideKids) : null));
   }
 
-  /* ---------------- Matters ---------------- */
+  /* ---------------- Cases ---------------- */
   function renderMatters(view) {
-    view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add case'))));
-    if (!S.matters.length) {
-      view.appendChild(el('div', { class: 'card' }, emptyBox('No cases yet.', 'Add your first case.', el('button', { class: 'btn primary mt-12', onClick: function () { openMatterForm(); } }, 'Add case'))));
-      return;
-    }
-    const grid = el('div', { class: 'matter-grid' });
-    S.matters.forEach(function (m) {
-      const appts = S.appointments.filter(function (a) { return a.matterId === m.id && a.date && a.date >= todayISO(); }).sort(function (a, b) { return a.date.localeCompare(b.date); });
-      const card = el('a', { class: 'card matter-card', href: '#/matters/' + m.id },
-        el('div', { class: 'row' }, typeBadge(m.courtType), el('span', { class: 'spacer' }), m.status === 'closed' ? badge('Closed', 'neutral') : null),
-        el('h3', { text: m.title }),
-        el('div', { class: 'case-no', text: (m.caseNo || 'No case number') + (m.courtName ? ' · ' + m.courtName : '') }),
-        appts.length ? el('div', { class: 'foot' }, el('span', { class: 'date-small', text: 'Next: ' + CW.fmtDateShort(appts[0].date) + ' · ' + appts[0].type.toLowerCase() })) : null);
-      grid.appendChild(card);
-    });
-    view.appendChild(grid);
-  }
-  function deadlineTable(list, opts) {
-    opts = opts || {};
-    const today = todayISO();
-    if (!list.length) return el('div', { class: 'empty' }, el('strong', { text: opts.emptyTitle || 'No deadlines recorded.' }), opts.emptyHint || '');
-    const wrap = el('div', { class: 'table-wrap' });
-    const table = el('table', { class: 'table' });
-    const thead = el('thead', null, el('tr', null,
-      el('th', { text: 'Deadline' }), el('th', { text: 'Due' }), el('th', { text: 'Source' }), opts.hideActions ? null : el('th', { text: '' })));
-    const tbody = el('tbody');
-    list.forEach(function (d) {
-      const st = CW.deadlineState(d);
-      const ready = !!(d.dueDate && CW.deadlineHasSource(d));
-      const subParts = [];
-      if (opts.showMatter !== false) subParts.push(matterTitle(d.matterId));
-      if (d.kind === 'Internal deadline') subParts.push('Internal target');
-      const tr = el('tr', null,
-        el('td', null,
-          el('div', { class: 'cell-title' }, el('span', { text: d.title }), ' ', statusBadge(d)),
-          subParts.length ? el('div', { class: 'cell-sub', text: subParts.join(' · ') }) : null),
-        el('td', null,
-          d.dueDate ? el('div', null, el('span', { class: 'nowrap', text: CW.fmtDateShort(d.dueDate) }), el('div', { class: 'cell-sub' }, dueChip(d.dueDate, today))) : badge('No date', 'unverified')),
-        el('td', null, el('div', { class: 'small', text: CW.sourceText(d) })),
-        opts.hideActions ? null : el('td', null, actionsMenu([
-          (!st.confirmed && ready) ? el('button', { class: 'btn small gold', text: 'Confirm', onClick: function () { openConfirmDeadline(d.id); } }) : null,
-          el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openDeadlineForm(d); } }),
-          el('button', { class: 'btn small ghost', text: 'Delete', onClick: function () { deleteDeadline(d.id); } })])));
-      tbody.appendChild(tr);
-    });
-    table.appendChild(thead); table.appendChild(tbody); wrap.appendChild(table);
-    return wrap;
-  }
-  function appointmentTable(list, opts) {
-    opts = opts || {};
-    if (!list.length) return el('div', { class: 'empty' }, el('strong', { text: opts.emptyTitle || 'No calendar items recorded.' }), opts.emptyHint || '');
-    const conflicts = CW.findConflicts(S.appointments);
-    const wrap = el('div', { class: 'table-wrap' });
-    const table = el('table', { class: 'table' });
-    table.appendChild(el('thead', null, el('tr', null, el('th', { text: 'When' }), el('th', { text: 'Item' }), el('th', { text: '' }))));
-    const tbody = el('tbody');
-    list.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || '') || (a.start || '').localeCompare(b.start || ''); }).forEach(function (a) {
-      const c = conflicts.filter(function (x) { return x.a.id === a.id || x.b.id === a.id; });
-      tbody.appendChild(el('tr', null,
-        el('td', null, el('div', { class: 'nowrap', text: CW.fmtDateShort(a.date) }), el('div', { class: 'cell-sub', text: a.start ? a.start + (a.end ? '–' + a.end : '') : 'All day' })),
-        el('td', null, el('div', { class: 'cell-title' }, el('span', { text: a.title }), ' ', typeBadge(a.type)), a.location ? el('div', { class: 'cell-sub', text: a.location }) : null, c.length ? el('div', { class: 'row mt-8' }, c.map(function (x) { const other = x.a.id === a.id ? x.b : x.a; return badge('Overlaps ' + other.title, 'overdue'); })) : null),
-        el('td', null, actionsMenu([
-          el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openAppointmentForm(a); } }),
-          el('button', { class: 'btn small ghost', text: 'Delete', onClick: function () { deleteAppointment(a.id); } })]))));
-    });
-    table.appendChild(tbody); wrap.appendChild(table);
-    return wrap;
+    const active = S.matters.filter(function (m) { return m.status !== 'closed'; }).length;
+    view.appendChild(pageHead({ title: 'Cases', sub: S.matters.length ? S.matters.length + (S.matters.length === 1 ? ' case · ' : ' cases · ') + active + ' active' : '', actions: [el('button', { class: 'btn primary', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add case')] }));
+    if (!S.matters.length) { view.appendChild(quietState('No cases yet.', 'Add a case to track its deadlines, hearings, and notices.')); return; }
+    view.appendChild(el('div', { class: 'case-ledger' }, S.matters.map(function (m) {
+      const next = nextForCase(m);
+      const courtLine = [m.courtType, m.courtName && m.courtName !== m.courtType ? m.courtName : ''].filter(Boolean).join(' · ');
+      return el('a', { class: 'case-row', href: '#/matters/' + m.id },
+        el('span', { class: 'case-row-main' },
+          el('span', { class: 'case-row-title', text: m.title }),
+          el('span', { class: 'row-meta', text: [courtLine, m.caseNo].filter(Boolean).join(' · ') || 'Court not recorded' })),
+        el('span', { class: 'case-next' }, el('span', { class: 'meta-label', text: 'Next' }), el('span', { class: 'case-next-value', text: next ? next.kind + ' · ' + CW.fmtDateShort(next.date) : 'No upcoming dates' })),
+        el('span', { class: 'case-status' + (m.status === 'closed' ? ' closed' : ''), text: m.status === 'closed' ? 'Closed' : 'Active' }),
+        el('span', { class: 'case-arrow', 'aria-hidden': 'true' }, CW.icon('chevR', 15)));
+    })));
   }
   function matterDeadlineSection(m) {
     const list = S.deadlines.filter(function (d) { return d.matterId === m.id; });
-    return deadlineTable(list.filter(function (d) { return CW.deadlineState(d).reasons.length > 0; }).concat(list.filter(function (d) { return CW.deadlineState(d).reasons.length === 0; })), { showMatter: false, emptyTitle: 'No deadlines for this matter yet.', emptyHint: 'Add a deadline with its source.' });
+    const sorted = list.filter(function (d) { return CW.deadlineState(d).reasons.length > 0; }).concat(list.filter(function (d) { return CW.deadlineState(d).reasons.length === 0; }));
+    return deadlineList(sorted, { showCase: false, empty: 'No deadlines for this case yet.' });
   }
   function draftClientUpdate(m) {
     const today = todayISO();
@@ -912,103 +1151,57 @@
     if (!m) { notFound(view, 'Case not found', 'This case does not exist in the current records.'); return; }
     const nh = nextHearingFor(m);
     const nd = nextDeadlineFor(m);
-
-    view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' }, el('a', { class: 'back-link', href: '#/matters', text: '← All cases' })),
-      el('div', { class: 'right' }, actionsMenu([
+    const courtLine = [m.courtType, m.courtName && m.courtName !== m.courtType ? m.courtName : ''].filter(Boolean).join(' · ');
+    const sub = [courtLine, m.caseNo || 'No case number', m.status === 'closed' ? 'Closed' : 'Active'].filter(Boolean).join(' · ');
+    const back = el('a', { class: 'back-link', href: '#/matters' }, CW.icon('chevL', 14), el('span', { text: 'Cases' }));
+    view.appendChild(pageHead({ title: m.title, sub: sub, back: back, actions: [
+      el('button', { class: 'btn primary', type: 'button', onClick: function () { openDeadlineForm(null, { matterId: m.id }); } }, CW.icon('plus', 15), 'Add deadline'),
+      actionsMenu([
         el('button', { class: 'btn small ghost', text: 'Add status note', onClick: function () { openStatusNote(m.id); } }),
-        el('button', { class: 'btn small ghost', text: 'Edit case', onClick: function () { openMatterForm(m); } })]))));
+        el('button', { class: 'btn small ghost', text: 'Edit case', onClick: function () { openMatterForm(m); } })
+      ], { label: 'More' })
+    ] }));
 
-    /* Summary strip: what the lawyer needs before opening any panel. */
-    const sumCell = function (label, value, sub) {
-      return el('div', null, el('div', { class: 'ss-label', text: label }), el('div', { class: 'ss-val', text: value }), sub ? el('div', { class: 'ss-sub', text: sub }) : null);
+    const briefCell = function (label, value, metaNodes) {
+      return el('div', { class: 'brief-item' },
+        el('span', { class: 'brief-label', text: label }),
+        el('span', { class: 'brief-value', text: value }),
+        metaNodes ? el('span', { class: 'brief-meta' }, metaNodes) : null);
     };
-    const summary = el('div', { class: 'summary-strip two' },
-      sumCell('Next hearing', nh ? CW.fmtDate(nh.date) + (nh.start ? ', ' + nh.start : '') : 'None set',
-        nh ? nh.title + (nh.location ? ' · ' + nh.location : '') : ''),
-      sumCell('Next deadline', nd ? CW.fmtDate(nd.dueDate) : 'None set',
-        nd ? nd.title + ' · ' + (CW.deadlineState(nd).confirmed ? 'Confirmed' : 'UNVERIFIED') : ''));
+    const ndSub = nd ? [nd.title + ' · ', el('span', { class: CW.deadlineState(nd).confirmed ? 'ok-text' : 'warn-text', text: CW.deadlineState(nd).confirmed ? 'Confirmed' : 'Unverified' })] : null;
+    view.appendChild(el('div', { class: 'case-brief' },
+      briefCell('Next hearing', nh ? CW.fmtDate(nh.date) + (nh.start ? ', ' + nh.start : '') : 'None set', nh ? [nh.title + (nh.location ? ' · ' + nh.location : '')] : null),
+      briefCell('Next deadline', nd ? CW.fmtDate(nd.dueDate) : 'None set', ndSub)));
 
-    view.appendChild(el('div', { class: 'card card-pad stack' },
-      el('div', { class: 'row' }, typeBadge(m.courtType), badge(m.status === 'closed' ? 'Closed' : 'Active', m.status === 'closed' ? 'neutral' : 'confirmed')),
-      summary,
-      el('details', { class: 'mt-8' },
-        el('summary', { class: 'small muted', text: 'Case details' }),
-        el('dl', { class: 'kv mt-12' },
-          el('dt', { text: 'Court · docket' }), el('dd', { text: (m.courtName || 'Court not recorded') + (m.caseNo ? ' · ' + m.caseNo : '') }),
+    view.appendChild(el('details', { class: 'fold case-details' },
+      el('summary', { text: 'Case details' }),
+      el('div', { class: 'fold-body' },
+        el('dl', { class: 'kv details-kv' },
+          el('dt', { text: 'Court · docket' }), el('dd', { text: [m.courtName || 'Court not recorded', m.caseNo].filter(Boolean).join(' · ') }),
           el('dt', { text: 'Parties' }), el('dd', { text: m.parties || '—' }),
           el('dt', { text: 'Client' }), el('dd', { text: m.client || '—' }),
           el('dt', { text: 'Other side' }), el('dd', { text: m.opposing || '—' }),
           el('dt', { text: 'Summary' }), el('dd', { text: m.summary || '—' })))));
 
-    /* An empty panel is one header line with its Add button, not a full empty card. */
-    const compactPanel = function (title, ico, onAdd) {
-      return el('section', { class: 'card' },
-        el('div', { class: 'panel-head solo' },
-          el('h2', null, el('span', { class: 'head-ico' }, CW.icon(ico, 18)), el('span', { text: title })),
-          el('button', { class: 'btn small ghost', onClick: onAdd }, 'Add')));
-    };
-    const matterNodes = [];
-    /* Deadlines */
-    const hasDeadlines = S.deadlines.some(function (d) { return d.matterId === m.id; });
-    matterNodes.push(hasDeadlines ? el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('clock', 18)), el('span', { text: 'Deadlines' })), el('button', { class: 'btn small ghost', onClick: function () { openDeadlineForm(null, { matterId: m.id }); } }, 'Add')),
-      matterDeadlineSection(m)) : compactPanel('Deadlines', 'clock', function () { openDeadlineForm(null, { matterId: m.id }); }));
-
-    /* Hearings and meetings */
+    const body = el('div', { class: 'case-sections' });
+    const dsList = S.deadlines.filter(function (d) { return d.matterId === m.id; });
+    body.appendChild(sectionBlock({ title: 'Deadlines', count: dsList.length || null, action: linkAction('Add', function () { openDeadlineForm(null, { matterId: m.id }); }), children: matterDeadlineSection(m) }));
     const appts = S.appointments.filter(function (a) { return a.matterId === m.id; });
-    matterNodes.push(appts.length ? el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Hearings & meetings' })), el('button', { class: 'btn small ghost', onClick: function () { openAppointmentForm(null, { matterId: m.id }); } }, 'Add')),
-      appointmentTable(appts, { emptyTitle: 'No hearings or meetings yet.' })) : compactPanel('Hearings & meetings', 'calendar', function () { openAppointmentForm(null, { matterId: m.id }); }));
-
-    /* Notices */
+    body.appendChild(sectionBlock({ title: 'Hearings & meetings', count: appts.length || null, action: linkAction('Add', function () { openAppointmentForm(null, { matterId: m.id }); }), children: appointmentList(appts, { showCase: false, empty: 'No hearings or meetings for this case yet.' }) }));
     const notices = S.notices.filter(function (n) { return n.matterId === m.id; }).sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
-    const noticeList = notices.length ? el('div', null, notices.map(function (n) {
-      return el('div', { class: 'notice-item' },
-        el('div', { class: 'notice-head' },
-          el('div', { class: 'item-main' },
-            el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), n.isNew ? badge('New', 'info') : null),
-            el('div', { class: 'item-meta', text: n.channel + ' · ' + CW.fmtDateShort(n.receivedAt) })),
-          el('div', { class: 'row' },
-            el('button', { class: 'btn small ghost', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
-            actionsMenu([
-              el('button', { class: 'btn small ghost', text: 'Add to calendar', onClick: function () { addNoticeToCalendar(n); } }),
-              el('button', { class: 'btn small ghost', text: n.isNew ? 'Mark read' : 'Mark new', onClick: function () { toggleNoticeRead(n.id); } }),
-              el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openNoticeForm(n); } })]))),
-        n.snippet ? el('div', { class: 'notice-snippet', text: n.snippet }) : el('div', { class: 'notice-none small muted', text: 'No notice text recorded.' }));
-    })) : emptyBox('No notices for this case yet.');
-    matterNodes.push(notices.length ? el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('mail', 18)), el('span', { text: 'Notices' })), el('button', { class: 'btn small ghost', onClick: function () { openNoticeForm(null, { matterId: m.id }); } }, 'Add')),
-      noticeList) : compactPanel('Notices', 'mail', function () { openNoticeForm(null, { matterId: m.id }); }));
+    body.appendChild(sectionBlock({ title: 'Notices', count: notices.length || null, action: linkAction('Add', function () { openNoticeForm(null, { matterId: m.id }); }), children: notices.length ? el('div', { class: 'notice-list' }, notices.map(function (n) { return noticeItem(n, { showCase: false, hideOpenCase: true }); })) : emptyLine('No notices for this case yet.') }));
+    const logs = S.serviceLogs.filter(function (s) { return s.matterId === m.id; });
+    body.appendChild(sectionBlock({ title: 'Receipts', count: logs.length || null, note: logs.length ? 'Receipt only. Period start stays unverified.' : null, action: linkAction('Add', function () { openServiceForm(null, { matterId: m.id }); }), children: receiptList(logs, { showCase: false, empty: 'No receipts for this case yet.' }) }));
+    view.appendChild(body);
 
-    /* Proof of receipt (service log) */
-    const logs = S.serviceLogs.filter(function (s) { return s.matterId === m.id; }).sort(function (a, b) { return (b.whenReceived || '').localeCompare(a.whenReceived || ''); });
-    const hasLogNote = logs.some(function (s) { return (s.note || '').trim(); });
-    const logList = logs.length ? el('div', { class: 'table-wrap' }, el('table', { class: 'table' },
-      el('thead', null, el('tr', null, el('th', { text: 'Received' }), hasLogNote ? el('th', { text: 'Note' }) : null, el('th', { text: '' }))),
-      el('tbody', null, logs.map(function (s) {
-        return el('tr', null,
-          el('td', null, el('div', { class: 'cell-title' }, el('span', { text: s.how + ' · ' + CW.fmtDateShort(s.whenReceived) })), el('div', { class: 'cell-sub', text: (s.sourceDoc ? s.sourceDoc + (s.sourcePage ? ', p. ' + s.sourcePage : '') : 'No source') + (s.noticeId ? ' · ' + ((S.notices.find(function (n) { return n.id === s.noticeId; }) || {}).subject || '') : '') })),
-          hasLogNote ? el('td', { class: 'small' }, el('span', { text: s.note || '—' })) : null,
-          el('td', null, actionsMenu([
-            el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openServiceForm(s); } }),
-            el('button', { class: 'btn small ghost', text: 'Delete', onClick: function () { deleteService(s.id); } })])));
-      })))) : emptyBox('No receipts for this case yet.');
-    matterNodes.push(logs.length ? el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'Receipts' })), el('button', { class: 'btn small ghost', onClick: function () { openServiceForm(null, { matterId: m.id }); } }, 'Add')),
-      logList) : compactPanel('Receipts', 'book', function () { openServiceForm(null, { matterId: m.id }); }));
-
-    matterNodes.forEach(function (n) { view.appendChild(n); });
-
-    /* Extra tools, folded by default */
     const draftText = draftClientUpdate(m);
     const draftArea = el('textarea', { class: 'draft-area', readonly: true, 'aria-label': 'Client update draft' });
     draftArea.value = draftText;
-    const draftBlock = el('div', null,
-      el('div', { class: 'row' }, el('h3', { text: 'Client update draft' }), badge('DRAFT - NOT SENT', 'draft')),
+    const draftBlock = el('div', { class: 'tool-block' },
+      el('div', { class: 'row' }, el('h3', { text: 'Client update draft' }), badge('Draft · not sent', 'draft')),
       el('div', { class: 'draft-box mt-12' }, draftArea),
       el('div', { class: 'row mt-12' },
-        el('button', { class: 'btn primary small', onClick: function () { CW.copyText(draftArea.value).then(function () { toast('Draft copied. Nothing was sent.'); }, function () { toast('Copy failed. Select the text and copy it by hand.', 'error'); }); } }, CW.icon('copy', 14), 'Copy draft')));
+        el('button', { class: 'btn primary small', type: 'button', onClick: function () { CW.copyText(draftArea.value).then(function () { toast('Draft copied. Nothing was sent.'); }, function () { toast('Copy failed. Select the text and copy it by hand.', 'error'); }); } }, CW.icon('copy', 14), 'Copy draft')));
 
     const checklist = Array.isArray(m.checklist) ? m.checklist : (m.checklist = CW.defaultChecklist());
     const checkList = el('ul', { class: 'checklist' });
@@ -1027,21 +1220,20 @@
       commit('Checklist item added.');
     }
     newItem.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addItem(); } });
-    const checkBlock = el('div', null,
+    const checkBlock = el('div', { class: 'tool-block' },
       el('div', { class: 'row' }, el('h3', { text: 'Filing checklist' }), el('span', { class: 'small muted', text: checklist.filter(function (i) { return i.done; }).length + ' of ' + checklist.length + ' done' })),
       el('div', { class: 'mt-8' }, checkList),
-      el('div', { class: 'row mt-8' }, newItem, el('button', { class: 'btn ghost', onClick: addItem, text: 'Add item' })));
+      el('div', { class: 'row mt-8' }, newItem, el('button', { class: 'btn quiet', type: 'button', onClick: addItem, text: 'Add item' })));
 
-    view.appendChild(el('details', { class: 'card fold mt-16' },
-      el('summary', null, 'More tools'),
+    view.appendChild(el('details', { class: 'fold fold-block' },
+      el('summary', { text: 'More tools' }),
       el('div', { class: 'fold-body stack' }, draftBlock, checkBlock)));
 
-    /* History: folded so a long log does not fill the page. */
     const hist = (m.history || []).slice().sort(function (a, b) { return (b.at || '').localeCompare(a.at || ''); });
-    view.appendChild(el('details', { class: 'card fold mt-16' },
-      el('summary', null, 'History (' + hist.length + ')'),
+    view.appendChild(el('details', { class: 'fold fold-block' },
+      el('summary', { text: 'History (' + hist.length + ')' }),
       el('div', { class: 'fold-body' },
-        hist.length ? el('ul', { class: 'history-list' }, hist.map(function (h) { return el('li', null, el('span', { class: 'when', text: CW.fmtDateTime(h.at) }), el('span', { text: h.text })); })) : emptyBox('No history yet.', ''))));
+        hist.length ? el('ul', { class: 'history-list' }, hist.map(function (h) { return el('li', null, el('span', { class: 'when', text: CW.fmtDateTime(h.at) }), el('span', { text: h.text })); })) : emptyLine('No history yet.'))));
   }
 
   /* ---------------- Calendar ---------------- */
@@ -1051,33 +1243,70 @@
     S.appointments.forEach(function (a) { if (a.date === iso) out.push({ kind: 'appt', item: a }); });
     return out;
   }
+  function calendarHeader(view, mode, sub, extra) {
+    view.appendChild(pageHead({ title: 'Calendar', sub: sub, actions: [
+      el('button', { class: 'btn primary', type: 'button', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'),
+      actionsMenu([
+        el('button', { class: 'btn small ghost', text: 'Add deadline', onClick: function () { openDeadlineForm(); } }),
+        el('button', { class: 'btn small ghost', text: 'Download .ics', onClick: downloadICS })
+      ], { ariaLabel: 'Calendar actions' })
+    ] }));
+    view.appendChild(el('div', { class: 'calendar-bar' },
+      el('div', { class: 'segmented', role: 'group', 'aria-label': 'Calendar view' },
+        el('button', { class: 'seg-btn' + (mode === 'agenda' ? ' active' : ''), type: 'button', 'aria-pressed': mode === 'agenda' ? 'true' : 'false', text: 'Next 14 days', onClick: function () { ui.cal.mode = 'agenda'; render(); } }),
+        el('button', { class: 'seg-btn' + (mode === 'month' ? ' active' : ''), type: 'button', 'aria-pressed': mode === 'month' ? 'true' : 'false', text: 'Month', onClick: function () { ui.cal.mode = 'month'; render(); } })),
+      extra || null));
+  }
+  function conflictStrip(conflicts) {
+    if (!conflicts.length) return null;
+    return el('div', { class: 'notice-strip warn' },
+      el('strong', { text: conflicts.length === 1 ? 'Schedule overlap' : 'Schedule overlaps' }),
+      el('span', { text: ' · ' + conflicts.map(function (c) { return CW.fmtDateShort(c.a.date) + ': ' + c.a.title + ' (' + c.a.start + '–' + c.a.end + ') overlaps ' + c.b.title + ' (' + c.b.start + '–' + c.b.end + ')'; }).join(' · ') }));
+  }
+  function calendarEntryRow(e, allConflicts) {
+    if (e.kind === 'deadline') {
+      const d = e.item; const st = CW.deadlineState(d);
+      const ready = !!(d.dueDate && CW.deadlineHasSource(d));
+      const acts = [];
+      if (!st.confirmed && ready) acts.push(el('button', { class: 'btn small gold', type: 'button', text: 'Confirm', onClick: function () { openConfirmDeadline(d.id); } }));
+      acts.push(actionsMenu([
+        el('button', { class: 'btn small ghost', text: 'Edit deadline', onClick: function () { openDeadlineForm(d); } }),
+        el('button', { class: 'btn small ghost danger', text: 'Delete deadline', onClick: function () { deleteDeadline(d.id); } })
+      ], { ariaLabel: 'Deadline actions' }));
+      return el('div', { class: 'ledger-row agenda-row deadline-row' },
+        el('span', { class: 'row-lead', text: 'Due' }),
+        el('div', { class: 'row-main' },
+          el('div', { class: 'row-title-line' }, el('span', { class: 'row-title', text: d.title }), statusBadge(d)),
+          el('div', { class: 'row-meta', text: matterTitle(d.matterId) + ' · ' + CW.sourceText(d) })),
+        el('div', { class: 'row-actions' }, acts));
+    }
+    const a = e.item;
+    const cs = allConflicts.filter(function (c) { return c.a.id === a.id || c.b.id === a.id; });
+    const other = cs.length ? (cs[0].a.id === a.id ? cs[0].b : cs[0].a) : null;
+    return el('div', { class: 'ledger-row agenda-row appointment-row' },
+      el('span', { class: 'row-lead', text: fmtTimeRange(a) }),
+      el('div', { class: 'row-main' },
+        el('div', { class: 'row-title-line' }, el('span', { class: 'row-title', text: a.title })),
+        el('div', { class: 'row-meta' }, [a.type, matterTitle(a.matterId), a.location].filter(Boolean).join(' · '), cs.length ? el('span', { class: 'conflict-text', text: ' · Overlaps ' + other.title + (cs.length > 1 ? ' and ' + (cs.length - 1) + ' more' : '') }) : null)),
+      el('div', { class: 'row-actions' }, actionsMenu([
+        el('button', { class: 'btn small ghost', text: 'Edit hearing / meeting', onClick: function () { openAppointmentForm(a); } }),
+        el('button', { class: 'btn small ghost danger', text: 'Delete hearing / meeting', onClick: function () { deleteAppointment(a.id); } })
+      ], { ariaLabel: 'Hearing or meeting actions' })));
+  }
   function renderCalendarAgenda(view) {
     const today = todayISO();
     const end = CW.addDays(today, 13);
-    const conflicts = CW.findConflicts(S.appointments).filter(function (c) { return c.a.date >= today && c.a.date <= end; });
+    const conflictsAll = CW.findConflicts(S.appointments);
+    const conflicts = conflictsAll.filter(function (c) { return c.a.date >= today && c.a.date <= end; });
     const appts = S.appointments.filter(function (a) { return a.date >= today && a.date <= end; });
     const dls = S.deadlines.filter(function (d) { return d.dueDate >= today && d.dueDate <= end; });
     const undated = S.deadlines.filter(function (d) { return !d.dueDate; });
-    let count = 0;
 
-    view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' },
-        el('div', { class: 'filter-bar', role: 'group', 'aria-label': 'Calendar view' },
-          el('button', { class: 'filter-chip active', type: 'button', text: 'Next 14 days' }),
-          el('button', { class: 'filter-chip', type: 'button', text: 'Month', onClick: function () { ui.cal.mode = 'month'; render(); } }))),
-      el('div', { class: 'right' },
-        el('button', { class: 'btn primary', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'),
-        actionsMenu([
-          el('button', { class: 'btn small ghost', text: 'Add deadline', onClick: function () { openDeadlineForm(); } }),
-          el('button', { class: 'btn small ghost', text: 'Download .ics', onClick: downloadICS })]))));
+    calendarHeader(view, 'agenda', 'Next 14 days · from ' + CW.fmtDateShort(today));
+    const agendaStrip = conflictStrip(conflicts);
+    if (agendaStrip) view.appendChild(agendaStrip);
 
-    if (conflicts.length) {
-      view.appendChild(el('div', { class: 'callout warn small strip' },
-        el('strong', { text: 'Overlap (' + conflicts.length + '): ' }),
-        el('span', { text: conflicts.map(function (c) { return CW.fmtDateShort(c.a.date) + ': "' + c.a.title.replace(' (SAMPLE)', '') + '" (' + c.a.start + '–' + c.a.end + ') overlaps "' + c.b.title.replace(' (SAMPLE)', '') + '" (' + c.b.start + '–' + c.b.end + ')'; }).join(' | ') })));
-    }
-
-    const nodes = [];
+    const groups = [];
     for (let off = 0; off <= 13; off++) {
       const iso = CW.addDays(today, off);
       const entries = [];
@@ -1086,41 +1315,17 @@
       if (!entries.length) continue;
       entries.sort(function (x, y) { return x.t.localeCompare(y.t); });
       const rel = off === 0 ? 'Today' : off === 1 ? 'Tomorrow' : 'in ' + off + ' days';
-      nodes.push(el('div', { class: 'agenda-day' }, el('span', { text: CW.fmtDate(iso, { weekday: 'long' }) }), el('span', { class: 'muted', text: rel })));
-      entries.forEach(function (e) {
-        count++;
-        if (e.kind === 'deadline') {
-          const d = e.item; const st = CW.deadlineState(d);
-          nodes.push(el('div', { class: 'item-row' },
-            el('div', { class: 'item-main' },
-              el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: 'Due' }), el('span', { text: d.title }), ' ', statusBadge(d)),
-              el('div', { class: 'item-meta', text: matterTitle(d.matterId) })),
-            actionsMenu([
-              (!st.confirmed && d.dueDate && CW.deadlineHasSource(d)) ? el('button', { class: 'btn small gold', text: 'Confirm', onClick: function () { openConfirmDeadline(d.id); } }) : null,
-              el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openDeadlineForm(d); } })])));
-        } else {
-          const a = e.item;
-          nodes.push(el('div', { class: 'item-row' },
-            el('div', { class: 'item-main' },
-              el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: a.start ? a.start + (a.end ? '–' + a.end : '') : 'All day' }), el('span', { text: a.title }), ' ', typeBadge(a.type)),
-              el('div', { class: 'item-meta', text: matterTitle(a.matterId) + (a.location ? ' · ' + a.location : '') })),
-            actionsMenu([
-              el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openAppointmentForm(a); } })])));
-        }
-      });
+      groups.push(el('div', { class: 'day-group' },
+        el('div', { class: 'day-head' }, el('span', { text: CW.fmtDate(iso, { weekday: 'long', day: 'numeric', month: 'short' }) }), el('span', { class: 'day-rel', text: rel })),
+        el('div', { class: 'ledger' }, entries.map(function (e) { return calendarEntryRow(e, conflictsAll); }))));
     }
-
-    view.appendChild(el('section', { class: 'card' },
-      el('div', { class: 'panel-head' },
-        el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Next 14 days' })),
-        el('span', { class: 'count-pill', text: String(count) })),
-      nodes.length ? el('div', null, nodes) : emptyBox('Nothing scheduled in the next 14 days.')));
+    if (groups.length) view.appendChild(el('div', { class: 'agenda-list' }, groups));
+    else view.appendChild(quietState('Nothing scheduled in the next 14 days.', 'Add a hearing, meeting, or deadline.'));
 
     if (undated.length) {
-      view.appendChild(el('div', { class: 'callout warn small strip mt-16' },
-        el('strong', { text: 'No date yet (' + undated.length + '): ' }),
-        el('span', { text: 'Not on the calendar yet. ' }),
-        el('button', { class: 'link-btn', type: 'button', text: 'Open the list', onClick: function () { ui.deadlineFilter = 'nodate'; go('#/deadlines'); } })));
+      view.appendChild(el('div', { class: 'notice-strip warn mt-16' },
+        el('strong', { text: undated.length + (undated.length === 1 ? ' deadline has' : ' deadlines have') + ' no date yet.' }),
+        el('span', { text: ' ' }), linkAction('Open the list', function () { ui.deadlineFilter = 'nodate'; go('#/deadlines'); })));
     }
     view.appendChild(remindersSection());
   }
@@ -1137,29 +1342,20 @@
       ui.cal = { y: yy, m: mm, day: null, mode: 'month' };
       render();
     }
-    view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' },
-        el('div', { class: 'filter-bar', role: 'group', 'aria-label': 'Calendar view' },
-          el('button', { class: 'filter-chip', type: 'button', text: 'Next 14 days', onClick: function () { ui.cal.mode = 'agenda'; render(); } }),
-          el('button', { class: 'filter-chip active', type: 'button', text: 'Month' }))),
-      el('div', { class: 'right' },
-        el('button', { class: 'btn primary', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'),
-        actionsMenu([
-          el('button', { class: 'btn small ghost', text: 'Add deadline', onClick: function () { openDeadlineForm(); } }),
-          el('button', { class: 'btn small ghost', text: 'Download .ics', onClick: downloadICS })]))));
+    const monthNav = el('div', { class: 'month-nav' },
+      el('button', { class: 'btn quiet small icon-only', type: 'button', 'aria-label': 'Previous month', title: 'Previous month', onClick: function () { shiftMonth(-1); } }, CW.icon('chevL', 15)),
+      el('span', { class: 'cal-month', text: monthLabel }),
+      el('button', { class: 'btn quiet small icon-only', type: 'button', 'aria-label': 'Next month', title: 'Next month', onClick: function () { shiftMonth(1); } }, CW.icon('chevR', 15)),
+      el('button', { class: 'btn quiet small', type: 'button', text: 'Today', onClick: function () { ui.cal = { y: parseInt(today.slice(0, 4), 10), m: parseInt(today.slice(5, 7), 10) - 1, day: today, mode: 'month' }; render(); } }));
 
-    const monthConflicts = CW.findConflicts(S.appointments).filter(function (c) { return (c.a.date || '').slice(0, 7) === ym; });
-    if (monthConflicts.length) {
-      view.appendChild(el('div', { class: 'callout warn', style: null },
-        el('strong', { text: 'Overlap warning (' + monthConflicts.length + '): ' }),
-        el('span', { text: monthConflicts.map(function (c) { return CW.fmtDateShort(c.a.date) + ': "' + c.a.title + '" (' + c.a.start + '-' + c.a.end + ') overlaps "' + c.b.title + '" (' + c.b.start + '-' + c.b.end + ')'; }).join(' | ') })));
-      view.appendChild(el('div', { class: 'mt-8' }));
-    }
-
+    calendarHeader(view, 'month', '', monthNav);
     const conflictsAll = CW.findConflicts(S.appointments);
+    const monthConflicts = conflictsAll.filter(function (c) { return (c.a.date || '').slice(0, 7) === ym; });
+    const monthStrip = conflictStrip(monthConflicts);
+    if (monthStrip) view.appendChild(monthStrip);
+
     const conflictIds = {};
     conflictsAll.forEach(function (c) { conflictIds[c.a.id] = true; conflictIds[c.b.id] = true; });
-
     const grid = el('div', { class: 'cal-grid' });
     ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (d) { grid.appendChild(el('div', { class: 'cal-dow', text: d })); });
     const firstDow = new Date(Date.UTC(y, m, 1)).getUTCDay();
@@ -1170,16 +1366,14 @@
       if (dayNum < 1 || dayNum > daysInMonth) { grid.appendChild(el('div', { class: 'cal-cell other' })); continue; }
       const iso = y + '-' + pad2(m + 1) + '-' + pad2(dayNum);
       const cell = el('div', { class: 'cal-cell' + (iso === today ? ' today' : '') + (ui.cal.day === iso ? ' selected' : '') });
-      const dayBtn = el('button', { class: 'cal-daynum', type: 'button', title: 'Show items on ' + CW.fmtDateShort(iso), onClick: function () { ui.cal.day = iso; render(); } }, el('span', { text: String(dayNum) }), iso === today ? el('span', { class: 'today-tag', text: 'Today' }) : null);
-      cell.appendChild(dayBtn);
+      cell.appendChild(el('button', { class: 'cal-daynum', type: 'button', title: 'Show items on ' + CW.fmtDateShort(iso), 'aria-label': 'Show items on ' + CW.fmtDate(iso), onClick: function () { ui.cal.day = iso; render(); } }, el('span', { text: String(dayNum) }), iso === today ? el('span', { class: 'today-tag', text: 'Today' }) : null));
       const dayItems = itemsOnDate(iso);
       if (dayItems.length) cell.appendChild(el('span', { class: 'cal-dot', 'aria-hidden': 'true' }));
       dayItems.forEach(function (entry) {
         if (entry.kind === 'deadline') {
           const d = entry.item; const st = CW.deadlineState(d);
-          const cls = st.confirmed ? 'deadline' : 'unverified';
-          const tip = (st.confirmed ? 'Confirmed deadline: ' : 'UNVERIFIED deadline: ') + d.title;
-          cell.appendChild(el('a', { class: 'cal-chip ' + cls + (conflictIds[d.id] ? ' conflict' : ''), href: '#/matters/' + d.matterId, title: tip, text: d.title }));
+          const tip = (st.confirmed ? 'Confirmed deadline: ' : 'Unverified deadline: ') + d.title;
+          cell.appendChild(el('a', { class: 'cal-chip ' + (st.confirmed ? 'deadline' : 'unverified') + (conflictIds[d.id] ? ' conflict' : ''), href: '#/matters/' + d.matterId, title: tip, text: d.title }));
         } else {
           const a = entry.item;
           const slug = a.type === 'Hearing' ? 'hearing' : a.type === 'Client meeting' ? 'meeting' : a.type === 'Internal deadline' ? 'internal' : 'task';
@@ -1189,49 +1383,21 @@
       });
       grid.appendChild(cell);
     }
-    view.appendChild(el('section', { class: 'card' },
-      el('div', { class: 'cal-toolbar' },
-        el('div', { class: 'row' },
-          el('button', { class: 'btn ghost small', 'aria-label': 'Previous month', title: 'Previous month', onClick: function () { shiftMonth(-1); } }, CW.icon('chevL', 15)),
-          el('span', { class: 'cal-month', text: monthLabel }),
-          el('button', { class: 'btn ghost small', 'aria-label': 'Next month', title: 'Next month', onClick: function () { shiftMonth(1); } }, CW.icon('chevR', 15)),
-          el('button', { class: 'btn ghost small', text: 'Today', onClick: function () { ui.cal = { y: parseInt(today.slice(0, 4), 10), m: parseInt(today.slice(5, 7), 10) - 1, day: today, mode: 'month' }; render(); } }))),
+    view.appendChild(el('div', { class: 'cal-frame' },
       grid,
       el('div', { class: 'cal-legend' },
         el('span', null, el('span', { class: 'dot deadline' }), 'Confirmed deadline'),
-        el('span', null, el('span', { class: 'dot unverified' }), 'UNVERIFIED deadline'),
+        el('span', null, el('span', { class: 'dot unverified' }), 'Unverified deadline'),
         el('span', null, el('span', { class: 'dot hearing' }), 'Hearing'),
         el('span', null, el('span', { class: 'dot meeting' }), 'Client meeting'),
         el('span', null, el('span', { class: 'dot task' }), 'Task'),
         el('span', null, el('span', { class: 'dot internal' }), 'Internal target'))));
 
-    /* Selected day detail */
     if (ui.cal.day) {
       const day = ui.cal.day;
       const entries = itemsOnDate(day);
-      const body = entries.length ? el('div', null, entries.map(function (entry) {
-        if (entry.kind === 'deadline') {
-          const d = entry.item; const st = CW.deadlineState(d);
-          return el('div', { class: 'item-row' },
-            el('div', { class: 'item-main' },
-              el('div', { class: 'item-title' }, el('span', { text: d.title }), ' ', statusBadge(d)),
-              el('div', { class: 'item-meta', text: matterTitle(d.matterId) }),
-              st.confirmed ? el('div', { class: 'row mt-8' }, dueChip(d.dueDate, today)) : null),
-            actionsMenu([
-              (st.confirmed || !d.dueDate || !CW.deadlineHasSource(d)) ? null : el('button', { class: 'btn small gold', text: 'Confirm', onClick: function () { openConfirmDeadline(d.id); } }),
-              el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openDeadlineForm(d); } })]));
-        }
-        const a = entry.item;
-        return el('div', { class: 'item-row' },
-          el('div', { class: 'item-main' },
-            el('div', { class: 'item-title' }, el('span', { text: a.title }), ' ', typeBadge(a.type)),
-            el('div', { class: 'item-meta', text: matterTitle(a.matterId) + ' · ' + (a.start ? a.start + (a.end ? '–' + a.end : '') : 'all day') + (a.location ? ' · ' + a.location : '') })),
-          actionsMenu([
-            el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openAppointmentForm(a); } })]));
-      })) : emptyBox('No items on this day.');
-      view.appendChild(el('section', { class: 'card mt-16' },
-        el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('calendar', 18)), el('span', { text: 'Items on ' + CW.fmtDate(day) })), el('button', { class: 'btn small ghost', onClick: function () { openAppointmentForm(null, { date: day }); } }, 'Add')),
-        body));
+      view.appendChild(sectionBlock({ title: 'Items on ' + CW.fmtDate(day), count: entries.length || null, action: linkAction('Add', function () { openAppointmentForm(null, { date: day }); }),
+        children: entries.length ? el('div', { class: 'ledger' }, entries.map(function (entry) { return calendarEntryRow(entry, conflictsAll); })) : emptyLine('No items on this day.') }));
     }
   }
   function stConfirmedDeadlineNote() { return null; }
@@ -1297,17 +1463,17 @@
       { id: 'all', label: 'All', n: counts.all }, { id: 'needs', label: 'Needs you', n: counts.needs },
       { id: 'confirmed', label: 'Confirmed', n: counts.confirmed }, { id: 'nodate', label: 'No date yet', n: counts.nodate }
     ];
-    const filterBar = el('div', { class: 'filter-bar' }, filters.map(function (f) {
-      return el('button', { class: 'filter-chip' + (ui.deadlineFilter === f.id ? ' active' : ''), onClick: function () { ui.deadlineFilter = f.id; render(); } }, el('span', { text: f.label }), el('span', { class: 'n', text: String(f.n) }));
-    }));
-    view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'left' }, filterBar),
-      el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 15), 'Add deadline'))));
+    const activeFilter = ['all', 'needs', 'confirmed', 'nodate'].indexOf(ui.deadlineFilter) !== -1 ? ui.deadlineFilter : 'all';
+    const sub = counts.all + (counts.all === 1 ? ' deadline' : ' deadlines') + ' · ' + counts.needs + (counts.needs === 1 ? ' needs confirmation' : ' need confirmation') + ' · ' + counts.confirmed + ' confirmed';
+    view.appendChild(pageHead({ title: 'Deadlines', sub: sub, actions: [el('button', { class: 'btn primary', type: 'button', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 15), 'Add deadline')] }));
+    view.appendChild(el('div', { class: 'segmented filter-row', role: 'group', 'aria-label': 'Filter deadlines' }, filters.map(function (f) {
+      return el('button', { class: 'seg-btn' + (activeFilter === f.id ? ' active' : ''), type: 'button', 'aria-pressed': activeFilter === f.id ? 'true' : 'false', onClick: function () { ui.deadlineFilter = f.id; render(); } }, el('span', { text: f.label }), el('span', { class: 'seg-count', text: String(f.n) }));
+    })));
 
     let list = withState.filter(function (x) {
-      if (ui.deadlineFilter === 'needs') return x.st.reasons.length > 0;
-      if (ui.deadlineFilter === 'confirmed') return x.st.confirmed;
-      if (ui.deadlineFilter === 'nodate') return !x.d.dueDate;
+      if (activeFilter === 'needs') return x.st.reasons.length > 0;
+      if (activeFilter === 'confirmed') return x.st.confirmed;
+      if (activeFilter === 'nodate') return !x.d.dueDate;
       return true;
     }).map(function (x) { return x.d; });
     list = list.slice().sort(function (a, b) {
@@ -1316,71 +1482,38 @@
       if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
       if (a.dueDate) return -1; if (b.dueDate) return 1; return 0;
     });
-    view.appendChild(el('section', { class: 'card' }, deadlineTable(list, { showMatter: true, emptyTitle: 'No deadlines match this filter.', emptyHint: 'Add a deadline.' })));
+    view.appendChild(deadlineList(list, { showCase: true, empty: 'No deadlines match this filter.' }));
   }
 
   /* ---------------- Notices ---------------- */
   function renderNotices(view) {
-    view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'right' }, el('button', { class: 'btn primary', onClick: function () { openNoticeForm(); } }, CW.icon('plus', 15), 'Add notice'))));
-
+    const unread = S.notices.filter(function (n) { return n.isNew; }).length;
+    const sub = S.notices.length ? S.notices.length + (S.notices.length === 1 ? ' notice' : ' notices') + ' · ' + unread + ' new' : '';
+    view.appendChild(pageHead({ title: 'Notices', sub: sub, actions: [el('button', { class: 'btn primary', type: 'button', onClick: function () { openNoticeForm(); } }, CW.icon('plus', 15), 'Add notice')] }));
     const list = S.notices.slice().sort(function (a, b) { return (b.receivedAt || '').localeCompare(a.receivedAt || ''); });
-    if (!list.length) {
-      view.appendChild(el('div', { class: 'card' }, emptyBox('No notices recorded yet.')));
-    } else {
-      view.appendChild(el('section', { class: 'card' }, list.map(function (n) {
-        return el('div', { class: 'notice-item' },
-          el('div', { class: 'notice-head' },
-            el('div', { class: 'item-main' },
-              el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), n.isNew ? badge('New', 'info') : null),
-              el('div', { class: 'item-meta' }, el('a', { href: '#/matters/' + n.matterId, text: matterTitle(n.matterId) }), ' · ' + n.channel + ' · ' + CW.fmtDateShort(n.receivedAt))),
-            el('div', { class: 'row' },
-              el('button', { class: 'btn small ghost', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
-              actionsMenu([
-                el('button', { class: 'btn small ghost', text: 'Add to calendar', onClick: function () { addNoticeToCalendar(n); } }),
-                el('button', { class: 'btn small ghost', text: n.isNew ? 'Mark read' : 'Mark new', onClick: function () { toggleNoticeRead(n.id); } }),
-                el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openNoticeForm(n); } }),
-                el('button', { class: 'btn small ghost', text: 'Delete', onClick: function () { deleteNotice(n.id); } })]))),
-          n.snippet ? el('div', { class: 'notice-snippet', text: n.snippet }) : el('div', { class: 'notice-none small muted', text: 'No notice text recorded.' }));
-      })));
-    }
+    if (!list.length) view.appendChild(emptyLine('No notices recorded yet.'));
+    else view.appendChild(el('div', { class: 'notice-list notices-page' }, list.map(function (n) { return noticeItem(n); })));
 
-    /* Receipts */
-    const logs = S.serviceLogs.slice().sort(function (a, b) { return (b.whenReceived || '').localeCompare(a.whenReceived || ''); });
-    const hasReceiptNote = logs.some(function (s) { return (s.note || '').trim(); });
-    const receiptBody = logs.length ? el('div', { class: 'table-wrap' }, el('table', { class: 'table' },
-      el('thead', null, el('tr', null, el('th', { text: 'Case' }), el('th', { text: 'Received' }), hasReceiptNote ? el('th', { text: 'Note' }) : null, el('th', { text: '' }))),
-      el('tbody', null, logs.map(function (s) {
-        const n = S.notices.find(function (x) { return x.id === s.noticeId; });
-        return el('tr', null,
-          el('td', null, el('a', { href: '#/matters/' + s.matterId }, matterTitle(s.matterId))),
-          el('td', null, el('div', { text: s.how + ' · ' + CW.fmtDateShort(s.whenReceived) }), el('div', { class: 'cell-sub', text: (s.sourceDoc || 'No source') + (s.sourcePage ? ', p. ' + s.sourcePage : '') + (n ? ' · ' + n.subject : '') })),
-          hasReceiptNote ? el('td', { class: 'small' }, el('span', { text: s.note || '—' })) : null,
-          el('td', null, actionsMenu([
-            el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openServiceForm(s); } }),
-            el('button', { class: 'btn small ghost', text: 'Delete', onClick: function () { deleteService(s.id); } })])));
-      })))) : emptyBox('No receipts yet.');
-    view.appendChild(el('section', { class: 'card mt-16' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'Receipts' })), el('button', { class: 'btn small ghost', onClick: function () { openServiceForm(); } }, 'Add')),
-      logs.length ? el('div', { class: 'card-pad small muted', text: 'Receipt only. The period start stays UNVERIFIED.' }) : null,
-      receiptBody));
+    const logs = S.serviceLogs.slice();
+    view.appendChild(sectionBlock({ title: 'Receipts', count: logs.length || null, note: logs.length ? 'Receipt only. Period start stays unverified.' : null,
+      action: linkAction('Add', function () { openServiceForm(); }),
+      children: receiptList(logs, { showCase: true, empty: 'No receipts yet.' }) }));
   }
 
   /* ---------------- Documents ---------------- */
   function findingsList(findings, opts) {
     opts = opts || {};
-    if (!findings.length) return emptyBox('No date, party, or deadline wording found.');
+    if (!findings.length) return emptyLine('No date, party, or deadline wording found.');
     const items = findings.map(function (f) {
-      const typeLabel = f.type === 'date' ? 'DATE' : f.type === 'party' ? 'PARTY / CASE LINE' : 'DEADLINE WORDING';
-      const typeCls = f.type === 'date' ? 'info' : f.type === 'party' ? 'gold' : 'neutral';
-      const fMeta = el('div', { class: 'f-meta' }, badge(typeLabel, typeCls), el('span', { class: 'date-small', text: (f.page !== null && f.page !== undefined ? 'p. ' + f.page : 'page unknown') + ' · line ' + f.lineNo }));
+      const typeLabel = f.type === 'date' ? 'Date' : f.type === 'party' ? 'Party / case line' : 'Deadline wording';
+      const fMeta = el('div', { class: 'f-meta' }, el('span', { class: 'finding-type ' + f.type, text: typeLabel }), el('span', { class: 'date-small', text: (f.page !== null && f.page !== undefined ? 'p. ' + f.page : 'page unknown') + ' · line ' + f.lineNo }));
       const text = String(f.text || '').trim();
       const ctx = String(f.context || '').trim();
       const showCtx = ctx && !(f.type === 'date' && ctx === text);
       const row = el('li', { class: 'finding' }, el('div', { class: 'f-main' }, fMeta, f.type === 'date' ? el('div', { class: 'cell-title', text: f.text }) : null, showCtx ? el('div', { class: 'f-context', text: f.context }) : null));
       if (opts.actions && f.type === 'date') {
         const iso = CW.parseLooseDate(f.text);
-        row.appendChild(el('div', null, el('button', { class: 'btn small gold', disabled: !iso, title: iso ? 'Create an UNVERIFIED deadline from this date' : 'Could not read this date. Enter it by hand.', text: 'Use as due date', onClick: function () {
+        row.appendChild(el('div', { class: 'f-action' }, el('button', { class: 'btn small quiet', disabled: !iso, title: iso ? 'Create an Unverified deadline from this date' : 'Could not read this date. Enter it by hand.', text: 'Use as due date', onClick: function () {
           if (!iso) return;
           const prev = opts.getDoc ? opts.getDoc() : null;
           openDeadlineForm(null, { title: '', dueDate: iso, sourceType: 'document', sourceDoc: (prev && prev.name) || 'Imported text file', sourcePage: (f.page !== null && f.page !== undefined) ? String(f.page) : '', reminders: [7, 3, 1, 0] });
@@ -1391,9 +1524,9 @@
     if (items.length <= 5) return el('ul', { class: 'findings-list' }, items);
     return el('div', { class: 'findings-wrap' },
       el('ul', { class: 'findings-list' }, items.slice(0, 5)),
-      el('details', { class: 'mt-8' },
-        el('summary', { class: 'small muted', text: 'Show all ' + items.length + ' findings' }),
-        el('ul', { class: 'findings-list mt-8' }, items.slice(5))));
+      el('details', { class: 'more-fold' },
+        el('summary', { text: 'Show all ' + items.length + ' findings' }),
+        el('ul', { class: 'findings-list' }, items.slice(5))));
   }
   function handleDocFile(e) {
     const f = e.target.files && e.target.files[0];
@@ -1418,53 +1551,47 @@
     commit('Document saved.');
   }
   function renderDocuments(view) {
-    view.appendChild(el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('upload', 18)), el('span', { text: 'Import a text file' }))),
-      el('div', { class: 'card-pad' },
-        el('div', { class: 'field' },
-          el('label', { class: 'field-label', for: 'doc-file', text: 'Choose a .txt or .md file (max 200 KB)' }),
-          (function () { const inp = el('input', { type: 'file', id: 'doc-file', accept: '.txt,.md,text/plain' }); inp.addEventListener('change', handleDocFile); return inp; })(),
-          el('div', { class: 'hint', text: 'Read in this browser, never uploaded. Findings and a short excerpt are saved.' })))));
+    const fileInput = el('input', { type: 'file', id: 'doc-file', accept: '.txt,.md,text/plain', hidden: true });
+    fileInput.addEventListener('change', handleDocFile);
+    const importBtn = el('button', { type: 'button', class: 'btn primary', onClick: function () { fileInput.click(); } }, CW.icon('upload', 15), 'Import text file');
+    view.appendChild(pageHead({ title: 'Documents', sub: 'Read .txt and .md files in this browser. Nothing is uploaded. Limit 200 KB.', actions: [importBtn, fileInput] }));
 
     if (ui.docPreview) {
       if (ui.docPreview.error) {
-        view.appendChild(el('div', { class: 'callout danger mt-16' }, ui.docPreview.error));
+        view.appendChild(el('div', { class: 'notice-strip danger' }, ui.docPreview.error));
       } else {
         const p = ui.docPreview;
         const parsed = p.parsed;
-        view.appendChild(el('section', { class: 'card mt-16' },
-          el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('doc', 18)), el('span', { text: 'Preview: ' + p.name })), el('span', { class: 'small muted', text: CW.fmtBytes(p.size) + ' · ' + parsed.charCount + ' characters' })),
-          el('div', { class: 'card-pad stack' },
-            el('div', { class: 'row' },
-              parsed.hasPageMarkers ? badge(parsed.pages + ' page(s) from page markers', 'confirmed') : badge('NO PAGE MARKERS - pages shown as unknown', 'unverified'),
-              badge(parsed.findings.length + ' finding(s)', 'info'),
+        view.appendChild(sectionBlock({ title: 'Preview · ' + p.name, note: CW.fmtBytes(p.size) + ' · ' + parsed.charCount + ' characters',
+          children: el('div', { class: 'stack' },
+            el('div', { class: 'badge-row' },
+              parsed.hasPageMarkers ? badge(parsed.pages + (parsed.pages === 1 ? ' page' : ' pages') + ' from page markers', 'confirmed') : badge('No page markers · pages unknown', 'unverified'),
+              badge(parsed.findings.length + (parsed.findings.length === 1 ? ' finding' : ' findings'), 'info'),
               parsed.truncated ? badge('Excerpt cut at 4,000 characters', 'neutral') : null),
-            el('div', { class: 'callout warn small', text: 'Preview only. Nothing is saved yet.' }),
+            el('div', { class: 'notice-strip warn', text: 'Preview only. Nothing is saved yet.' }),
             el('div', null, harnessFindings(parsed, p)),
             el('div', { class: 'row' },
-              el('button', { class: 'btn primary', onClick: saveDocPreview }, 'Save document to record'),
-              el('button', { class: 'btn ghost', text: 'Discard preview', onClick: function () { ui.docPreview = null; render(); } })))));
+              el('button', { type: 'button', class: 'btn primary', onClick: saveDocPreview }, 'Save document to record'),
+              el('button', { type: 'button', class: 'btn quiet', text: 'Discard preview', onClick: function () { ui.docPreview = null; render(); } })))}));
       }
     }
 
-    view.appendChild(el('h2', { class: 'section-title mt-16' }, el('span', { class: 'head-ico' }, CW.icon('folder', 18)), el('span', { text: 'Saved documents (' + S.documents.length + ')' })));
-    if (!S.documents.length) {
-      view.appendChild(el('div', { class: 'card' }, emptyBox('No documents saved yet.')));
-    } else {
-      S.documents.forEach(function (doc) {
+    view.appendChild(sectionBlock({ title: 'Saved documents', count: S.documents.length || null,
+      children: S.documents.length ? el('div', { class: 'doc-list' }, S.documents.map(function (doc) {
         const body = el('div', { class: 'doc-body stack' },
-          el('div', { class: 'row' },
-            badge(doc.hasPageMarkers ? (doc.pages + ' page(s) from page markers') : 'NO PAGE MARKERS - pages unknown', doc.hasPageMarkers ? 'confirmed' : 'unverified'),
-            badge(doc.findings.length + ' finding(s)', 'info'),
+          el('div', { class: 'badge-row' },
+            badge(doc.hasPageMarkers ? (doc.pages + (doc.pages === 1 ? ' page' : ' pages') + ' from page markers') : 'No page markers · pages unknown', doc.hasPageMarkers ? 'confirmed' : 'unverified'),
+            badge(doc.findings.length + (doc.findings.length === 1 ? ' finding' : ' findings'), 'info'),
             doc.truncated ? badge('Excerpt cut at 4,000 characters', 'neutral') : null),
-          doc.note ? el('div', { class: 'small muted', text: doc.note }) : null,
+          doc.note ? el('p', { class: 'small muted', text: doc.note }) : null,
           el('div', null, findingsList(doc.findings, {})),
-          el('details', null, el('summary', { text: 'Saved excerpt (first 4,000 characters)' }), el('pre', { class: 'code-block mt-8', text: doc.excerpt })));
-        view.appendChild(el('details', { class: 'doc-details mt-8' },
-          el('summary', null, el('span', { text: doc.name }), ' ', sampleBadge(doc), el('span', { class: 'small muted', text: ' · imported ' + CW.fmtDateTime(doc.importedAt) })),
-          body));
-      });
-    }
+          el('details', { class: 'more-fold' }, el('summary', { text: 'Saved excerpt (first 4,000 characters)' }), el('pre', { class: 'code-block', text: doc.excerpt })));
+        return el('details', { class: 'doc-row' },
+          el('summary', null,
+            el('span', { class: 'doc-name' }, CW.icon('doc', 16), el('span', { text: doc.name })),
+            el('span', { class: 'row-meta', text: 'Imported ' + CW.fmtDateTime(doc.importedAt) + ' · ' + doc.findings.length + (doc.findings.length === 1 ? ' finding' : ' findings') })),
+          body);
+      })) : emptyLine('No documents saved yet.') }));
   }
   function harnessFindings(parsed, p) {
     return findingsList(parsed.findings, { actions: true, getDoc: function () { return { name: p.name }; } });
@@ -1505,51 +1632,46 @@
     const unverified = S.deadlines.filter(function (d) { return !CW.deadlineState(d).confirmed; });
     const rows = [];
     overdue.forEach(function (d) {
-      rows.push(el('a', { class: 'item-row', href: '#/matters/' + d.matterId },
-        el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: 'Due' }), el('span', { text: d.title })),
-          el('div', { class: 'item-meta', text: matterTitle(d.matterId) + ' · was due ' + CW.fmtDateShort(d.dueDate) })),
-        el('div', { class: 'item-side' }, dueChip(d.dueDate, today))));
+      rows.push(agendaRow({ href: '#/matters/' + d.matterId, lead: 'Due', title: d.title, meta: matterTitle(d.matterId) + ' · was due ' + CW.fmtDateShort(d.dueDate), end: CW.dueLabel(d.dueDate, today), endCls: 'overdue' }));
     });
     entries.forEach(function (e) {
-      rows.push(el('a', { class: 'item-row', href: '#/matters/' + e.matterId },
-        el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { class: 'agenda-time', text: CW.fmtDateShort(e.date) }), el('span', { text: e.title }), e.sample ? sampleBadge(e) : null),
-          el('div', { class: 'item-meta', text: (e.offset === 0 ? 'Morning of' : e.offset + ' day' + (e.offset > 1 ? 's' : '') + ' before') + ' · ' + e.itemType + ' on ' + CW.fmtDateShort(e.itemDate) + ' · ' + matterTitle(e.matterId) })),
-        el('div', { class: 'item-side' }, e.date === today ? badge('TODAY', 'gold') : null, e.missingMatter ? badge('Case missing', 'danger') : null)));
+      rows.push(agendaRow({ href: '#/matters/' + e.matterId, lead: CW.fmtDateShort(e.date), title: e.title,
+        meta: (e.offset === 0 ? 'Morning of' : e.offset + ' day' + (e.offset > 1 ? 's' : '') + ' before') + ' · ' + e.itemType + ' on ' + CW.fmtDateShort(e.itemDate) + ' · ' + matterTitle(e.matterId) + (e.missingMatter ? ' · Case missing' : ''),
+        end: e.date === today ? 'Today' : '', endCls: 'today' }));
     });
     const digest = CW.buildDigest(S, today);
-    const wrap = el('details', { class: 'card fold mt-16' },
+    const wrap = el('details', { class: 'fold calendar-extra' },
       el('summary', null, 'Reminders in the next 14 days (' + rows.length + ')'),
       el('div', { class: 'fold-body' },
-        el('div', { class: 'panel-note' }, 'Shown while the app is open. Nothing is emailed.'),
-        rows.length ? el('div', null, rows) : emptyBox('No reminders in the next 14 days.'),
-        unverified.length ? el('div', { class: 'panel-foot' }, el('span', { text: unverified.length + ' UNVERIFIED deadline(s) have no reminders.' })) : null));
-    const details = el('details', { class: 'card fold mt-16' },
+        el('p', { class: 'fold-note', text: 'Shown while the app is open. Nothing is emailed.' }),
+        rows.length ? el('div', { class: 'ledger' }, foldRows(rows, 8)) : emptyLine('No reminders in the next 14 days.'),
+        unverified.length ? el('p', { class: 'fold-note', text: unverified.length + ' Unverified deadline(s) have no reminders.' }) : null));
+    const details = el('details', { class: 'fold calendar-extra' },
       el('summary', null, 'Digest draft (never sent)'),
       el('div', { class: 'fold-body' },
         el('pre', { class: 'code-block', text: digest }),
         el('div', { class: 'row mt-12' },
-          el('button', { class: 'btn ghost small', type: 'button', onClick: function () { CW.copyText(CW.buildDigest(S, todayISO())).then(function () { toast('Digest draft copied. Nothing was sent.'); }, function () { toast('Copy failed. Select the text and copy it by hand.', 'error'); }); } }, CW.icon('copy', 14), 'Copy digest draft'))));
-    return el('div', null, wrap, details);
+          el('button', { class: 'btn quiet small', type: 'button', onClick: function () { CW.copyText(CW.buildDigest(S, todayISO())).then(function () { toast('Digest draft copied. Nothing was sent.'); }, function () { toast('Copy failed. Select the text and copy it by hand.', 'error'); }); } }, CW.icon('copy', 14), 'Copy digest draft'))));
+    return el('div', { class: 'calendar-extras' }, wrap, details);
   }
 
   /* ---------------- Court links ---------------- */
   function linksCard() {
-    const body = S.courtLinks.length ? el('div', null, S.courtLinks.map(function (l) {
-      return el('div', { class: 'item-row' },
-        el('div', { class: 'item-main' },
-          el('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer', text: l.label }), ' ', l.checkedByLawyer ? badge('Checked by lawyer', 'confirmed') : badge('UNVERIFIED', 'unverified'),
-          el('div', { class: 'item-meta', text: l.url + (l.note ? ' · ' + l.note : '') })),
-        el('div', { class: 'td-actions' },
-          el('button', { class: 'btn small ghost', text: 'Edit', onClick: function () { openLinkForm(l); } }),
-          el('button', { class: 'btn small ghost', title: 'Delete link', 'aria-label': 'Delete link', onClick: function () { deleteLink(l.id); } }, CW.icon('trash', 14))));
-    })) : emptyBox('No court links saved yet.');
-    return el('details', { class: 'card fold' },
-      el('summary', null, 'Court links (' + S.courtLinks.length + ')'),
+    const rows = S.courtLinks.map(function (l) {
+      return el('div', { class: 'ledger-row' },
+        el('div', { class: 'row-main' },
+          el('div', { class: 'row-title-line' }, el('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer', text: l.label }), l.checkedByLawyer ? badge('Checked by lawyer', 'confirmed') : badge('Unverified', 'unverified')),
+          el('div', { class: 'row-meta', text: l.url + (l.note ? ' · ' + l.note : '') })),
+        el('div', { class: 'row-actions' }, actionsMenu([
+          el('button', { class: 'btn small ghost', text: 'Edit link', onClick: function () { openLinkForm(l); } }),
+          el('button', { class: 'btn small ghost danger', text: 'Delete link', onClick: function () { deleteLink(l.id); } })
+        ], { ariaLabel: 'Court link actions' })));
+    });
+    return el('details', { class: 'fold' },
+      el('summary', null, 'Court links', el('span', { class: 'fold-count', text: String(S.courtLinks.length) })),
       el('div', { class: 'fold-body' },
-        el('div', { class: 'row' }, el('button', { class: 'btn small ghost', onClick: function () { openLinkForm(); } }, CW.icon('plus', 14), 'Add court link')),
-        el('div', { class: 'mt-8' }, body)));
+        el('div', { class: 'row' }, el('button', { class: 'btn quiet small', type: 'button', onClick: function () { openLinkForm(); } }, CW.icon('plus', 14), 'Add court link')),
+        S.courtLinks.length ? el('div', { class: 'ledger mt-8' }, rows) : emptyLine('No court links saved yet.')));
   }
 
   /* ---------------- Settings & backup ---------------- */
@@ -1634,91 +1756,86 @@
       el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'checker-rule', text: 'Rule' }), ruleSelect),
       el('div', { class: 'field' }, el('label', { class: 'field-label', for: 'checker-start', text: 'Start date' }), startInput),
       el('div', { class: 'row' },
-        el('button', { class: 'btn primary', onClick: runCheckerPreview, text: 'Preview date' }),
-        el('button', { class: 'btn ghost', onClick: openCustomRuleForm }, CW.icon('plus', 14), 'Add rule'))));
+        el('button', { class: 'btn primary', type: 'button', onClick: runCheckerPreview, text: 'Preview date' }),
+        el('button', { class: 'btn quiet', type: 'button', onClick: openCustomRuleForm }, CW.icon('plus', 14), 'Add rule'))));
     const res = ui.checker.result;
     if (res) {
-      if (res.kind === 'blocked') body.push(el('div', { class: 'callout warn mt-12', text: res.msg }));
-      else if (res.kind === 'error') body.push(el('div', { class: 'callout danger mt-12', text: res.msg }));
+      if (res.kind === 'blocked') body.push(el('div', { class: 'notice-strip warn mt-12', text: res.msg }));
+      else if (res.kind === 'error') body.push(el('div', { class: 'notice-strip danger mt-12', text: res.msg }));
       else {
-        body.push(el('div', { class: 'callout warn mt-12' },
-          el('div', null, badge('Draft preview - UNVERIFIED', 'unverified')),
+        body.push(el('div', { class: 'notice-strip warn mt-12' },
+          el('div', null, badge('Draft preview · Unverified', 'unverified')),
           el('p', { class: 'mt-8', text: 'Suggested date: ' + CW.fmtDate(res.date) }),
           el('p', { class: 'small mt-8', text: res.ruleName + ' — ' + res.periodDays + ' calendar days from ' + CW.fmtDate(res.start) + '. Source: ' + res.source + (res.verified ? ' (checked by you)' : ' (not verified)') + '.' }),
           el('p', { class: 'small mt-8', text: 'Plain addition of calendar days only. Weekends and holidays are not applied.' }),
           el('div', { class: 'row mt-12' },
-            el('button', { class: 'btn gold small', onClick: function () { openDeadlineForm(null, { title: '', dueDate: res.date, sourceType: 'rule', sourceDoc: res.ruleName, sourcePage: '', reminders: [7, 3, 1, 0] }); } }, 'Create UNVERIFIED deadline'),
-            el('button', { class: 'btn ghost small', text: 'Discard', onClick: function () { ui.checker.result = null; render(); } }))));
+            el('button', { class: 'btn gold small', type: 'button', onClick: function () { openDeadlineForm(null, { title: '', dueDate: res.date, sourceType: 'rule', sourceDoc: res.ruleName, sourcePage: '', reminders: [7, 3, 1, 0] }); } }, 'Create Unverified deadline'),
+            el('button', { class: 'btn quiet small', type: 'button', text: 'Discard', onClick: function () { ui.checker.result = null; render(); } }))));
       }
     }
     const rules = S.ruleTemplates.concat(S.customRules);
-    const rulesNodes = el('div', null, rules.map(function (r) {
+    const rulesNodes = el('div', { class: 'rule-list' }, rules.map(function (r) {
       const isSample = !!r.sample;
       return el('div', { class: 'rule-row' },
-        el('div', { class: 'item-main' },
-          el('div', { class: 'item-title' }, el('span', { text: r.name }), ' ', r.periodDays ? badge(r.periodDays + ' days', 'neutral') : badge('No period loaded', 'unverified'), isSample ? null : badge('Yours', 'info')),
-          el('div', { class: 'item-meta', text: 'Source: ' + (r.source || 'not recorded') + (r.startEvent ? ' · From: ' + r.startEvent : '') })),
-        isSample ? null : el('button', { class: 'btn small ghost', title: 'Delete rule', 'aria-label': 'Delete rule', onClick: function () { deleteCustomRule(r.id); } }, CW.icon('trash', 14)));
+        el('div', { class: 'row-main' },
+          el('div', { class: 'row-title-line' }, el('span', { class: 'row-title', text: r.name }), r.periodDays ? badge(r.periodDays + ' days', 'neutral') : badge('No period loaded', 'unverified'), isSample ? null : badge('Yours', 'info')),
+          el('div', { class: 'row-meta', text: 'Source: ' + (r.source || 'not recorded') + (r.startEvent ? ' · From: ' + r.startEvent : '') })),
+        isSample ? null : el('div', { class: 'row-actions' }, actionsMenu([el('button', { class: 'btn small ghost danger', text: 'Delete rule', onClick: function () { deleteCustomRule(r.id); } })], { ariaLabel: 'Rule actions' })));
     }));
-    return el('details', { class: 'card fold' },
-      el('summary', null, 'Rule tools (UNVERIFIED) · loaded rules and date preview (' + rules.length + ')'),
+    return el('details', { class: 'fold' },
+      el('summary', null, 'Rule tools (UNVERIFIED)', el('span', { class: 'fold-count', text: String(rules.length) })),
       el('div', { class: 'fold-body' },
-        el('p', { class: 'small muted', text: 'No rule period is loaded. The app does not compute dates for you.' }),
+        el('p', { class: 'small muted', text: 'No court rule is loaded. The app does not compute dates for you.' }),
         el('div', { class: 'mt-12' }, body),
-        el('div', { class: 'mt-12' }, rulesNodes)));
+        el('div', { class: 'mt-16' }, rulesNodes)));
   }
 
   function renderSettings(view) {
     const dirty = !S.lastBackupAt || S.dirtySinceBackup;
+    view.appendChild(pageHead({ title: 'Backup & settings', sub: 'Records stay in this browser only. Export a backup often.' }));
 
-    /* Backup first: it is the one thing a local notebook must make easy. */
     const importInput = el('input', { type: 'file', id: 'import-file', accept: '.json,application/json', class: 'nowrap', hidden: true });
     importInput.addEventListener('change', handleImportFile);
-    const backupCard = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('shield', 18)), el('span', { text: 'Backup and data' }))),
-      el('div', { class: 'card-pad stack' },
-        el('dl', { class: 'kv' },
-          el('dt', { text: 'Last backup' }), el('dd', { text: (S.lastBackupAt ? CW.fmtDateTime(S.lastBackupAt) : 'Never') + (dirty ? ' — changes since last backup' : '') }),
-          el('dt', { text: 'Records' }), el('dd', { text: S.matters.length + ' cases · ' + S.deadlines.length + ' deadlines · ' + S.appointments.length + ' hearings & meetings · ' + S.notices.length + ' notices' })),
-        el('div', { class: 'callout warn small', text: 'Backups are unencrypted. Store the file safely.' }),
+    const backupBody = el('div', { class: 'settings-body' },
+      el('dl', { class: 'fact-list' },
+        el('dt', { text: 'Last backup' }), el('dd', { text: (S.lastBackupAt ? CW.fmtDateTime(S.lastBackupAt) : 'Never') + (dirty ? ' · changes since last backup' : '') }),
+        el('dt', { text: 'Records' }), el('dd', { text: S.matters.length + ' cases · ' + S.deadlines.length + ' deadlines · ' + S.appointments.length + ' hearings & meetings · ' + S.notices.length + ' notices' })),
+      el('div', { class: 'notice-strip warn', text: 'Backups are unencrypted. Store the file safely.' }),
+      el('div', { class: 'row' },
+        el('button', { class: 'btn primary', type: 'button', onClick: exportBackup }, CW.icon('download', 15), 'Export JSON backup'),
+        el('button', { class: 'btn quiet', type: 'button', onClick: function () { if (CW.storageAvailable) importInput.click(); else toast('File picker is not available right now.', 'error'); } }, CW.icon('upload', 15), 'Import backup…'),
+        importInput),
+      el('details', { class: 'more-fold' },
+        el('summary', { text: 'More data actions' }),
         el('div', { class: 'row' },
-          el('button', { class: 'btn primary', onClick: exportBackup }, CW.icon('download', 15), 'Export JSON backup'),
-          el('button', { class: 'btn ghost', onClick: function () { if (CW.storageAvailable) importInput.click(); else toast('File picker is not available right now.', 'error'); } }, CW.icon('upload', 15), 'Import backup...'),
-          importInput),
-        el('details', { class: 'mt-8' },
-          el('summary', { class: 'small muted', text: 'More data actions' }),
-          el('div', { class: 'row mt-8' },
-            CW.hasSample(S) ? el('button', { class: 'btn small ghost', onClick: deleteSampleData }, 'Delete starter data') : null,
-            el('button', { class: 'btn small danger-ghost', onClick: typedClear }, 'Clear all data')))));
+          CW.hasSample(S) ? el('button', { class: 'btn small ghost', type: 'button', onClick: deleteSampleData }, 'Delete starter data') : null,
+          el('button', { class: 'btn small danger-ghost', type: 'button', onClick: typedClear }, 'Clear all data'))));
 
     if (ui.importPreview) {
       if (ui.importPreview.error) {
-        backupCard.appendChild(el('div', { class: 'card-pad' },
-          el('div', { class: 'callout danger' }, el('strong', { text: 'Import failed: ' }), ui.importPreview.error),
-          el('div', { class: 'mt-8' }, el('button', { class: 'btn small ghost', text: 'Dismiss', onClick: function () { ui.importPreview = null; render(); } }))));
+        backupBody.appendChild(el('div', { class: 'notice-strip danger' },
+          el('p', null, el('strong', { text: 'Import failed: ' }), ui.importPreview.error),
+          el('div', { class: 'row mt-8' }, el('button', { class: 'btn small quiet', type: 'button', text: 'Dismiss', onClick: function () { ui.importPreview = null; render(); } }))));
       } else {
         const sm = ui.importPreview.res.summary;
-        backupCard.appendChild(el('div', { class: 'card-pad' },
-          el('div', { class: 'callout info' },
-            el('strong', { text: 'Backup ready to import: ' + ui.importPreview.name + '. ' }),
-            el('span', { text: 'Cases: ' + sm.matters + ', deadlines: ' + sm.deadlines + ', hearings & meetings: ' + sm.appointments + ', notices: ' + sm.notices + '. Nothing has changed yet.' })),
-          el('div', { class: 'row mt-12' },
-            el('button', { class: 'btn primary', onClick: openImportConfirm, text: 'Continue import...' }),
-            el('button', { class: 'btn ghost', text: 'Dismiss', onClick: function () { ui.importPreview = null; render(); } }))));
+        backupBody.appendChild(el('div', { class: 'notice-strip info' },
+          el('p', null, el('strong', { text: 'Backup ready to import: ' + ui.importPreview.name + '. ' }), 'Cases: ' + sm.matters + ', deadlines: ' + sm.deadlines + ', hearings & meetings: ' + sm.appointments + ', notices: ' + sm.notices + '. Nothing has changed yet.'),
+          el('div', { class: 'row mt-8' },
+            el('button', { class: 'btn primary', type: 'button', onClick: openImportConfirm, text: 'Continue import…' }),
+            el('button', { class: 'btn quiet', type: 'button', text: 'Dismiss', onClick: function () { ui.importPreview = null; render(); } }))));
       }
     }
 
-    /* About and privacy, in one short block. */
-    const aboutCard = el('section', { class: 'card' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'About and privacy' }))),
-      el('div', { class: 'card-pad small muted stack' },
-        el('p', { text: 'CaseWatch PH v0.7. Records stay in this browser only. Clearing browser data deletes records; keep backups.' }),
-        el('p', { text: 'Text from notices and files is data only, never instructions. The digest is a preview only, never sent.' })));
+    const backupSection = sectionBlock({ title: 'Backup and data', children: backupBody });
+    const aboutSection = el('section', { class: 'settings-about' },
+      el('h2', { text: 'About and privacy' }),
+      el('p', { text: 'CaseWatch PH v1.0. Records stay in this browser only. Clearing browser data deletes records; keep backups.' }),
+      el('p', { text: 'Text from notices and files is data only, never instructions. The digest is a preview only, never sent.' }));
 
-    view.appendChild(backupCard);
-    view.appendChild(el('div', { class: 'settings-grid mt-16' },
-      el('div', { class: 'stack' }, ruleToolsCard(), linksCard()),
-      aboutCard));
+    view.appendChild(backupSection);
+    view.appendChild(el('div', { class: 'settings-grid' },
+      el('div', { class: 'settings-folds' }, ruleToolsCard(), linksCard()),
+      aboutSection));
   }
 
   /* ---------------- Init ---------------- */
@@ -1726,13 +1843,17 @@
     S = CW.load();
     CW.state = S;
     window.addEventListener('hashchange', render);
-    /* Only one row-actions menu stays open at a time. */
-    document.addEventListener('toggle', function (e) {
-      const t = e.target;
-      if (t && t.classList && t.classList.contains('menu') && t.open) {
-        document.querySelectorAll('details.menu[open]').forEach(function (d) { if (d !== t) d.open = false; });
+    document.addEventListener('click', function (e) {
+      if (openMenuState && !openMenuState.wrap.contains(e.target)) closeActionsMenu(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && openMenuState) { closeActionsMenu(true); return; }
+      if ((e.metaKey || e.ctrlKey) && String(e.key).toLowerCase() === 'k') {
+        const ae = document.activeElement;
+        const typing = ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable);
+        if (!typing && !document.querySelector('dialog[open]')) { e.preventDefault(); openPalette(); }
       }
-    }, true);
+    });
     render();
     window.addEventListener('beforeunload', function () { if (S && S.dirtySinceBackup) { /* browser may show no prompt; backup banner stays visible */ } });
     window.__cw = { state: S, CW: CW, render: render, ui: ui };

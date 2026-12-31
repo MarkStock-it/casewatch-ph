@@ -104,6 +104,10 @@
     chevL: '<path d="m15 18-6-6 6-6"/>',
     chevR: '<path d="m9 18 6-6-6-6"/>',
     shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    dots: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
+    chevD: '<path d="m6 9 6 6 6-6"/>',
+    arrowR: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
@@ -139,8 +143,7 @@
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
+        ta.className = 'clipboard-helper';
         document.body.appendChild(ta);
         ta.select();
         document.execCommand('copy');

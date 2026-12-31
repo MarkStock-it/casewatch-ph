@@ -1,5 +1,5 @@
-CASEWATCH PH - LOCAL PROTOTYPE (v0.7)
-======================================
+CASEWATCH PH - LOCAL NOTEBOOK (v1.0)
+=====================================
 
 WHAT THIS IS
 CaseWatch PH is a local case and deadline notebook for a solo lawyer in the
@@ -46,22 +46,30 @@ YOUR DATA
 - Backups are unencrypted. Store them safely.
 - The app makes no network requests.
 
-WHAT TO CHECK (v0.7 WORKFLOW)
-1. Today: four panels - Today, Next 7 days, Needs your confirmation, New notices.
-   Empty panels are left out. On a phone, Needs your confirmation comes second.
-2. Cases: header shows next hearing and next deadline; "Case details" is folded.
-   Panels: Deadlines, Hearings & meetings, Notices, Receipts. An empty panel is one
-   header line with Add. "More tools" holds the client update draft and filing
-   checklist. History is folded.
-3. Calendar: opens on a plain "Next 14 days" agenda. Month view is one click.
-   Reminders and the digest draft are at the bottom.
-4. Deadlines: every item shows its source and status. Confirm needs a due date,
-   a source, and your tick in the dialog. Rule tools are in Backup & settings.
-5. Notices: create a deadline or calendar entry from a notice in one click
-   (case, date received, and source carry over). Receipts are below.
-6. Documents: import a .txt or .md file to see extracted dates and wording.
+WHAT TO CHECK (v1.0 WORKFLOW)
+1. Today: one work queue. "Due and scheduled" first, then "Next 7 days".
+   The side column holds "Needs confirmation" and "New notices". Empty sections
+   are left out. On a phone, Needs confirmation comes before Next 7 days.
+2. Cases: a plain ledger. Open a case for next hearing/deadline facts, folded
+   "Case details", then Deadlines, Hearings & meetings, Notices, Receipts.
+   "More tools" holds the client update draft and filing checklist. History is
+   folded.
+3. Calendar: opens on a 14-day agenda grouped by day. The segmented switch
+   opens Month view. Overlaps show as one quiet strip. Reminders and the digest
+   draft are in folds at the bottom.
+4. Deadlines: All / Needs you / Confirmed / No date yet. Confirm needs a due
+   date, a source, and your tick in the dialog. Edge rule tools are in Backup &
+   settings.
+5. Notices: open a notice to read its text and see its actions (Create deadline,
+   Add to calendar, Mark read, Open case, Edit, Delete). Receipts are below.
+6. Documents: choose a .txt or .md file to preview extracted dates and wording.
 7. Backup & settings: backup first, then folded rule tools, folded court links,
    and about.
+
+KEYBOARD
+- Ctrl/Cmd + K: Search and jump (routes, add actions, cases, deadlines, notices).
+- Row menus: click or ArrowDown to open; arrows move; Esc closes.
+- Dialogs and disclosures use native focus handling.
 
 IMPORTANT LIMITS
 - Court-rule research is still pending. No rule periods or citations are loaded.
