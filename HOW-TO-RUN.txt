@@ -1,4 +1,4 @@
-CASEWATCH PH - LOCAL PROTOTYPE (v0.5)
+CASEWATCH PH - LOCAL PROTOTYPE (v0.6)
 ======================================
 
 WHAT THIS IS
@@ -46,11 +46,11 @@ YOUR DATA
 - Backups are unencrypted. Store them safely.
 - The app makes no network requests.
 
-WHAT TO CHECK (v0.5 WORKFLOW)
+WHAT TO CHECK (v0.6 WORKFLOW)
 1. Today: four panels - Today, Next 7 days, Needs your confirmation, New notices.
 2. Cases: header shows next hearing and next deadline; "Case details" is folded.
    Panels: Deadlines, Hearings & meetings, Notices, Receipts. "More tools" holds
-   the client update draft and filing checklist.
+   the client update draft and filing checklist. History is folded.
 3. Calendar: opens on a plain "Next 14 days" agenda. Month view is one click.
    Reminders and the digest draft are at the bottom.
 4. Deadlines: every item shows its source and status. Confirm needs a due date,

@@ -1,4 +1,4 @@
-# CaseWatch PH — Prototype v0.5
+# CaseWatch PH — Prototype v0.6
 
 A local case and deadline notebook for a solo lawyer in the Philippines. It tracks cases, deadlines, hearings, court notices, proof of receipt, documents, and reminders. It runs fully in your browser. No install, no server, no internet connection, no account.
 
@@ -27,12 +27,12 @@ Then open `http://localhost:8000/index.html`. On Windows try `py -m http.server 
 python3 build-local.py
 ```
 
-## The workflow (v0.5)
+## The workflow (v0.6)
 
 Seven sections, in the order a working lawyer uses them.
 
 - **Today** — four panels: today's items (overdue confirmed deadlines, due today, hearings), the next 7 days, **Needs your confirmation**, and **New notices**. Each item appears once. New notices open a small Actions menu. The top bar shows the date, "Rules: UNVERIFIED", and the last backup.
-- **Cases** — the header shows the next hearing and the next deadline; **Case details** (court · docket, parties, client contact, other side, summary) is folded. Panels: Deadlines, Hearings & meetings, Notices (one-click **Create deadline**; other actions in Actions), Receipts. The client update draft and filing checklist are folded under "More tools". History is append-only.
+- **Cases** — the header shows the next hearing and the next deadline; **Case details** (court · docket, parties, client contact, other side, summary) is folded. Panels: Deadlines, Hearings & meetings, Notices (one-click **Create deadline**; other actions in Actions), Receipts. The client update draft and filing checklist are folded under "More tools". History is folded (append-only).
 - **Calendar** — opens on a plain **Next 14 days** agenda: day by day, time first, case, place, and one overlap strip. Month view is one click away; on a phone, days show a dot and the day list opens below. Actions holds **Add deadline** and **Download .ics**. Reminders for the next 14 days and the digest draft are at the bottom.
 - **Deadlines** — filters All / Needs you / Confirmed / No date yet. A deadline needs a due date, a source, and your tick in the confirm dialog to become **CONFIRMED**. Editing the date or source resets it to **UNVERIFIED**. No-date items stay out of the calendar, reminders, and `.ics`. No court rule is loaded, so the app says so and computes nothing.
 - **Notices** — notices are entered by hand. Quoted text is data only, never followed as instructions. **Create deadline** and **Add to calendar** carry over the case, date received, and source. Below them is the **Receipts** card (receipt only; period start stays UNVERIFIED).
@@ -69,7 +69,7 @@ If the notebook is empty, the app asks: **Start with an empty notebook** or **Ex
 
 ## Status
 
-Prototype v0.5 — audit-fix pass: four Today panels (no duplicate strips), trimmed row text, visible Create deadline, folded secondary dialog fields, checkbox reminders, receipts card, reminders and digest moved to Calendar, folded rule tools, simpler settings, wrapping phone nav and dot-style month cells. Pending: verified Philippine court rules, Gmail reading (with approval), email sending (with approval).
+Prototype v0.6 — follow-up pass from the v0.5 URL audit: empty Today shows only **Add case**, Create deadline buttons are ghost style, History is folded with a count, and the import dialog uses the current names (Cases, Hearings & meetings, Receipts). Pending: verified Philippine court rules, Gmail reading (with approval), email sending (with approval).
 
 ---
 

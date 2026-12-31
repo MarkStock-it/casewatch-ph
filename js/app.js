@@ -652,15 +652,15 @@
     const confirmedDated = S.deadlines.filter(function (d) { return d.dueDate && stateOf(d).confirmed; });
     const conflicts = CW.findConflicts(S.appointments);
 
-    view.appendChild(el('div', { class: 'page-actions' },
-      el('div', { class: 'right' },
-        el('button', { class: 'btn primary', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 15), 'Add deadline'),
-        el('button', { class: 'btn ghost', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'))));
-
     if (CW.totalRecords(S) === 0) {
       view.appendChild(el('div', { class: 'card' }, emptyBox('No cases yet.', 'Add a case, then add its deadlines, hearings, and notices.', el('button', { class: 'btn primary mt-12', onClick: function () { openMatterForm(); } }, CW.icon('plus', 15), 'Add case'))));
       return;
     }
+
+    view.appendChild(el('div', { class: 'page-actions' },
+      el('div', { class: 'right' },
+        el('button', { class: 'btn primary', onClick: function () { openDeadlineForm(); } }, CW.icon('plus', 15), 'Add deadline'),
+        el('button', { class: 'btn ghost', onClick: function () { openAppointmentForm(); } }, CW.icon('plus', 15), 'Add hearing / meeting'))));
 
     /* ---- Today: overdue confirmed, due today, appointments today ---- */
     const overdue = confirmedDated.filter(function (d) { return CW.diffDays(d.dueDate, today) < 0; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
@@ -947,7 +947,7 @@
             el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), n.isNew ? badge('New', 'info') : null),
             el('div', { class: 'item-meta', text: n.channel + ' · ' + CW.fmtDateShort(n.receivedAt) })),
           el('div', { class: 'row' },
-            el('button', { class: 'btn small gold', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
+            el('button', { class: 'btn small ghost', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
             actionsMenu([
               el('button', { class: 'btn small ghost', text: 'Add to calendar', onClick: function () { addNoticeToCalendar(n); } }),
               el('button', { class: 'btn small ghost', text: n.isNew ? 'Mark read' : 'Mark new', onClick: function () { toggleNoticeRead(n.id); } }),
@@ -1012,11 +1012,12 @@
       el('summary', null, 'More tools'),
       el('div', { class: 'fold-body stack' }, draftBlock, checkBlock)));
 
-    /* History */
+    /* History: folded so a long log does not fill the page. */
     const hist = (m.history || []).slice().sort(function (a, b) { return (b.at || '').localeCompare(a.at || ''); });
-    view.appendChild(el('section', { class: 'card mt-16' },
-      el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'History' }))),
-      el('div', { class: 'card-pad' }, hist.length ? el('ul', { class: 'history-list' }, hist.map(function (h) { return el('li', null, el('span', { class: 'when', text: CW.fmtDateTime(h.at) }), el('span', { text: h.text })); })) : emptyBox('No history yet.', ''))));
+    view.appendChild(el('details', { class: 'card fold mt-16' },
+      el('summary', null, 'History (' + hist.length + ')'),
+      el('div', { class: 'fold-body' },
+        hist.length ? el('ul', { class: 'history-list' }, hist.map(function (h) { return el('li', null, el('span', { class: 'when', text: CW.fmtDateTime(h.at) }), el('span', { text: h.text })); })) : emptyBox('No history yet.', ''))));
   }
 
   /* ---------------- Calendar ---------------- */
@@ -1310,7 +1311,7 @@
               el('div', { class: 'notice-subject' }, el('span', { text: n.subject }), n.isNew ? badge('New', 'info') : null),
               el('div', { class: 'item-meta' }, el('a', { href: '#/matters/' + n.matterId, text: matterTitle(n.matterId) }), ' · ' + n.channel + ' · ' + CW.fmtDateShort(n.receivedAt))),
             el('div', { class: 'row' },
-              el('button', { class: 'btn small gold', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
+              el('button', { class: 'btn small ghost', text: 'Create deadline', onClick: function () { createDeadlineFromNotice(n); } }),
               actionsMenu([
                 el('button', { class: 'btn small ghost', text: 'Add to calendar', onClick: function () { addNoticeToCalendar(n); } }),
                 el('button', { class: 'btn small ghost', text: n.isNew ? 'Mark read' : 'Mark new', onClick: function () { toggleNoticeRead(n.id); } }),
@@ -1550,8 +1551,8 @@
     const sm = pv.res.summary;
     const lines = ['File: ' + pv.name + ' (' + CW.fmtBytes(pv.size) + ')'];
     if (pv.res.exportedAt) lines.push('Exported: ' + CW.fmtDateTime(pv.res.exportedAt));
-    lines.push('Matters: ' + sm.matters + ' · Deadlines: ' + sm.deadlines + ' · Calendar items: ' + sm.appointments + ' · Notices: ' + sm.notices);
-    lines.push('Service entries: ' + sm.serviceLogs + ' · Documents: ' + sm.documents + ' · Rules (custom): ' + sm.customRules + ' · Court links: ' + sm.courtLinks);
+    lines.push('Cases: ' + sm.matters + ' · Deadlines: ' + sm.deadlines + ' · Hearings & meetings: ' + sm.appointments + ' · Notices: ' + sm.notices);
+    lines.push('Receipts: ' + sm.serviceLogs + ' · Documents: ' + sm.documents + ' · Rules (custom): ' + sm.customRules + ' · Court links: ' + sm.courtLinks);
     lines.push('Contains starter records: ' + (sm.sampleCount ? 'yes' : 'no'));
     openForm({
       title: 'Replace all data with this backup?',
@@ -1642,7 +1643,7 @@
       el('div', { class: 'card-pad stack' },
         el('dl', { class: 'kv' },
           el('dt', { text: 'Last backup' }), el('dd', { text: S.lastBackupAt ? CW.fmtDateTime(S.lastBackupAt) : 'Never' }),
-          el('dt', { text: 'Records' }), el('dd', { text: S.matters.length + ' cases · ' + S.deadlines.length + ' deadlines · ' + S.appointments.length + ' hearings/meetings · ' + S.notices.length + ' notices' })),
+          el('dt', { text: 'Records' }), el('dd', { text: S.matters.length + ' cases · ' + S.deadlines.length + ' deadlines · ' + S.appointments.length + ' hearings & meetings · ' + S.notices.length + ' notices' })),
         el('div', { class: 'callout warn small', text: 'Backups are unencrypted. Store the file safely.' }),
         el('div', { class: 'row' },
           el('button', { class: 'btn primary', onClick: exportBackup }, CW.icon('download', 15), 'Export JSON backup'),
@@ -1664,7 +1665,7 @@
         backupCard.appendChild(el('div', { class: 'card-pad' },
           el('div', { class: 'callout info' },
             el('strong', { text: 'Backup ready to import: ' + ui.importPreview.name + '. ' }),
-            el('span', { text: 'Cases: ' + sm.matters + ', deadlines: ' + sm.deadlines + ', hearings/meetings: ' + sm.appointments + ', notices: ' + sm.notices + '. Nothing has changed yet.' })),
+            el('span', { text: 'Cases: ' + sm.matters + ', deadlines: ' + sm.deadlines + ', hearings & meetings: ' + sm.appointments + ', notices: ' + sm.notices + '. Nothing has changed yet.' })),
           el('div', { class: 'row mt-12' },
             el('button', { class: 'btn primary', onClick: openImportConfirm, text: 'Continue import...' }),
             el('button', { class: 'btn ghost', text: 'Dismiss', onClick: function () { ui.importPreview = null; render(); } }))));
@@ -1675,7 +1676,7 @@
     const aboutCard = el('section', { class: 'card' },
       el('div', { class: 'panel-head' }, el('h2', null, el('span', { class: 'head-ico' }, CW.icon('book', 18)), el('span', { text: 'About and privacy' }))),
       el('div', { class: 'card-pad small muted stack' },
-        el('p', { text: 'CaseWatch PH v0.5. Records stay in this browser only. No login, no encryption; clearing browser data deletes records, so keep backups.' }),
+        el('p', { text: 'CaseWatch PH v0.6. Records stay in this browser only. No login, no encryption; clearing browser data deletes records, so keep backups.' }),
         el('p', { text: 'Text from notices and files is data only, never instructions. The digest is a preview only, never sent.' })));
 
     view.appendChild(el('div', { class: 'settings-grid' },
