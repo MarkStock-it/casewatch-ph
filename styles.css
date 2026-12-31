@@ -1,4 +1,4 @@
-/* CaseWatch PH - prototype styles v0.6 (quiet working notebook).
+/* CaseWatch PH - prototype styles v0.7 (quiet working notebook).
    fonts.css carries the embedded faces (Instrument Serif wordmark + Instrument Sans UI).
    Warm paper base, navy sidebar. No grain, no gradients, no decorative motion.
    No network calls, no external assets. */
@@ -182,6 +182,7 @@ a.meta-chip:hover { border-color: var(--edge-strong); }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
 .dash-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; align-items: start; }
 .dash-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.dash-grid.solo { grid-template-columns: minmax(0, 1fr); }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .spacer { flex: 1; }
 .mt-8 { margin-top: 8px; } .mt-12 { margin-top: 12px; } .mt-16 { margin-top: 16px; }
@@ -222,6 +223,7 @@ details.fold[open] > summary { border-bottom: 1px solid var(--edge-soft); }
 .card { background: var(--paper-raise); border: 1px solid var(--edge); border-radius: var(--r-lg); box-shadow: none; }
 .card-pad { padding: 15px 16px; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--edge-soft); flex-wrap: wrap; }
+.panel-head.solo { border-bottom: none; }
 .panel-head h2 { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px; line-height: 1.3; }
 .panel-head .head-ico { color: var(--muted); display: inline-flex; }
 .panel-head .head-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
@@ -259,6 +261,7 @@ a.item-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px
 .empty { padding: 20px 16px; color: var(--muted); font-size: var(--fs-small); text-align: center; }
 .empty strong { display: block; color: var(--ink); font-size: 14px; font-weight: 700; margin-bottom: 2px; }
 .empty .btn { margin-top: 12px; }
+.notice-none { margin-top: 6px; }
 
 /* Badges: square flags, readable at 11px+. */
 .badge {
@@ -487,6 +490,7 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
 .modal-close-x { position: absolute; top: 14px; right: 14px; background: var(--paper-deep); border: none; border-radius: var(--r-sm); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--ink-2); }
 .modal-close-x:hover { background: var(--edge); }
 .static-block { font-size: var(--fs-small); color: #333D4D; line-height: 1.6; white-space: pre-line; }
+.modal-kv { margin-top: 8px; }
 
 /* Toasts */
 .toast-region { position: fixed; right: 18px; bottom: 18px; z-index: 1000; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
@@ -512,20 +516,26 @@ details.doc-details .doc-body { padding: 6px 18px 18px; border-top: 1px solid va
   .nav { flex-direction: row; flex-wrap: wrap; gap: 2px; }
   .nav a { white-space: nowrap; padding: 7px 10px; border-left: none; border-bottom: 2px solid transparent; font-size: 13px; border-radius: var(--r-sm) var(--r-sm) 0 0; }
   .nav a.active { border-left-color: transparent; border-bottom-color: var(--gold); padding-left: 10px; }
-  .nav a .nav-count { display: none; }
   .side-foot { display: none; }
   .topbar { padding: 12px 16px 10px; align-items: flex-start; }
   .banner { padding: 8px 16px; }
   .view { padding: 14px 16px 32px; }
   .colophon { padding: 12px 16px 24px; }
   .dash-grid, .grid-2, .settings-grid { grid-template-columns: 1fr; }
+  .dash-grid { display: flex; flex-direction: column; gap: 14px; }
+  .dash-grid > .dash-col { display: contents; }
+  .dash-grid .dash-today { order: 1; }
+  .dash-grid .dash-needs { order: 2; }
+  .dash-grid .dash-next { order: 3; }
+  .dash-grid .dash-notices { order: 4; }
 }
 @media (max-width: 640px) {
-  .sidebar { flex-wrap: wrap; overflow-x: visible; gap: 6px 10px; padding: 8px 12px; }
+  .sidebar { flex-wrap: wrap; gap: 6px 10px; padding: 8px 12px; }
   .brand { padding-right: 4px; }
   .brand-text strong { font-size: 19px; }
-  .nav { flex-wrap: wrap; gap: 2px; }
-  .nav a { padding: 6px 8px; font-size: 12.5px; }
+  .nav { flex: 1 1 100%; width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: 0 0 auto; padding: 6px 8px; font-size: 12.5px; }
   .nav a.active { padding-left: 8px; }
   .cal-cell { min-height: 46px; padding: 4px 3px 5px; }
   .cal-chip { display: none; }

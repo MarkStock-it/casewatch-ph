@@ -1,6 +1,6 @@
-# CaseWatch PH — Prototype v0.6
+# CaseWatch PH — Prototype v0.7
 
-A local case and deadline notebook for a solo lawyer in the Philippines. It tracks cases, deadlines, hearings, court notices, proof of receipt, documents, and reminders. It runs fully in your browser. No install, no server, no internet connection, no account.
+A local case and deadline notebook for a solo lawyer in the Philippines. It tracks cases, deadlines, hearings, court notices, receipts, documents, and reminders. It runs fully in your browser. No install, no server, no internet connection, no account.
 
 **Starter records are fake. Court-rule data is UNVERIFIED.** The app never computes a court deadline by itself: every deadline shows its source and needs your confirmation.
 
@@ -27,21 +27,21 @@ Then open `http://localhost:8000/index.html`. On Windows try `py -m http.server 
 python3 build-local.py
 ```
 
-## The workflow (v0.6)
+## The workflow (v0.7)
 
 Seven sections, in the order a working lawyer uses them.
 
-- **Today** — four panels: today's items (overdue confirmed deadlines, due today, hearings), the next 7 days, **Needs your confirmation**, and **New notices**. Each item appears once. New notices open a small Actions menu. The top bar shows the date, "Rules: UNVERIFIED", and the last backup.
-- **Cases** — the header shows the next hearing and the next deadline; **Case details** (court · docket, parties, client contact, other side, summary) is folded. Panels: Deadlines, Hearings & meetings, Notices (one-click **Create deadline**; other actions in Actions), Receipts. The client update draft and filing checklist are folded under "More tools". History is folded (append-only).
-- **Calendar** — opens on a plain **Next 14 days** agenda: day by day, time first, case, place, and one overlap strip. Month view is one click away; on a phone, days show a dot and the day list opens below. Actions holds **Add deadline** and **Download .ics**. Reminders for the next 14 days and the digest draft are at the bottom.
+- **Today** — four panels: today's items (overdue confirmed deadlines, due today, hearings), the next 7 days, **Needs your confirmation**, and **New notices**. Panels with nothing to show are left out; when nothing needs you, Today shows one short line. On a phone the order is Today, Needs your confirmation, Next 7 days, New notices. Each item appears once. New notices open a small Actions menu. The top bar shows the date, "Rules: UNVERIFIED", and the last backup (not on Settings).
+- **Cases** — the header shows the next hearing and the next deadline; **Case details** (court · docket, parties, client contact, other side, summary) is folded. Panels: Deadlines, Hearings & meetings, Notices (visible **Create deadline**; other actions in Actions), Receipts. An empty panel is one header line with **Add**. The client update draft and filing checklist are folded under "More tools". History is folded (append-only).
+- **Calendar** — opens on a plain **Next 14 days** agenda: day by day, time first, case, place, and one overlap strip. Month view is one click away; month chips show the title only (solid = confirmed, dashed = UNVERIFIED). On a phone, days show a dot and the day list opens below. Actions holds **Add deadline** and **Download .ics**. Reminders for the next 14 days and the digest draft are at the bottom.
 - **Deadlines** — filters All / Needs you / Confirmed / No date yet. A deadline needs a due date, a source, and your tick in the confirm dialog to become **CONFIRMED**. Editing the date or source resets it to **UNVERIFIED**. No-date items stay out of the calendar, reminders, and `.ics`. No court rule is loaded, so the app says so and computes nothing.
 - **Notices** — notices are entered by hand. Quoted text is data only, never followed as instructions. **Create deadline** and **Add to calendar** carry over the case, date received, and source. Below them is the **Receipts** card (receipt only; period start stays UNVERIFIED).
-- **Documents** — preview `.txt` and `.md` files (max 200 KB, chosen by you). Extracts dates, party lines, and possible deadline wording with the page number from `--- Page N ---` markers. Only the findings and the first 4,000 characters are saved.
-- **Backup & settings** — backup and data first (export/import JSON, **Delete starter data**, clear), **About and privacy**, **Rule tools (unverified)** folded, and court links you checked yourself.
+- **Documents** — preview `.txt` and `.md` files (max 200 KB, chosen by you). Extracts dates, party lines, and possible deadline wording with the page number from `--- Page N ---` markers. The first five findings show at once; the rest sit under "Show all". Only the findings and the first 4,000 characters are saved.
+- **Backup & settings** — backup and data first, full width (export/import JSON, **Delete starter data**, clear) with one backup status. Below it: folded **Rule tools (UNVERIFIED)**, folded **Court links**, and **About and privacy**.
 
 ## First run
 
-If the notebook is empty, the app asks: **Start with an empty notebook** or **Explore with starter data**. Nothing is saved until you choose. Starter records can be removed at any time with **Delete starter data** (Backup & settings > More data actions); your own records stay.
+If the notebook is empty, the app asks: **Start with an empty notebook** or **Explore with starter data**. Nothing is saved until you choose. Starter records can be removed at any time with **Delete** in the starter banner or with **Delete starter data** (Backup & settings > More data actions); your own records stay.
 
 ## Important limits
 
@@ -69,7 +69,7 @@ If the notebook is empty, the app asks: **Start with an empty notebook** or **Ex
 
 ## Status
 
-Prototype v0.6 — follow-up pass from the v0.5 URL audit: empty Today shows only **Add case**, Create deadline buttons are ghost style, History is folded with a count, and the import dialog uses the current names (Cases, Hearings & meetings, Receipts). Pending: verified Philippine court rules, Gmail reading (with approval), email sending (with approval).
+Prototype v0.7 — the rest of the v0.5 audit: Welcome hides the nav and backup chip; Today hides empty panels and puts Needs your confirmation second on phones; the starter banner has an inline Delete; case panels collapse to one line when empty; receipt Note columns appear only when a note exists; findings show five at a time; month chips show titles only; dialog labels drop "(optional)"; the receipt notice picker lists only the current case; the import dialog shows a compact summary; Settings has one backup status and folded Rule tools and Court links; phone nav is one scroll row with visible count badges. Pending: verified Philippine court rules, Gmail reading (with approval), email sending (with approval).
 
 ---
 
